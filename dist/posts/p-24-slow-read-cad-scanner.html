@@ -1,0 +1,1588 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner&#39;s Client-Only Paywall · Nothing</title><meta name="description" content="Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-24-slow-read-cad-scanner.html</p><span class="cat">Patch Mods</span><h1>Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner&#39;s Client-Only Paywall</h1><p class="meta">nothing · 2026-12-31 · 5,763 words · 29 min read · #Android #Reverse Engineering #Flutter #Patch</p><div class="prose"><h2 id="1-slow-read-慢读">1. Slow Read (慢读)</h2>
+<h3 id="11-reverse-engineering-summary-v3260">1.1 Reverse-engineering summary (v3.26.0)</h3>
+<blockquote>
+<p>Goal: unlock the Pro edition's local features (everything except cloud sync)
+Conclusion: <strong>achieved via time rollback + an XP Mod menu</strong>; server-side licensing data untouched
+Date: 2026-11-05</p>
+</blockquote>
+<h4 id="target-app">Target app</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td><code>pro.mandu.enjoyreading</code></td>
+</tr>
+<tr>
+<td>Version</td>
+<td>3.26.0 (versionCode 245)</td>
+</tr>
+<tr>
+<td>targetSdk / minSdk</td>
+<td>33 / 24</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Flutter / Dart AOT (all business logic in <code>lib/arm64-v8a/libapp.so</code>)</td>
+</tr>
+<tr>
+<td>Java layer</td>
+<td>Only <code>MainActivity</code> + <code>R</code>, no VIP logic</td>
+</tr>
+<tr>
+<td>Original signing</td>
+<td>CN=Doflatango (Guangzhou Qingniaoshi Technology Co., Ltd.)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="core-finding-the-licensing-data-chain">Core finding: the licensing data chain</h4>
+<h5 id="vip-state-is-not-locally-editable">VIP state is not locally editable</h5>
+<table>
+<thead>
+<tr>
+<th>Storage point</th>
+<th>Content</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shared_prefs/FlutterSharedPreferences.xml</code></td>
+<td>No VIP keys at all</td>
+<td>Unrelated to licensing</td>
+</tr>
+<tr>
+<td><code>files/sess_data/u-*/mandu.db</code> → <code>tip_history</code></td>
+<td><code>pro.expiration.1768631846812</code></td>
+<td><strong>Only an "already prompted" dedupe marker</strong>; editing it does not affect licensing</td>
+</tr>
+<tr>
+<td><code>files/session</code> (216 B)</td>
+<td>VIP expiry time</td>
+<td><strong>Strongly encrypted</strong> (entropy 7.04); key in the Dart layer/Keystore, not exportable</td>
+</tr>
+<tr>
+<td>Server <code>/user/session</code></td>
+<td>Licensing source</td>
+<td>Refreshed by renewSession on every launch</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>pro_expired_at = 2026-01-17</code> (the user account is PRO but expired)</strong></p>
+<h5 id="licensing-decision-logic">Licensing decision logic</h5>
+<pre><code>isProEdition = proExpiredAt != null &amp;&amp; now &lt; proExpiredAt
+</code></pre>
+<ul>
+<li><code>proExpiredAt</code> comes from the server's encrypted session</li>
+<li><code>now</code> comes from Dart's <code>DateTime.now()</code></li>
+<li><strong>Conclusion: as long as the "now" the app sees is earlier than 2026-01-17, the decision is true</strong></li>
+</ul>
+<h4 id="final-scheme-time-rollback--xp-mod-menu">Final scheme: time rollback + XP Mod menu</h4>
+<h5 id="principle">Principle</h5>
+<p>Dart's <code>DateTime.now()</code> ultimately calls libc's <strong><code>gettimeofday</code></strong> (note: not <code>clock_gettime</code>, which is bypassed via vDSO).</p>
+<p>Inject a custom <code>.so</code> with <code>LD_PRELOAD</code>, hook <code>gettimeofday</code>, and subtract 2190 days (6 years) from its return value:</p>
+<pre><code>real time 2026-11-05 → virtual time 2020-11-06
+2020-11-06 &lt; 2026-01-17  →  isProEdition = true
+</code></pre>
+<h5 id="injection-method">Injection method</h5>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigger loading</td>
+<td><code>lib/arm64-v8a/wrap.sh</code> (debuggable required)</td>
+</tr>
+<tr>
+<td>wrap.sh content</td>
+<td><code>export LD_PRELOAD="$DIR/libtshift.so"; exec "$@"</code></td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>manifest <code>android:debuggable="true"</code> + <code>android:extractNativeLibs="true"</code></td>
+</tr>
+<tr>
+<td>Hook library</td>
+<td><code>libtshift.so</code> (pure raw syscalls, no dependence on dlsym initialization)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key pitfall</strong>: <code>LD_PRELOAD</code> must use an <strong>absolute path</strong> (<code>dirname "$0"</code>); a relative name fails to load on some ROMs and the app won't start.</p>
+<h5 id="config-file">Config file</h5>
+<pre><code>/data/data/pro.mandu.enjoyreading/files/mod_conf
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on:2190</code></td>
+<td>Roll back 2190 days (→ 2020-11-06, unlocks)</td>
+</tr>
+<tr>
+<td><code>on:657</code></td>
+<td>Roll back 657 days (→ 2025-01-17, also unlocks)</td>
+</tr>
+<tr>
+<td><code>on:300</code></td>
+<td>Roll back 300 days (→ 2026-01-09, just unlocks)</td>
+</tr>
+<tr>
+<td><code>off</code></td>
+<td>Off, real time</td>
+</tr>
+<tr>
+<td>Absent</td>
+<td>Default off</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Format</strong>: <code>on:&lt;days&gt;</code>, days range 1-3649.</p>
+<h5 id="xp-mod-menu">XP Mod menu</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Injection</td>
+<td>Separate <code>classes3.dex</code> (Java compiled + d8); <code>MainActivity.configureFlutterEngine</code> calls <code>ModMenu.install()</code></td>
+</tr>
+<tr>
+<td>UI</td>
+<td>Floating button <code>M</code> (dark gray translucent <code>#66000000</code> + white border, 40dp), <strong>draggable</strong></td>
+</tr>
+<tr>
+<td>Menu</td>
+<td>AlertDialog with three toggle items, writes <code>mod_conf</code></td>
+</tr>
+<tr>
+<td>Takes effect</td>
+<td>Restart the app</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Menu items</strong>:</p>
+<pre><code>● Roll time back to 2020-11-06
+○ Bypass the cloud-sync expiry dialog
+○ Turn Mod off (restore real time)
+Current config: on:2190
+</code></pre>
+<h4 id="dart-aot-reverse-engineering-results-for-re-checking">Dart AOT reverse-engineering results (for re-checking)</h4>
+<h5 id="object-pool-model">Object pool model</h5>
+<pre><code>POOL_BASE  = 0x48B3F8
+entry      = 8 bytes (w0 = string hash, w1 = string object pointer)
+load instruction = ldr xN,[x27,#imm] (imm*8 = byte offset)
+large offset     = add xN,x27,#immA,lsl#12 + ldr xN,[xN,#immL] (immA*4096 + immL*8)
+</code></pre>
+<h5 id="key-offsets">Key offsets</h5>
+<table>
+<thead>
+<tr>
+<th>Identifier</th>
+<th>pool offset</th>
+<th>hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>current_vip_kind</code></td>
+<td>0x1B5C0</td>
+<td>0x0062D178</td>
+</tr>
+<tr>
+<td><code>isProEdition</code></td>
+<td>0x223D8</td>
+<td>0x00753EC0</td>
+</tr>
+<tr>
+<td><code>showProEditionExpireIfNeed</code></td>
+<td>0x206C0</td>
+<td>0x0070ADD4</td>
+</tr>
+<tr>
+<td><code>PRO</code> (enum value)</td>
+<td>0xACB8</td>
+<td>0x0043531C</td>
+</tr>
+<tr>
+<td><code>Basic</code> (enum value)</td>
+<td>0x73E0</td>
+<td>0x003B7D48</td>
+</tr>
+<tr>
+<td><code>您订阅的专业版已过期</code> ("Your subscribed Pro edition has expired")</td>
+<td>0xC3D0</td>
+<td>0x0045DFB4</td>
+</tr>
+</tbody>
+</table>
+<h5 id="string-encoding">String encoding</h5>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OneByteString</td>
+<td>header = <code>0x80 | (len&lt;&lt;1)</code>, object start = content - 8</td>
+</tr>
+<tr>
+<td>TwoByteString (Chinese)</td>
+<td>header = <code>0x80 | (len&lt;&lt;1) | 1</code>, object start = content - 1</td>
+</tr>
+</tbody>
+</table>
+<h5 id="known-code-locations">Known code locations</h5>
+<table>
+<thead>
+<tr>
+<th>Address (VA)</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x6CCC20</td>
+<td>Construction of the "Your subscribed Pro edition has expired" dialog text (Widget build, not the decision point)</td>
+</tr>
+<tr>
+<td>0x909CA8</td>
+<td>The sole pool load point of <code>isProEdition</code> (a set operation, not the decision)</td>
+</tr>
+<tr>
+<td>0x6CCA04</td>
+<td>Flutter dispatch call (<code>ldr x30,[x21,x30,lsl 3]; blr x30</code>)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="routes-tried-and-ineffective-do-not-repeat">Routes tried and ineffective (do not repeat)</h4>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Editing VIP keys in <code>FlutterSharedPreferences</code></td>
+<td><strong>Ineffective</strong>; the file has no VIP keys at all</td>
+</tr>
+<tr>
+<td>Editing the <code>tip_history</code> timestamp in <code>mandu.db</code></td>
+<td><strong>Ineffective</strong>; only an "already prompted" dedupe marker</td>
+</tr>
+<tr>
+<td>Editing the JSON key <code>pro_expired_at</code></td>
+<td><strong>Worse</strong>; User parsing fails → isProEdition=false</td>
+</tr>
+<tr>
+<td>Hooking <code>clock_gettime</code></td>
+<td>App stable but <strong>no effect</strong> (Dart bypasses the libc PLT via vDSO)</td>
+</tr>
+<tr>
+<td>Hooking <code>gettimeofday</code> with no delay</td>
+<td><strong>Crash</strong> (BoringSSL certificate verification uses it; time rollback makes certificates "not yet valid")</td>
+</tr>
+<tr>
+<td>MITM-editing the <code>/user/session</code> response</td>
+<td><strong>Infeasible</strong>; Dart only trusts system CAs, which can't be installed without root</td>
+</tr>
+<tr>
+<td>Editing the Alipay payment callback</td>
+<td><strong>Infeasible</strong>; the server verifies orders</td>
+</tr>
+<tr>
+<td>Decrypting <code>files/session</code></td>
+<td><strong>Infeasible</strong>; AES/ChaCha20 strong encryption, key not exportable</td>
+</tr>
+<tr>
+<td><code>pm grant</code> permissions</td>
+<td><strong>Blocked by the shell dangerous-operation check</strong></td>
+</tr>
+<tr>
+<td>Image-export fix (permissions)</td>
+<td>Permissions added but still <strong>OOM crash</strong> (device free memory only 873MB; rendering a whole article into one big image blows memory)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="build-flow-for-reproduction">Build flow (for reproduction)</h4>
+<pre><code class="language-bash"># 1. Unpack
+apktool d pro.mandu.enjoyreading.apk -o decoded
+
+# 2. Edit manifest
+#    android:debuggable="true"
+#    android:extractNativeLibs="true"
+#    Add permissions: READ_MEDIA_IMAGES / MANAGE_EXTERNAL_STORAGE
+
+# 3. Place hook library + wrap.sh
+cp libtshift.so decoded/lib/arm64-v8a/
+cat &gt; decoded/lib/arm64-v8a/wrap.sh &lt;&lt;'EOF'
+#!/system/bin/sh
+DIR=$(dirname "$0")
+export LD_PRELOAD="$DIR/libtshift.so"
+exec "$@"
+EOF
+chmod 755 decoded/lib/arm64-v8a/wrap.sh decoded/lib/arm64-v8a/libtshift.so
+
+# 4. Compile ModMenu (Java → d8 → classes3.dex)
+javac -source 8 -target 8 -cp android.jar -d out ModMenu.java
+d8 --lib android.jar --min-api 24 --output dexout out/**/*.class
+
+# 5. Repack (must use the arm64 aapt2)
+apktool b decoded -o out.apk --aapt $SDK/build-tools/35.0.0/aapt2
+
+# 6. Post-processing: add classes3.dex + fix wrap.sh/so permissions (755, uncompressed)
+#    See the Python snippet below
+
+# 7. Sign
+zipalign -f -p 4 out.apk out-aligned.apk
+apksigner sign --ks dsh.keystore --out final.apk out-aligned.apk
+
+# 8. Install (pm install is blocked; use cmd package)
+cp final.apk /data/local/tmp/
+cmd package install -r -d /data/local/tmp/final.apk
+</code></pre>
+<p><strong>Key pitfalls</strong>:</p>
+<ul>
+<li><code>apktool</code> 3.0.3's default aapt2 is x86_64; <code>--aapt</code> must point at the SDK's arm64 build</li>
+<li><code>wrap.sh</code> must be 755 and ZIP_STORED (uncompressed)</li>
+<li>Signing differs from the original; overwrite install requires <code>-d</code> (allow downgrade) or uninstall first</li>
+</ul>
+<h4 id="known-leftover-issues">Known leftover issues</h4>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Cause</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image export crash</td>
+<td>Whole article rendered into one big image + tight device memory (873MB free)</td>
+<td>Does not affect daily use</td>
+</tr>
+<tr>
+<td>Network requests may fail while time rollback is on</td>
+<td>BoringSSL certificate validity check (in 2020 certificates are "not yet valid")</td>
+<td>Cloud-sync-type features limited; local features normal</td>
+</tr>
+<tr>
+<td>No root</td>
+<td>No MITM / Frida</td>
+<td>Only static APK patching</td>
+</tr>
+</tbody>
+</table>
+<h4 id="file-list">File list</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>慢读-图片修复.apk</code> (Slow Read image-fix APK)</td>
+<td><strong>Final product</strong> (XP menu + time rollback + permission completion)</td>
+</tr>
+<tr>
+<td><code>分析汇总.md</code> (analysis summary)</td>
+<td>This document</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Signing</strong>: CN=DSH, key <code>dsh.keystore</code> (password redacted, alias <code>dsh</code>)</p>
+<p><strong>Restoring official</strong>: reinstall Slow Read from the app store (signing differs; uninstall the modified build first).</p>
+<h4 id="quick-use">Quick use</h4>
+<pre><code class="language-bash"># Unlock (2020-11-06)
+run-as pro.mandu.enjoyreading sh -c 'echo -n "on:2190" &gt; files/mod_conf'
+# Restore real time
+run-as pro.mandu.enjoyreading sh -c 'echo -n "off" &gt; files/mod_conf'
+</code></pre>
+<p>Restart the app after editing for it to take effect, or tap the <code>M</code> floating button in-app to switch.</p>
+<p><strong>Current config</strong>: <code>off</code> (user chose to keep it off)</p>
+<h3 id="12-no-login-fully-local-one-tap-install--version-swap-toolkit">1.2 No-login, fully-local one-tap install / version-swap toolkit</h3>
+<blockquote>
+<p>Input any official original Slow Read APK, output a patch package that installs as an overwrite directly; Pro-edition local features need no login and no network. Basis: the analysis summary in the parent directory.</p>
+</blockquote>
+<h4 id="delivery-status-2026-11-05">Delivery status (2026-11-05)</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Patched and installed on device</td>
+<td><strong>3.27.2</strong> (official versionCode 249, Doflatango signing) → artifact <code>dist/慢读_补丁版_3.27.2.apk</code></td>
+</tr>
+<tr>
+<td>Output signing</td>
+<td><code>keys/dsh.keystore</code>, CN=DSH, SHA-256 <code>ab1b85d6911a91c0…</code></td>
+</tr>
+<tr>
+<td>Data</td>
+<td>After restoring <code>seed/mandu_profile.tar</code>, <code>files/session</code> (216B), <code>sess_data/u-G851…/mandu.db</code>, and <code>shared_prefs</code> (17 items) are all present</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>mod_conf = on:2190</code> (time rolls back on open, PRO effective)</td>
+</tr>
+<tr>
+<td>Workspace cleaned</td>
+<td>Build intermediates, old finished builds, and rolled-back proxy residue all removed (3.6G → 244M)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note</strong>: if overwrite install reports <code>INSTALL_FAILED_ABORTED: User rejected permissions</code>, retry with <code>-g</code> (<code>cmd package install -r -d -g --user 0 …</code>), because the new version adds runtime permissions and the shell channel cannot confirm the dialog.</p>
+<h4 id="your-workflow-the-core-of-this-toolkit">Your workflow (the core of this toolkit)</h4>
+<pre><code>Need network / extract article text  ──▶  switch to "real time"
+Need image export / Pro features     ──▶  switch to "rolled-back time"
+</code></pre>
+<p>Two ways to switch:</p>
+<ul>
+<li><strong>Long-press the M floating ball ≥0.5s</strong> = one-tap toggle, with a Toast confirmation</li>
+<li><strong>Short-press the M floating ball</strong> = open the menu, choose "rolled-back time" or "real time"</li>
+</ul>
+<p>The M ball's color is the state: <strong>red = rolling back (PRO unlocked)</strong>, <strong>gray = real time (network usable)</strong>.</p>
+<blockquote>
+<p><strong>Changes take effect within 1 second, no app restart needed.</strong>
+This is not a guess: in libtshift.so, mod_on() re-reads mod_conf every second, and DELAY_SEC=0 was optimized away by the compiler (no delay branch in the machine code). The old menu's "restart the app to take effect" was wrong, and exactly what jammed your extract↔export switching.</p>
+</blockquote>
+<h4 id="quick-start">Quick start</h4>
+<pre><code>cd /storage/emulated/0/KB/03_Android_APK/慢读/一键安装
+
+bash 一键安装.sh                    # use the official original APK in the parent directory: rebuild + install
+bash 一键安装.sh 慢读_3.27.0.apk     # version swap: just supply the new official APK
+bash 一键安装.sh --check            # structural self-check + print device acceptance commands
+bash 一键安装.sh --build X.apk      # build only into dist/, don't touch the device
+bash 一键安装.sh --mod off          # only switch mod_conf, no reinstall
+</code></pre>
+<p><strong>Want to use it now without installing a new package</strong>: the finished build is already on the device; just</p>
+<pre><code>run-as pro.mandu.enjoyreading sh -c 'echo -n on:2190 &gt; files/mod_conf'
+</code></pre>
+<p>or tap the in-app M ball (takes effect within 1 second).</p>
+<h4 id="key-facts-verified-with-evidence-method">Key facts (verified, with evidence method)</h4>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>isProEdition = proExpiredAt != null &amp;&amp; now &lt; proExpiredAt</td>
+<td>Analysis summary 2.2</td>
+</tr>
+<tr>
+<td>proExpiredAt comes from the server <code>/user/session</code> encrypted <code>files/session</code> (216 B, entropy 7.04)</td>
+<td>Analysis summary 2.1 + on-device measurement</td>
+</tr>
+<tr>
+<td>Unlocking hooks libc gettimeofday to roll time back; clock_gettime is bypassed via vDSO and ineffective</td>
+<td>libtshift.so disassembly</td>
+</tr>
+<tr>
+<td>Rollback takes effect within 1 second, no restart</td>
+<td>mod_on() re-reads every second; DELAY_SEC=0 optimized away</td>
+</tr>
+<tr>
+<td>Official package and this package have byte-identical <code>lib/arm64-v8a/libapp.so</code></td>
+<td>Per-entry diff (zero business-logic changes)</td>
+</tr>
+<tr>
+<td>Current live certificates have notBefore in 2026-07 / 2026-09</td>
+<td>Actually fetched baidu / qq certificates</td>
+</tr>
+<tr>
+<td>Rollback only affects the app's main process</td>
+<td>LD_PRELOAD is injected into the main process by wrap.sh</td>
+</tr>
+</tbody>
+</table>
+<p>Item 6 is key: live certificates were all issued in the second half of 2026, so <strong>any rollback big enough to unlock PRO (≥292 days) makes certificates "not yet valid"</strong>, and the app main process's HTTPS necessarily fails. This is not something configuration can bypass — so time-sharing with a switch is the right answer.</p>
+<p>Item 7: the built-in browser / article extraction runs in the WebView renderer subprocess, which the system zygote starts without inheriting this process's LD_PRELOAD, so rollback usually does not affect it (architectural inference; the current screen scope is virtual-only, so no UI could be raised to test).</p>
+<h4 id="patch-chain-5-changes-total-all-self-checked">Patch chain (5 changes total, all self-checked)</h4>
+<ol>
+<li><strong>manifest</strong>: debuggable=true (wrap.sh prerequisite + run-as prerequisite), extractNativeLibs=true, <strong>largeHeap=true</strong> (Java heap cap 384m → 512m, making room for image export)</li>
+<li><strong>lib/arm64-v8a/wrap.sh</strong> + <strong>libtshift.so</strong>: 755 + ZIP_STORED, LD_PRELOAD uses the $DIR absolute path</li>
+<li><strong>smali injection</strong>: insert <code>invoke-static {p0}, Lpro/mandu/enjoyreading/ModMenu;-&gt;install(...)</code> into the launcher Activity's configureFlutterEngine (falling back to onCreate if absent)</li>
+<li><strong>classes{N+1}.dex</strong>: precompiled ModMenu (floating ball + menu), N = the original package's dex count</li>
+<li><strong>Signing</strong>: keys/dsh.keystore (CN=DSH, alias dsh, password redacted)</li>
+</ol>
+<h4 id="self-check-list-must-be-all-green-after-a-version-swap">Self-check list (must be all green after a version swap)</h4>
+<pre><code>[OK] manifest: debuggable/extractNativeLibs=true, 5 permissions aligned with the finished build
+[OK] smali hook injection: .../MainActivity.smali @NNN (.method public configureFlutterEngine...)
+[OK] repack: NNN entries + appended classes3.dex; wrap.sh/libtshift.so = 0755/STORED
+[OK] structural self-check passed: 3 dex | ModMenu=classes3.dex | hook=classes2.dex | wrap.sh=0755/STORED | manifest bits set
+[OK] version copy: 慢读_补丁版_X.Y.Z.apk
+</code></pre>
+<p>Any step [FAIL] or AssertionError means the official build changed structure: <strong>stop and fix the match strings in lib/hook_main.py or lib/patch_manifest.py; do not install</strong>.</p>
+<h4 id="version-swap-must-reads">Version-swap must-reads</h4>
+<ol>
+<li><strong>Keep the official versionCode</strong> (the script does not touch it). Raising it makes it impossible to install a lower version back after uninstalling.</li>
+<li><strong>Must use the same keys/dsh.keystore</strong> — lose it and the only way is a one-time "uninstall → install → restore data" migration. <strong>Back this file up immediately.</strong></li>
+<li>If the official build moves the launcher Activity to a non-Flutter base class, hook_main.py will [FAIL]; then change the injection target to an Application or ContentProvider scheme.</li>
+<li>The first time a package from this toolkit overwrites the old-signed package currently on the device, it triggers a one-time data-fidelity migration (back up → uninstall → install → restore). Uninstalling may clear keys in the Android Keystore, making the snapshot's session undecryptable — if that happens, the app will ask you to log in once more, after which you re-collect the snapshot (see below).</li>
+</ol>
+<h4 id="known-limitations-honest">Known limitations (honest)</h4>
+<ul>
+<li>
+<p><strong>Rollback breaks the app main process's networking</strong> (cloud sync, /user/session renewal). To go online, switch to "real time".</p>
+</li>
+<li>
+<p><strong>Annotation colors don't persist in rolled-back state</strong> (measured 2026-11-05): colors live in <code>flutter.sync.settings.m_s_tc/m_s_bgc</code> via "local write + server merge". The app has its own clock-skew detection (<code>sync_state.latestError = 'Please check the device's date/time; it may deviate from actual time'</code>); after rollback, newly written <code>updatedAt</code> is 2020 and gets discarded as stale during merge. <strong>Workaround</strong>: switch to "real time" → reopen → adjust colors and save → switch back to "rollback" → reopen.</p>
+</li>
+<li>
+<p><strong>The "convert to local" proxy scheme was implemented and its chain verified, but rolled back</strong> (2026-11-05): the approach was <code>networkSecurityConfig</code> trusting an in-package CA + <code>getaddrinfo</code> pointing <code>api.mandu.pro</code> at a local <code>127.0.0.1:8443</code> MITM; measured, the app completed a TLSv1.3 handshake with us (proving both redirection and the in-package CA work). Failure point: the proxy process lifecycle wasn't managed; once killed, all of the app's APIs broke (even login), so the whole thing was rolled back and the related certificates/scripts deleted from the toolkit. <strong>To take this route again, the proxy must first be made a resident service that never exits mid-way.</strong></p>
+</li>
+<li>
+<p><strong>No-login = a local licensing snapshot</strong> (seed/mandu_profile.tar). It is the encrypted session cache produced by a historical login, not a forged server token; keys are managed by the app on this machine. <strong>Usable across version swaps on the same machine; changing device / uninstall-reinstall requires collecting it once more.</strong></p>
+</li>
+<li>
+<p><strong>Image export (export as image) fails silently — confirmed not a memory problem</strong> (measured 2026-11-05):</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>app_crashrecord/1004</td>
+<td>Empty ArrayList (size=0), <strong>no crash</strong></td>
+</tr>
+<tr>
+<td>app_bugly/</td>
+<td>Empty</td>
+</tr>
+<tr>
+<td>New png/jpg in /sdcard in the last ~40 minutes</td>
+<td><strong>0</strong> (not even a half-finished file)</td>
+</tr>
+<tr>
+<td>session md5</td>
+<td>Matches backup, <strong>not logged out</strong></td>
+</tr>
+<tr>
+<td>wrap.log</td>
+<td>Points at the newly installed path; LD_PRELOAD effective</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ Not OOM, not a crash, not PRO dropping; the export action fails silently in the Dart layer (toImage returns empty, or a length guard is hit and it returns directly). libapp.so contains the guard text "暂时不能保存超长文章" ("cannot save over-long articles for now") and Notion long-article hints.</p>
+<p>largeHeap is <strong>ineffective</strong> for this path (the bottleneck is not the Java heap); keeping it is only so other large-image paths aren't affected.</p>
+<p><strong>The export logic is not in assets</strong>: reader.min.js has 0 hits for toDataURL / long-image / pixelRatio / 16384, so editing JS resources is not a route — it can only be changed in the Dart AOT.</p>
+<p>Fixing it requires locating the guard constant in the AOT, and both channels on this machine are blocked: capstone linear disassembly desyncs where .text mixes data (pool xref scan results untrustworthy); IG5/Ghidra twice reported operation cancelled before execution. <strong>Unfinished; not falsely claimed fixed.</strong></p>
+<p>Zero-change alternatives:</p>
+<ol>
+<li>System scrolling screenshot (Honor's built-in) for a long image of the reading page;</li>
+<li>The app's own "Save as PDF" (via the Android print service), then convert to image.</li>
+</ol>
+</li>
+<li>
+<p><strong>When screen scope is virtual-only</strong>, the script cannot auto-raise the app for UI acceptance, only structural self-checks.</p>
+</li>
+</ul>
+<h4 id="re-collecting-the-local-licensing-snapshot">Re-collecting the local licensing snapshot</h4>
+<p>In the Shizuku shell (uid 2000):</p>
+<pre><code>run-as pro.mandu.enjoyreading tar cf - . &gt; /storage/emulated/0/KB/03_Android_APK/慢读/一键安装/seed/mandu_profile.tar
+</code></pre>
+<p>Prerequisites: the app is in logged-in state and switched to "real time".</p>
+<h4 id="restoring-official">Restoring official</h4>
+<p>Signing differs, so installing the official package directly fails. Uninstall this package first, then install official:</p>
+<pre><code>pm uninstall --user 0 pro.mandu.enjoyreading
+cmd package install -r -d --user 0 /data/local/tmp/官方.apk
+</code></pre>
+<h4 id="privilege-channel">Privilege channel</h4>
+<p>The app uid cannot install packages (SELinux fuse + INTERACT_ACROSS_USERS_FULL); device-side actions must go through the Shizuku shell (uid 2000). The script abstracts this with run_sh():</p>
+<ul>
+<li>Already shell uid → execute directly</li>
+<li>DSH_SH set to some executor → hand it to that</li>
+<li>Neither → <strong>only print the command, never fake success</strong></li>
+</ul>
+<p>Device-side script: lib/install_device.sh</p>
+<h2 id="2-cad-quick-view-cad快速看图-623">2. CAD Quick View (CAD快速看图) 6.2.3</h2>
+<p>Package: com.glodon.drawingexplorer; version 6.2.3 (versionCode 620); minSdk 21 / targetSdk 30; architecture arm64-v8a + armeabi-v7a, no hardening, no signature check.</p>
+<h3 id="the-real-structure-of-the-vip-decision">The real structure of the VIP decision</h3>
+<p>This app has no single isVip boolean; permissions consist of three layers:</p>
+<h4 id="1-local-vip-cache">1) Local VIP cache</h4>
+<pre><code>b0.b.c.a()  -&gt;  SP "m_user" / key "user_state"
+</code></pre>
+<p>Only used for splash-page judgment and a little UI. Not the basis for whether a feature can execute.</p>
+<h4 id="2-server-authorization-gate-the-real-interception-point">2) Server authorization gate (the real interception point)</h4>
+<pre><code>GFuncDelegate.a(fid, StringBuffer, callback)
+  -&gt; POST &lt;getPath()&gt;  parameter fid=&lt;feature number&gt;
+  -&gt; response JSON: { "code": "3", "data": "&lt;feature code&gt;" }
+  -&gt; only code=="3" lets it through; code 1/2 pops a prompt
+  -&gt; data decides which feature is actually dispatched
+</code></pre>
+<h4 id="3-login-prerequisite">3) Login prerequisite</h4>
+<pre><code>GApplication.b  (85 iget-boolean reads)
+</code></pre>
+<p>When false, feature entries pop "please log in".</p>
+<h3 id="key-finding-the-two-id-systems-are-not-the-same-thing">Key finding: the two id systems are not the same thing</h3>
+<p>This is the easiest place in the whole analysis to step wrong.</p>
+<h4 id="system-a-the-tools-own-id-fc-in-b0asmali">System A: the tool's own id (f.c in b0/a/*.smali)</h4>
+<pre><code class="language-smali">b0/a/h.smali:  const/16 v0, 0x119      # 281
+               iput v0, ...-&gt;f-&gt;c:I
+</code></pre>
+<p>The toolbar button's h.g is this value.</p>
+<h4 id="system-b-engine-registration-id-gaid-class-in-hsmali">System B: engine registration id (g.a(id, class) in h.smali)</h4>
+<pre><code class="language-smali">const-class v1, Lb0/a/h;
+const/16  v2, 7092                     # the engine recognizes 7092
+invoke-virtual {v0, v2, v1}, g;-&gt;a(ILjava/lang/Class;)V
+</code></pre>
+<p><strong>The two are not equal.</strong> Using h.g directly as the dispatch key finds no tool class; the exception is swallowed by catch → f9812c = null → the current tool is closed, manifesting as "tap and you're back on the home page".</p>
+<h4 id="cross-mapping-table-derived-by-matching-fc-against-the-hsmali-registry">Cross-mapping table (derived by matching f.c against the h.smali registry)</h4>
+<table>
+<thead>
+<tr>
+<th>h.g</th>
+<th>Engine id</th>
+<th>Tool class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>269</td>
+<td>3034</td>
+<td>a0</td>
+</tr>
+<tr>
+<td>365</td>
+<td>2062</td>
+<td>b</td>
+</tr>
+<tr>
+<td>181</td>
+<td>41224</td>
+<td>b0</td>
+</tr>
+<tr>
+<td>301</td>
+<td>97279</td>
+<td>c0</td>
+</tr>
+<tr>
+<td>351</td>
+<td>3861</td>
+<td>d</td>
+</tr>
+<tr>
+<td>334</td>
+<td>68758</td>
+<td>d0</td>
+</tr>
+<tr>
+<td>214</td>
+<td>4222</td>
+<td>g0</td>
+</tr>
+<tr>
+<td>281</td>
+<td>7092</td>
+<td>h</td>
+</tr>
+<tr>
+<td>203</td>
+<td>2324</td>
+<td>q</td>
+</tr>
+<tr>
+<td>438</td>
+<td>42365</td>
+<td>v</td>
+</tr>
+<tr>
+<td>247</td>
+<td>7858</td>
+<td>x</td>
+</tr>
+<tr>
+<td>192</td>
+<td>2442</td>
+<td>z</td>
+</tr>
+</tbody>
+</table>
+<h4 id="system-c-feature-codes-at-kafid--entry-points">System C: feature codes at k.a(fid, ...) entry points</h4>
+<p>These entry points' callbacks compare against hardcoded constants:</p>
+<table>
+<thead>
+<tr>
+<th>fid</th>
+<th>Feature code</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>394</td>
+<td>3844</td>
+<td>ChooseMoudleLayout</td>
+</tr>
+<tr>
+<td>403</td>
+<td>25362</td>
+<td>WaterMarkSettingActivity</td>
+</tr>
+<tr>
+<td>380</td>
+<td>64879</td>
+<td>DoodleActivity</td>
+</tr>
+<tr>
+<td>258</td>
+<td>5723</td>
+<td>editToolbar/u</td>
+</tr>
+<tr>
+<td>292</td>
+<td>6846</td>
+<td>b0/a/e0</td>
+</tr>
+<tr>
+<td>322</td>
+<td>49839</td>
+<td>viewer/packageFile</td>
+</tr>
+<tr>
+<td>225</td>
+<td>26064</td>
+<td>p.java</td>
+</tr>
+<tr>
+<td>426</td>
+<td>20557</td>
+<td>i.java</td>
+</tr>
+<tr>
+<td>236</td>
+<td>33374</td>
+<td>t.java</td>
+</tr>
+</tbody>
+</table>
+<h3 id="getcode-is-a-pure-local-xor">getCode is a pure local XOR</h3>
+<p><code>libNativeScene.so</code> disassembly:</p>
+<pre><code class="language-asm">_Z11getCalcCodeP7_JNIEnvP8_jobjecti:
+  d2b64c: mov  w8, #17806
+  d2b650: movk w8, #25548, lsl #16     ; w8 = 0x63CC458E
+  d2b654: eor  w0, w2, w8              ; return i ^ 0x63CC458E
+  d2b658: ret
+</code></pre>
+<p>XOR is an involution, so <code>getCode(getCode(x)) == x</code>.</p>
+<p>The callback chain is:</p>
+<pre><code>parseInt(buffer) -&gt; getCode() -&gt; compare with constant / use as dispatch key
+</code></pre>
+<p>So buffer must be filled with <code>getCode(target value)</code>; after the callback restores it, it equals the target.</p>
+<h3 id="splash-page-deadlock">Splash-page deadlock</h3>
+<pre><code class="language-java">private void g() {
+    if (GApplication.b &amp;&amp; b0.b.c.a()) {
+        utils.e.a("main", null);
+        b();                                  // navigate
+    } else {
+        utils.e.a("main", new GSplashActivity$d());   // passes itself as the ad-config callback
+    }
+}
+</code></pre>
+<p><code>GSplashActivity$d</code> is the <strong>ad-config callback</strong>, only invoked after the ad SDK delivers its config. After ad removal this chain breaks → stuck on the splash page forever.</p>
+<p>Fix: short-circuit <code>g()</code> directly to <code>modGoMain()</code>, jumping to <code>DefaultActivity</code>.</p>
+<p>Also, <code>getValidCheckString()</code> is a native APK integrity self-check; after re-signing it is necessarily empty, and the original logic pops "installer not legitimate" and deadlocks — the whole segment must be removed.</p>
+<h3 id="ad-chain">Ad chain</h3>
+<p>Sole entry <code>com.glodon.drawingexplorer.w.d</code> (AnyThink aggregation + GDT + Baidu):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a(GSplash, a.a, d$f)</td>
+<td>Initialize ATSDK and trigger the callback</td>
+</tr>
+<tr>
+<td>a(GSplash, FrameLayout, Z)</td>
+<td>Show splash</td>
+</tr>
+<tr>
+<td>a(GSplash, a.a, ViewGroup, Z)</td>
+<td>Load splash</td>
+</tr>
+<tr>
+<td>b(GSplash, ViewGroup, String, Z) private</td>
+<td>new ATSplashAd (AnyThink)</td>
+</tr>
+<tr>
+<td>a(GSplash, ViewGroup, String, Z) private</td>
+<td>new SplashAD (GDT)</td>
+</tr>
+</tbody>
+</table>
+<p>Short-circuit all of them; the <code>onResume</code> call site has a k != null guard, so after short-circuiting it is never reached.</p>
+<h3 id="membership-status-display">Membership status display</h3>
+<p><code>account/a/i.java</code> queries the membership API; the callback branches on code:</p>
+<pre><code class="language-java">int code = json.getInt("code");
+if (code == 1) {
+    boolean perpetual = json.getBoolean("perpetual");
+    if (perpetual) callback.a(1, "You are a permanent member", true);
+    else           callback.a(1, endDate, false);
+} else {
+    callback.a(0, "Become a member", false);
+}
+</code></pre>
+<p>Network failure takes the <code>a(int)</code> error callback → <code>(4, "Server error, please try again later")</code>. JSON missing the code field takes catch → <code>(2, "Server error, please try again later")</code>.</p>
+<p>So to display membership, all three paths must be handled: the setter calling back directly, the success branch force-editing code/perpetual, and both catch and the error callback re-judging as member.</p>
+<h3 id="removing-forced-upgrade">Removing forced upgrade</h3>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DefaultActivity.onCreate</td>
+<td>Insert move p1, v0; the forced-upgrade dialog never triggers</td>
+</tr>
+<tr>
+<td>AboutUsActivity$f</td>
+<td>if-le p1, p2 changed to if-le p2, p1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="build-method">Build method</h3>
+<p>No full apktool rebuild (31,664 smali files is too slow); dex-level replacement instead:</p>
+<pre><code>apktool d -f -s           keep original dex, take only resources
+edit target classes in smali_classes2
+hand-written SmaliAssemble (dexlib2 SmaliBuilder) assembles -&gt; classes2.dex
+d8 --min-api 21 merges classes2.dex + Mod classes
+zip-level replace classes2.dex, strip META-INF/*.SF|RSA|MF
+zipalign -P 16 4          16K page alignment
+apksigner sign            v1 + v2
+</code></pre>
+<p>Note: the apktool assembly api must be 21 (minSdkVersion); giving 26 generates dex 038, which d8 refuses to merge.</p>
+<h3 id="pitfalls-stepped-on-in-order">Pitfalls stepped on (in order)</h3>
+<ol>
+<li>Setting GApplication.b true without filling fields → mass NPE crashes</li>
+<li>Buffer empty after short-circuiting GFuncDelegate → parseInt("") crash</li>
+<li>StringBuffer.setLength(feature code) → StringIndexOutOfBounds</li>
+<li>The two conditional branches in GSplashActivity written backwards → still pops "installer not legitimate"</li>
+<li>g() depends on the ad callback → deadlock after ad removal</li>
+<li>h.g used as dispatch key → engine can't find the tool, tool closed, "back to home page"</li>
+<li>Membership callback only editing the success branch → network failure still shows "server error"</li>
+<li>Multiple if-eqz / if-nez written backwards → each needs a jadx read-back check</li>
+</ol>
+<h3 id="conclusion">Conclusion</h3>
+<p>The VIP decision is entirely client-controllable:</p>
+<ul>
+<li>Feature execution = local engine dispatch; with the right key it runs, no network dependence</li>
+<li>getCode is pure XOR, computable offline</li>
+<li>Membership status = local rendering; edit the callback and it shows</li>
+</ul>
+<p>The server only affects the one purely-display item, "the account page's real membership info".</p>
+<h2 id="3-fengyun-scanner-风云扫描王-460302">3. Fengyun Scanner (风云扫描王) 4.6.0302</h2>
+<p>Package: com.jkwl.image.conversion (versionCode 137); minSdk 26 / targetSdk 34; architecture arm64-v8a only; hardening: none (smali fully readable); signature check: none (found in neither the Java nor the native layer).</p>
+<h3 id="31-feature-limitation-full-analysis">3.1 Feature-limitation full analysis</h3>
+<h4 id="the-limitation-system-four-gates">The limitation system: four gates</h4>
+<p>This app's limitations are not a single switch but four independent mechanisms:</p>
+<h5 id="gate-1-login-prerequisite">Gate 1: login prerequisite</h5>
+<pre><code>VipManager.isLogin()  -&gt; whether userJWT is empty
+</code></pre>
+<p>When not logged in, any VIP feature first pops the login box and never enters the business logic.</p>
+<h5 id="gate-2-vip-interception-core">Gate 2: VIP interception (core)</h5>
+<pre><code class="language-java">VipManager.isVipIntercept()
+    = configBean.isVip() &amp;&amp; !(isLogin() &amp;&amp; isVip())
+</code></pre>
+<ul>
+<li><code>configBean.isVip()</code> is a <strong>server-issued</strong> master switch (<code>api/custom_data/get</code>)</li>
+<li><code>isVip()</code> reads local SP <code>&lt;pkg&gt;_data</code> / <code>userVipState</code></li>
+<li>All 39 feature entries pass through here</li>
+</ul>
+<p>Two call shapes:</p>
+<pre><code class="language-java">// Type A: direct test (5 places)
+if (!VipManager.isVipIntercept()) { let through }
+
+// Type B: registered callback (34 places)
+dealVipLogin(node) -&gt; setVipOperation(ctx, node, callback)
+    -&gt; if isVipIntercept() pops login/become-member, no callback
+    -&gt; otherwise callback.onVip() executes immediately
+</code></pre>
+<h5 id="gate-3-free-trial-counters">Gate 3: free-trial counters</h5>
+<pre><code>SP: scan_file_freeTrialTime     file scanning
+SP: text_literacy_freeTrialTime text recognition
+SP: photo_translate_freeTrialTime photo translation
+</code></pre>
+<p><code>CustomFreeTrialTimeView</code> deducts when not VIP; once exhausted it no longer lets you through. This is a <strong>purely local</strong> one-time quota.</p>
+<h5 id="gate-4-server-config-configbean">Gate 4: server config (ConfigBean)</h5>
+<pre><code>vip              master switch
+trial_times      whether trial counts are enabled
+duozhang_vip     whether multi-image needs VIP
+isTextOrExcel_Vip whether text/table export needs VIP
+is_single_vip    whether single-image needs VIP
+old_Photo        whether old-photo restoration is open
+excel_is_new     new Excel channel
+isPointChange    points-system switch
+</code></pre>
+<p>From <code>api/custom_data/get</code>; <strong>offline, all take defaults</strong>.</p>
+<h4 id="feature-classification-what-can-be-used-offline">Feature classification: what can be used offline</h4>
+<h5 id="class-a-purely-local-no-network-at-all">Class A: purely local, no network at all</h5>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Implementation</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Form recognition FormRecognition</td>
+<td>Local</td>
+<td>No Cb_NetApi calls at all</td>
+</tr>
+<tr>
+<td>Area measurement AreaMeasurement</td>
+<td>Local</td>
+<td>Uses ImageNativeUtils.calcPolygonArea</td>
+</tr>
+<tr>
+<td>Watermark removal/cutout Theft</td>
+<td>Local</td>
+<td>No network calls</td>
+</tr>
+<tr>
+<td>Image editing EditImage</td>
+<td>Local</td>
+<td>No network calls</td>
+</tr>
+<tr>
+<td>ID photo Certificate</td>
+<td>Local</td>
+<td>Local layout + print</td>
+</tr>
+<tr>
+<td>Steel tube counting SteelTubeResult</td>
+<td>Local</td>
+<td>Counting local; recognition via CountCrop</td>
+</tr>
+</tbody>
+</table>
+<p>These features are blocked <strong>purely by the VIP gate</strong>; after unlocking they work offline.</p>
+<h5 id="class-b-local-ocr-paddle-usable-offline">Class B: local OCR (Paddle, usable offline)</h5>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>assets/models/scan/lite.nb</td>
+<td>Paddle Lite OCR model 6.6MB</td>
+</tr>
+<tr>
+<td>libpaddle_light_api_shared.so</td>
+<td>Inference engine</td>
+</tr>
+<tr>
+<td>libNative.so</td>
+<td>JNI bridge</td>
+</tr>
+<tr>
+<td>assets/hed_lite_model_quantize.tflite</td>
+<td>Edge detection (for cropping)</td>
+</tr>
+<tr>
+<td>assets/models/qr_barcode/*.caffemodel</td>
+<td>QR/barcode</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-java">// com/jk/camera/ImageNativeUtils
+initModel(ctx, CAMERA_KEY)
+    -&gt; check externalFilesDir("models")/lite.nb
+    -&gt; if absent, copy from assets/models/scan
+    -&gt; initAccessKey(packageName, CAMERA_KEY)   // licensing check
+    -&gt; nativeInit(...)
+</code></pre>
+<p><strong>Note</strong>: local OCR also passes <code>initAccessKey</code>, a package-name + Key check, but it is an <strong>offline static check</strong>, not network verification.</p>
+<h5 id="class-c-must-be-online-cloud-ai">Class C: must be online (cloud AI)</h5>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API endpoint</th>
+<th>Dependency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Image translation Translate</td>
+<td><code>api/fanyi/pic</code></td>
+<td>Cloud OCR+translation</td>
+</tr>
+<tr>
+<td>Photo translation PhotoTranslate</td>
+<td><code>api/fanyi/pic</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Text translation TranslateText</td>
+<td><code>api/text/translate</code></td>
+<td>Cloud translation</td>
+</tr>
+<tr>
+<td>Test-paper erasure TestPaper</td>
+<td><code>api/image-clear/task/add</code></td>
+<td>Cloud erasure</td>
+</tr>
+<tr>
+<td>Quantity statistics CountCrop</td>
+<td><code>api/pengtu/ai/distinguish</code> + <code>api/image-classify/b</code></td>
+<td>Cloud classification counting</td>
+</tr>
+<tr>
+<td>Text extraction ExtractingText</td>
+<td><code>api/ocr/b/accurate</code></td>
+<td>Cloud high-accuracy OCR</td>
+</tr>
+<tr>
+<td>Table export</td>
+<td><code>api/xinh/table-recog-excel2</code></td>
+<td>Cloud table recognition</td>
+</tr>
+<tr>
+<td>File translation</td>
+<td><code>api/fanyi/file</code> + <code>api/fanyi/check-file</code></td>
+<td>Cloud document translation</td>
+</tr>
+<tr>
+<td>Voice translation</td>
+<td><code>api/fanyi/voice</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>ID photo (AI cutout)</td>
+<td><code>api/ai/image/async-id-photo</code></td>
+<td>Cloud cutout</td>
+</tr>
+<tr>
+<td>Photo restoration PhotoFix</td>
+<td><code>api/old-photo/task/add2</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Old-photo colorization</td>
+<td><code>api/image-process/b/colourize</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Shadow/3D</td>
+<td><code>api/ai/image/async-shadow</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Portrait keypoints</td>
+<td><code>api/ai/image/person-keypoint</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Barcode lookup</td>
+<td><code>api/q-cloud/ocr/query-bar-code</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>TTS speech synthesis</td>
+<td><code>api/volcengine/tts/tts</code></td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Baidu document conversion</td>
+<td><code>api/baidu/document/convert</code></td>
+<td>Cloud</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Local unlocking cannot make these features really work</strong> — once the request is sent, the server rejects it based on token/points; it just no longer pops the VIP prompt, and ultimately fails or returns an error. (But see §3.2: measured reality turned out different.)</p>
+<h4 id="the-39-vip-entry-points">The 39 VIP entry points</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Count</th>
+<th>Feature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PhotoTranslateActivity</td>
+<td>4</td>
+<td>Photo translation</td>
+</tr>
+<tr>
+<td>BaseFragment</td>
+<td>3</td>
+<td>Generic entry</td>
+</tr>
+<tr>
+<td>MainTabWordFragment</td>
+<td>3</td>
+<td>Home-page text tools</td>
+</tr>
+<tr>
+<td>TranslateActivity</td>
+<td>3</td>
+<td>Image translation</td>
+</tr>
+<tr>
+<td>NewCropActivity</td>
+<td>3</td>
+<td>Crop/enhance</td>
+</tr>
+<tr>
+<td>CropActivity</td>
+<td>3</td>
+<td>Crop/enhance</td>
+</tr>
+<tr>
+<td>TranslateTextActivity</td>
+<td>2</td>
+<td>Text translation</td>
+</tr>
+<tr>
+<td>TestPaperActivity</td>
+<td>2</td>
+<td>Test-paper erasure</td>
+</tr>
+<tr>
+<td>ExtractingTextActivity</td>
+<td>2</td>
+<td>Text extraction</td>
+</tr>
+<tr>
+<td>EditImageActivity</td>
+<td>2</td>
+<td>Image editing</td>
+</tr>
+<tr>
+<td>AreaMeasurementActivity</td>
+<td>2</td>
+<td>Area measurement</td>
+</tr>
+<tr>
+<td>BaseActivity</td>
+<td>1</td>
+<td>Generic</td>
+</tr>
+<tr>
+<td>MainUtilsFragment</td>
+<td>1</td>
+<td>Home page</td>
+</tr>
+<tr>
+<td>TheftActivity</td>
+<td>1</td>
+<td>Watermark removal</td>
+</tr>
+<tr>
+<td>SteelTubeResultActivity</td>
+<td>1</td>
+<td>Steel tube counting</td>
+</tr>
+<tr>
+<td>PhotoFixResultActivity</td>
+<td>1</td>
+<td>Photo restoration</td>
+</tr>
+<tr>
+<td>PDFPreviewActivity</td>
+<td>1</td>
+<td>PDF</td>
+</tr>
+<tr>
+<td>FormRecognitionActivity</td>
+<td>1</td>
+<td>Table recognition</td>
+</tr>
+<tr>
+<td>CountCropActivity</td>
+<td>1</td>
+<td>Quantity statistics</td>
+</tr>
+<tr>
+<td>CertificateItemListActivity</td>
+<td>1</td>
+<td>ID photo</td>
+</tr>
+<tr>
+<td>CertificateActivity</td>
+<td>1</td>
+<td>ID photo</td>
+</tr>
+</tbody>
+</table>
+<h4 id="the-boundary-of-local-unlocking">The boundary of local unlocking</h4>
+<h5 id="solvable-locally">Solvable locally</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIP decision</td>
+<td><code>VipManager.isVip()</code> returns true</td>
+</tr>
+<tr>
+<td>Forced login</td>
+<td><code>VipManager.isLogin()</code> returns true</td>
+</tr>
+<tr>
+<td>Server VIP master switch</td>
+<td><code>ConfigBean.isVip()</code> returns true</td>
+</tr>
+<tr>
+<td>Trial counts</td>
+<td>Skip deduction</td>
+</tr>
+<tr>
+<td>Local OCR</td>
+<td>Ships in the package, no download needed</td>
+</tr>
+</tbody>
+</table>
+<h5 id="not-solvable-locally">Not solvable locally</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud AI results</td>
+<td>Server authorizes by token; local edits can't get the data</td>
+</tr>
+<tr>
+<td>Translation/erasure/cutout/restoration</td>
+<td>Same; pure cloud compute</td>
+</tr>
+<tr>
+<td>Account's real membership state</td>
+<td>Server account system</td>
+</tr>
+</tbody>
+</table>
+<h5 id="conclusion-1">Conclusion</h5>
+<p><strong>Class A + Class B features (~10) are fully usable offline after local unlocking. Class C features (~17), even with the UI letting them through, must be online and recognized by the server to produce results.</strong> (The online-verification measurement in §3.2 later overturned the second half of this.)</p>
+<h4 id="essential-difference-from-the-cad-app">Essential difference from the CAD app</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fengyun Scanner</th>
+<th>CAD Quick View</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIP decision</td>
+<td>Local SP + server config</td>
+<td>Local SP</td>
+</tr>
+<tr>
+<td>Feature execution</td>
+<td>Partly local / partly cloud</td>
+<td>Entirely local engine</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Server-issued configBean.vip</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Local-unlock effect</td>
+<td>Can only liberate local features</td>
+<td>Can fully liberate</td>
+</tr>
+</tbody>
+</table>
+<p>Fengyun's cloud AI is genuinely paid compute that local edits can't change; CAD's drawing engine is entirely in <code>libNativeScene.so</code>, so local unlocking runs all features.</p>
+<h3 id="32-can-the-online-verification-be-bypassed--measured-conclusion">3.2 Can the online verification be bypassed — measured conclusion</h3>
+<p>Package: com.jkwl.image.conversion 4.6.0302. Test time: 2026-11-30. Test method: send real requests directly to the server, with no login state / membership state whatsoever.</p>
+<h4 id="conclusion-first">Conclusion first</h4>
+<p><strong>The server does not check membership identity at all.</strong></p>
+<p>I hit the APIs directly with pure curl/Python — no token, no userId, no Authorization — and the server still returned <code>code=200</code> and real computation results.</p>
+<p>The so-called "online verification" checks only two things:</p>
+<ol>
+<li><strong>Parameter completeness</strong> (image / q must not be empty)</li>
+<li><strong>The sign signature</strong> (anti-tamper; key hardcoded in the APK)</li>
+</ol>
+<p>Membership qualification is a <strong>purely client-side judgment</strong>; the server doesn't care at all.</p>
+<h4 id="measured-evidence">Measured evidence</h4>
+<h5 id="1-ocr-api-no-identity-information-at-all">1) OCR API, no identity information at all</h5>
+<pre><code class="language-bash">curl -X POST https://yd.pdf000.cn/api/ocr/b/accurate \
+  -H "index: 0" \
+  -d "image=&lt;base64&gt;&amp;recognize_granularity=big&amp;language_type=auto_detect"
+</code></pre>
+<p>Returns:</p>
+<pre><code class="language-json">{ "code": 200, "msg": "", "data": { "wordsResult": [] } }
+</code></pre>
+<p><strong>code=200 = success.</strong> No 401/403, no "please log in first", no "membership required".</p>
+<h5 id="2-text-translation-sign-recomputed-with-the-local-key">2) Text translation, sign recomputed with the local key</h5>
+<pre><code class="language-python">SECRET=redacted
+sign = md5(q + time + SECRET)
+</code></pre>
+<p>Request <code>q=你好, to=en</code> returns:</p>
+<pre><code class="language-json">{ "code": 200, "data": { "translation": "Hello" } }
+</code></pre>
+<p><strong>A real translation result, not logged in, not paid.</strong></p>
+<h5 id="3-reverse-control-only-parameter-errors-reported">3) Reverse control: only parameter errors reported</h5>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Result of unauthenticated request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OCR</td>
+<td><code>code=200</code> success</td>
+</tr>
+<tr>
+<td>Text translation</td>
+<td><code>code=200</code> success</td>
+</tr>
+<tr>
+<td>Image translation</td>
+<td><code>code=400 "请上传文件" ("please upload a file")</code> ← parameter problem</td>
+</tr>
+<tr>
+<td>Test-paper erasure</td>
+<td><code>code=500 "任务不正确" ("task incorrect")</code> ← parameter problem</td>
+</tr>
+<tr>
+<td>Price query</td>
+<td><code>code=200</code> success</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not one API returned unauthorized.</strong> All checks are parameter-level.</p>
+<h4 id="the-sign-signature-mechanism-the-only-technical-threshold">The sign signature mechanism (the only technical threshold)</h4>
+<h5 id="signing-algorithm">Signing algorithm</h5>
+<pre><code class="language-java">// TranslateActivity.java:226
+String appMetaData = AppKitUtil.getAppMetaData(this, "SOFT");   // "fysmw4"
+long t = System.currentTimeMillis() / 1000;
+String sign = MD5ToolsUtil.getStrMD5(q + t + "redacted");
+</code></pre>
+<pre><code>sign = MD5( content + second-level timestamp + fixed key )
+</code></pre>
+<h5 id="key-source">Key source</h5>
+<p>The key string is <strong>hardcoded in 23 places in the APK</strong> (redacted here), with no encryption or native protection whatsoever. A direct <code>grep</code> gets it.</p>
+<h5 id="file-type-api-signing">File-type API signing</h5>
+<pre><code class="language-java">// PhotoIDUtils.java:53
+map.put("sign", MD5(appMetaData + fileMD5 + "redacted"));
+</code></pre>
+<pre><code>sign = MD5( soft + file MD5 + key )
+</code></pre>
+<p>Likewise locally recomputable.</p>
+<h5 id="parameter-list">Parameter list</h5>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>soft</code></td>
+<td>AndroidManifest meta-data, value <code>fysmw4</code></td>
+</tr>
+<tr>
+<td><code>sign</code></td>
+<td>MD5 computation, key hardcoded</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Current second-level timestamp</td>
+</tr>
+<tr>
+<td><code>image</code> / <code>q</code></td>
+<td>User input</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No parameter is bound to account, membership, or device.</strong></p>
+<h4 id="why-bypassing-online-verification-actually-needs-no-bypass">Why "bypassing online verification" actually needs no bypass</h4>
+<p>Key insight:</p>
+<pre><code>membership qualification = the client's isVipIntercept() judgment
+server                   = only recognizes sign and parameters, never asks identity
+</code></pre>
+<p>So the flow is:</p>
+<pre><code>user taps a feature
+  -&gt; isVipIntercept() judgment (client)
+      -&gt; false: pops "become a member"; the request is never sent
+      -&gt; true : sends the request
+  -&gt; server receives the request
+      -&gt; only verifies sign and parameters
+      -&gt; returns the result
+</code></pre>
+<p><strong>Membership checking is a purely client-side gate.</strong> Behind the gate there is no second lock.</p>
+<p>Therefore, after locally changing <code>isVipIntercept()</code> to return false, requests go out normally, the server returns normally, and features are fully usable.</p>
+<h4 id="concrete-implementation-paths-choose-one-of-three">Concrete implementation paths (choose one of three)</h4>
+<h5 id="option-a-edit-the-client-judgment-simplest">Option A: edit the client judgment (simplest)</h5>
+<p>Change <code>VipManager.isVipIntercept()</code> to return false, letting requests go out as usual.</p>
+<pre><code class="language-smali">.method public final isVipIntercept()Z
+    const/4 v0, 0x0
+    return v0
+.end method
+</code></pre>
+<p>Pros: one change, all 39 entries take effect. Cons: depends on the server keeping its "doesn't check identity" status quo.</p>
+<h5 id="option-b-locally-forge-server-responses-most-stable">Option B: locally forge server responses (most stable)</h5>
+<p>Intercept requests in <code>HttpOCRInterceptor</code> and return locally constructed JSON.</p>
+<p>Pros: fully offline; however the server changes, it doesn't matter. Cons: you'd have to implement OCR/translation algorithms yourself — rewriting the features; unrealistic.</p>
+<h5 id="option-c-self-built-relay-service">Option C: self-built relay service</h5>
+<p>Point <code>OkHttpConfig</code>'s HOST at your own server, and have the relay forward with a correct sign.</p>
+<p>Pros: server algorithm unchanged, just a different entry. Cons: a server to maintain.</p>
+<p><strong>Recommended: A.</strong> Because the server really doesn't check identity, A is enough.</p>
+<h4 id="boundary-notes">Boundary notes</h4>
+<h5 id="obtainable">Obtainable</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud OCR</td>
+<td>Measured usable</td>
+</tr>
+<tr>
+<td>Text translation</td>
+<td>Measured usable</td>
+</tr>
+<tr>
+<td>Image translation</td>
+<td>Usable once parameters are correct</td>
+</tr>
+<tr>
+<td>Test-paper erasure</td>
+<td>Usable once parameters are correct</td>
+</tr>
+<tr>
+<td>Price query</td>
+<td>Measured usable</td>
+</tr>
+<tr>
+<td>Local OCR</td>
+<td>Ships in package, usable offline</td>
+</tr>
+</tbody>
+</table>
+<h5 id="still-limited">Still limited</h5>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server may rate-limit</td>
+<td>Counted by IP / soft; high volume gets limited</td>
+</tr>
+<tr>
+<td>Server may change policy</td>
+<td>If authorization is added in future, option A stops working</td>
+</tr>
+<tr>
+<td>Payment/order APIs</td>
+<td>Involve real transactions; out of scope</td>
+</tr>
+<tr>
+<td>Account's real membership marker</td>
+<td>Server account system; local edits can't change it</td>
+</tr>
+</tbody>
+</table>
+<h4 id="comparison-with-the-cad-app">Comparison with the CAD app</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fengyun Scanner</th>
+<th>CAD Quick View</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Membership decision</td>
+<td>Client isVipIntercept</td>
+<td>Client b0.b.c.a</td>
+</tr>
+<tr>
+<td>Server authorization</td>
+<td><strong>None</strong> (only verifies sign)</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Feature compute</td>
+<td>Cloud (freely callable)</td>
+<td>Local engine</td>
+</tr>
+<tr>
+<td>Bypass difficulty</td>
+<td>Low (edit one judgment)</td>
+<td>Medium (must build the id mapping table)</td>
+</tr>
+</tbody>
+</table>
+<p>Fengyun's "online verification" is a misnomer — it merely puts the paywall on the client. CAD is actually more troublesome, because the engine id mapping must be rebuilt locally.</p>
+<h4 id="one-sentence-summary">One-sentence summary</h4>
+<blockquote>
+<p>Fengyun Scanner has no real online membership verification whatsoever. The server only recognizes an MD5 signature computed with a hardcoded key, not membership identity. Edit the client's <code>isVipIntercept()</code> in one place and the cloud features are all callable.</p>
+</blockquote>
+</div></article><nav class="prevnext"><a href="/posts/p-25-xiangqi-zhinang-pchess.html"><span class="lbl">← PREV</span>Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model</a><a href="/posts/p-23-aide-keygen-projects.html" style="text-align:right"><span class="lbl">NEXT →</span>Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-24-slow-read-cad-scanner.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

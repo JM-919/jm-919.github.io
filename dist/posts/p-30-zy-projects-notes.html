@@ -1,0 +1,678 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built · Nothing</title><meta name="description" content="Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-30-zy-projects-notes.html</p><span class="cat">Tech Notes</span><h1>Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built</h1><p class="meta">nothing · 2026-12-31 · 4,196 words · 21 min read · #Android #Projects #Cloudflare #Static Site</p><div class="prose"><p>This post merges several smaller project notes into one place: the delivery overview for two Android mod projects, the deployment configuration record for ZY-Chat, the registry of where native <code>.so</code> files live, the notes for a static hot-list aggregator page, and the build and design record of this blog itself. Credentials, tokens, account identifiers, and the author's GitHub address are redacted throughout.</p>
+<h2 id="1-delivery-overview-two-android-projects">1. Delivery overview: two Android projects</h2>
+<p>Generated: 2026-11-30</p>
+<h3 id="11-fengyun-scanner-460302">1.1 Fengyun Scanner 4.6.0302</h3>
+<p>Directory: <code>03_Android_APK/fysmw/</code> in the knowledge base.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fengyun Scanner 4.6.0302 full-unlock v2 APK</td>
+<td>Finished product, with two analysis documents embedded</td>
+</tr>
+<tr>
+<td>Fengyun Scanner work record (zip)</td>
+<td>Complete work record (19 files)</td>
+</tr>
+<tr>
+<td>Fengyun Scanner feature-limitation analysis</td>
+<td>Four gates / local-vs-cloud classification</td>
+</tr>
+<tr>
+<td>Fengyun Scanner online-verification bypass analysis</td>
+<td>Measured conclusion: the server does not check membership</td>
+</tr>
+</tbody>
+</table>
+<p>Core patches:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Method</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VipManager</td>
+<td>isVipIntercept()</td>
+<td><strong>The core gate</strong>; returns false when the switch is on</td>
+</tr>
+<tr>
+<td>VipManager</td>
+<td>isVip()</td>
+<td>Returns true when the switch is on</td>
+</tr>
+<tr>
+<td>VipManager</td>
+<td>isLogin()</td>
+<td>Treated as logged in when the switch is on</td>
+</tr>
+<tr>
+<td>MyApplication</td>
+<td>onCreate()</td>
+<td>Registers ModInit</td>
+</tr>
+</tbody>
+</table>
+<p>Key finding: <code>isVipIntercept()</code> first checks <code>configBean.isVip()</code> (delivered by the server), and the config endpoint <code>api/custom_data/get</code> measurably returns 404, so the value is permanently false — the VIP decision is hollowed out by a server-side switch, which is why patching <code>isVip()</code> alone had no effect.</p>
+<p>The server does not check membership, only the signature:</p>
+<pre><code>sign = MD5(content + timestamp + &lt;redacted&gt;)
+</code></pre>
+<p>The key is hard-coded in 23 places inside the APK (value redacted).</p>
+<h3 id="12-cad-viewer-623">1.2 CAD Viewer 6.2.3</h3>
+<p>Directory: <code>03_Android_APK/cad/</code> in the knowledge base.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CAD Viewer 6.2.3 fixed APK</td>
+<td>Finished product, with the analysis document embedded</td>
+</tr>
+<tr>
+<td>CAD Viewer work record (zip)</td>
+<td>Complete work record (28 files)</td>
+</tr>
+<tr>
+<td>CAD_MOD analysis report</td>
+<td>Complete reverse-engineering report</td>
+</tr>
+</tbody>
+</table>
+<p>Core patches (7 smali files):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Method</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b0/b/c</td>
+<td>a()Z</td>
+<td>VIP check returns true</td>
+</tr>
+<tr>
+<td>GApplication</td>
+<td>onCreate()</td>
+<td>Registers ModInit + modEnsureLogin</td>
+</tr>
+<tr>
+<td>GApplication</td>
+<td>modEnsureLogin()</td>
+<td>New: supplies a minimal login state</td>
+</tr>
+<tr>
+<td>GFuncDelegate</td>
+<td>a(...)</td>
+<td>Local dispatch via the fid mapping table</td>
+</tr>
+<tr>
+<td>GSplashActivity</td>
+<td>g()</td>
+<td>Short-circuited to modGoMain()</td>
+</tr>
+<tr>
+<td>GSplashActivity</td>
+<td>h()</td>
+<td>Removes the APK self-check dialog</td>
+</tr>
+<tr>
+<td>GSplashActivity</td>
+<td>modGoMain()</td>
+<td>New: jumps straight to DefaultActivity</td>
+</tr>
+<tr>
+<td>w/d</td>
+<td>5 places</td>
+<td>All advertising short-circuited</td>
+</tr>
+<tr>
+<td>account/a/i</td>
+<td>a(b) / catch / error callback</td>
+<td>Membership state judged locally</td>
+</tr>
+</tbody>
+</table>
+<p>Key findings:</p>
+<ol>
+<li>
+<p><strong>The two ID sets must be cross-mapped.</strong> The toolbar <code>h.g</code> (281) is not the engine registration ID (7092). Dispatching <code>h.g</code> directly fails to find the tool class; the exception is swallowed by a catch, the current tool is closed, and the symptom is "tap it and you're back on the home screen". The mapping was derived by crossing <code>f.c</code> in <code>b0/a/*.smali</code> with the registry in <code>h.smali</code> — 12 groups in total.</p>
+</li>
+<li>
+<p><strong>getCode is a pure local XOR:</strong></p>
+<pre><code>libNativeScene.so:
+  mov  w8, #17806
+  movk w8, #25548, lsl #16   ; 0x63CC458E
+  eor  w0, w2, w8
+</code></pre>
+<p>XOR is an involution: fill the buffer with <code>getCode(target)</code>, and after the callback restores it, the value is the target.</p>
+</li>
+<li>
+<p><strong>Splash-screen deadlock.</strong> When not logged in / not a member, <code>g()</code> passes <code>GSplashActivity$d</code> out as an ad callback; once ads are removed that callback never fires and the splash screen hangs forever. The fix is <code>modGoMain()</code>, jumping straight to DefaultActivity.</p>
+</li>
+</ol>
+<h3 id="13-the-essential-difference-between-the-two-projects">1.3 The essential difference between the two projects</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Fengyun Scanner</th>
+<th>CAD Viewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIP decision</td>
+<td>Client + server config</td>
+<td>Client</td>
+</tr>
+<tr>
+<td>Server-side auth</td>
+<td>None (signature only)</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Feature compute</td>
+<td>Half in the cloud</td>
+<td>All local</td>
+</tr>
+<tr>
+<td>Unlock difficulty</td>
+<td>Low (patch one gate)</td>
+<td>Medium (build an ID mapping table)</td>
+</tr>
+<tr>
+<td>Main trap</td>
+<td>configBean hollowing out the decision</td>
+<td>The two ID sets not being equivalent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-shared-build-pipeline">1.4 Shared build pipeline</h3>
+<pre><code># 1. Assemble smali
+java -Xmx6g -cp apktool.jar:tools/bin SmaliAssemble smali_dir out.dex 21
+
+# 2. Merge the Mod classes
+d8 --min-api 21 --lib android.jar --output merged out.dex mod.dex
+
+# 3. Replace the dex (keep the original zip structure, strip META-INF signatures)
+python3 repack.py
+
+# 4. Align + sign
+zipalign -P 16 4 modded.apk aligned.apk
+apksigner sign --ks mod.keystore --out final.apk aligned.apk
+</code></pre>
+<p>Note: the assembly API level must equal <code>minSdkVersion</code>; set it higher and you get dex 038, which d8 refuses to merge.</p>
+<h2 id="2-zy-chat-deployment-configuration">2. ZY-Chat deployment configuration</h2>
+<h3 id="21-cloudflare-all-done">2.1 Cloudflare (all done)</h3>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Name</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 database</td>
+<td>cfchat-db</td>
+<td>redacted</td>
+</tr>
+<tr>
+<td>KV namespace</td>
+<td>cfchat-sessions</td>
+<td>redacted</td>
+</tr>
+<tr>
+<td>R2 bucket</td>
+<td>Not enabled (the source allows degraded deployment, no FILES binding)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Account ID</td>
+<td>—</td>
+<td>redacted</td>
+</tr>
+<tr>
+<td>Deployment token</td>
+<td>scoped: Workers/D1/KV/R2 Write + Account Read</td>
+<td>redacted</td>
+</tr>
+</tbody>
+</table>
+<p>The D1 schema has been imported: 32 tables plus seed data (<code>rbac_roles</code>, etc.), consistent with <code>worker/schema.sql</code>. The config file <code>ZY-Chat-wrangler.toml</code> has been generated with the real D1/KV IDs filled in (IDs redacted here).</p>
+<h3 id="22-github-token-permissions-insufficient-manual-step-needed">2.2 GitHub (token permissions insufficient; manual step needed)</h3>
+<p>Target: the ZY-Chat project repository (master branch; repository address redacted).</p>
+<p>The personal access token measurably has read-only permissions:</p>
+<ul>
+<li><code>GET /actions/secrets</code> → 403 "Resource not accessible by personal access token"</li>
+<li><code>PUT /contents</code>, <code>PUT /actions/variables</code> → 403</li>
+<li>Response header <code>x-accepted-github-permissions: secrets=read</code></li>
+</ul>
+<p>GitHub rule: a fine-grained PAT managing Actions Secrets needs Repository permissions → Administration: Read and write (or Secrets: Read and write).</p>
+<p>Two steps are needed:</p>
+<ol>
+<li>
+<p>Edit the token at <a href="https://github.com/settings/personal-access-tokens">https://github.com/settings/personal-access-tokens</a> and set Administration under Repository permissions to Read and write (or tick Secrets), then save.</p>
+</li>
+<li>
+<p>After the token is updated, run one line locally (the script is already written):</p>
+<pre><code class="language-bash">export GH_TOKEN=&lt;redacted&gt;
+python3 ~/tmp/setup_gh_secrets.py
+</code></pre>
+</li>
+</ol>
+<p>The script sets these Secrets:</p>
+<ul>
+<li><code>CLOUDFLARE_API_TOKEN=&lt;redacted&gt;</code></li>
+<li><code>CLOUDFLARE_ACCOUNT_ID=&lt;redacted&gt;</code></li>
+<li><code>ZYCHAT_ADMIN_USERNAME=admin</code></li>
+<li><code>ZYCHAT_ADMIN_PASSWORD=&lt;redacted&gt;</code></li>
+<li><code>ZYCHAT_ADMIN_DISPLAY_NAME=Administrator</code></li>
+</ul>
+<p>The script encrypts with libsodium <code>crypto_box_seal</code> (verified locally); plaintext keys are never written to any file.</p>
+<p>Alternative: add them manually in the web UI — the project repository's Settings → Secrets and variables → Actions → New repository secret, one by one from the table above.</p>
+<h3 id="23-deployment">2.3 Deployment</h3>
+<p>Once the Secrets are in place, go to Actions → 00 Deploy Worker → Run workflow. The workflow automatically ensures the D1/KV/R2 resources, imports the schema, generates <code>wrangler.ci.toml</code>, and deploys the Worker. With R2 not enabled it degrades automatically (no file storage); everything else works normally.</p>
+<h2 id="3-android-native-so-registry">3. Android native .so registry</h2>
+<p>The <code>05_Android_Native_SO</code> directory is kept per the classification rules, but it currently has <strong>no standalone entries</strong>. The reason: every <code>.so</code> analysed on this machine is stored <strong>with the decompilation workspace of the APK it belongs to</strong>; extracting copies would both duplicate files and strip context. So the directory only registers locations; it does not copy files.</p>
+<p>Existing <code>.so</code> locations:</p>
+<table>
+<thead>
+<tr>
+<th>.so</th>
+<th>Project</th>
+<th>Actual path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>libbaiduprotect.so</code> (arm64 / armeabi-v7a / x86 / x86_64, four sets)</td>
+<td>Pibazi <code>an_Pibazi80.apk</code> (Baidu hardening 6.9.4)</td>
+<td><code>../03_Android_APK/&lt;pibazi&gt;/andriod/unpack/apkraw/lib/&lt;abi&gt;/libbaiduprotect.so</code></td>
+</tr>
+<tr>
+<td><code>libbaiduprotect.so</code> (apktool unpack copy)</td>
+<td>Same as above</td>
+<td><code>../03_Android_APK/&lt;pibazi&gt;/andriod/unpack/apktool_out/lib/&lt;abi&gt;/libbaiduprotect.so</code></td>
+</tr>
+<tr>
+<td><code>libzygcore-arm64.so</code> etc. (OLLVM build output)</td>
+<td>Zhouyi hardening shell</td>
+<td><code>../09_Tools-and-Scripts/&lt;zhouyi-and-shell-tools&gt;/tools/ollvm/out/</code></td>
+</tr>
+<tr>
+<td><code>libovitalMap.so</code> (163 MB all-in-one engine)</td>
+<td>Ovital Interactive Map 10.7.2</td>
+<td><strong>Sample missing</strong>; report in <code>../03_Android_APK/&lt;hongguo-and-ovital-workspace&gt;/apks/OVIP_VERIFY_ALGO.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>IG5-side databases (not in this knowledge base, registered only): IG5 once built databases for the following <code>.so</code> files, stored under a local <code>reverse-databases/</code> directory:</p>
+<ul>
+<li><code>libbaiduprotect.so.76e53510b2fc/</code></li>
+<li><code>jstr.so.cd595ac6e196/</code>, <code>jstr2.so.0d90f0c00809/</code> (self-test samples)</li>
+</ul>
+<h2 id="4-todays-hot-list-a-real-time-aggregator-of-trending-charts">4. Today's Hot List: a real-time aggregator of trending charts</h2>
+<p>A <strong>purely static, zero-backend, zero-build</strong> hot-list aggregation page: 28 platforms / 5 categories / light and dark themes, auto-refreshing every 5 minutes. It is published under the blog site at the <code>/hotboard/</code> path (full address redacted).</p>
+<h3 id="whats-in-it">What's in it</h3>
+<ul>
+<li><strong>28 platforms</strong>: Weibo / Zhihu / Baidu / Toutiao / WeChat hot articles / SMZDM / Tieba · GitHub / Juejin / SSPAI / IT Home / 36Kr / CSDN / ZCOOL · Hacker News / dev.to / Product Hunt / App Store · Tencent News / Sina Finance / Yicai / Xueqiu · Bilibili / Douyin / Douban Movies / Hupu / WeRead / Dongqiudi</li>
+<li><strong>5 category tabs</strong>: General hot search / Tech &amp; development / Overseas view / News / Film, TV &amp; entertainment — one click shows only that category</li>
+<li><strong>Search filter</strong>: type a keyword and non-matching rows in every chart are hidden, with a "N matches" count</li>
+<li><strong>Light and dark themes</strong>: follows the system or switches manually; the choice is kept in localStorage (an inline first-paint script pre-renders it, so no white flash)</li>
+<li><strong>Each card is independent</strong>: refresh individually, retry individually on load failure (2 automatic retries); one broken card does not affect the others</li>
+<li><strong>Collapse / expand</strong>: top 10 shown by default; "expand all (N total)" shows the whole chart</li>
+<li><strong>Live details</strong>: clock, page uptime, load time; returning to a stale page triggers a catch-up refresh automatically</li>
+</ul>
+<p>The motivation, in one line: finding out what's trending today used to mean opening apps one by one — a look at Weibo, a look at Zhihu, another at Bilibili. So one page lays all 28 platforms out on a single screen, refreshes every five minutes, and closes when done. It also runs by simply opening <code>index.html</code> in a browser — even double-clicking locally works; only a few CORS-bound sources fail to load that way, and everything works once it is on static hosting.</p>
+<h3 id="files">Files</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index.html</code></td>
+<td>Page skeleton (including the anti-flash theme pre-render script)</td>
+</tr>
+<tr>
+<td><code>sources.js</code></td>
+<td><strong>The platform list</strong>: add/remove platforms by editing only this file</td>
+</tr>
+<tr>
+<td><code>app.js</code></td>
+<td>Fetching, rendering, search, theme, auto-refresh</td>
+</tr>
+<tr>
+<td><code>hot.css</code></td>
+<td>Styles (two theme variable sets + cards/charts/responsive)</td>
+</tr>
+<tr>
+<td><code>.nojekyll</code></td>
+<td>For static hosting: tells the host not to process these files with Jekyll</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-sources">Data sources</h3>
+<ul>
+<li>Main source: the <a href="https://api.codelife.cc">codelife</a> aggregation API (ships CORS, so the browser can call it directly)</li>
+<li>Official APIs: Hacker News (Algolia) and dev.to — both send CORS headers</li>
+<li>Every request is <strong>browser-direct</strong>; the project goes through no self-hosted server. If a source dies, only that card shows "load failed" plus a retry button</li>
+</ul>
+<h3 id="running-locally">Running locally</h3>
+<pre><code class="language-bash"># Any static server works (don't just double-click index.html,
+# or some browsers block fetch under file://)
+python3 -m http.server 8899
+# then open http://127.0.0.1:8899/
+</code></pre>
+<h3 id="adding-a-platform">Adding a platform</h3>
+<p>Add one line to <code>HOT_SOURCES</code> in <code>sources.js</code> (<code>cid</code> is the codelife chart ID; or write <code>api:'hn'</code> / <code>api:'devto'</code> to use an official API):</p>
+<pre><code class="language-js">{ id:'xxx', cat:'hot', name:'Some platform', char:'X', color:'#e8442e',
+  sub:'One-line description', home:'https://...', cid:'chart ID' },
+</code></pre>
+<h3 id="implementation-choices">Implementation choices</h3>
+<p><strong>No backend.</strong> All data comes from the browser calling each platform's public API directly (mainly codelife's aggregation API, which ships CORS), which removes both the server and its cost; the price is exposure to each API's rate limits.</p>
+<p><strong>Every card is independent.</strong> A failed card retries twice automatically, then shows its own retry button; it never drags the whole page down. This is deliberate, because aggregation pages most easily die from "one source down, whole page white".</p>
+<p><strong>No white flash on theme.</strong> The localStorage choice is written as inline style in the <code>&lt;head&gt;</code> on first paint, rather than waiting for JS to switch, so dark-mode users never see a frame of white.</p>
+<p><strong>Search and collapse are local.</strong> No requests; pure DOM filtering, responding as you type.</p>
+<p>Data comes from each platform's public API and is for personal browsing only; content and accuracy are subject to the original platforms. Personal-use project; data copyright belongs to each platform; for study and personal use only, not commercial use.</p>
+<h2 id="5-this-blog-build-and-design-record">5. This blog: build and design record</h2>
+<p>A purely static, zero-dependency personal tech blog: hand-written native HTML / CSS / JavaScript, no framework, no third-party build chain. Styles, scripts, article data, and all illustrations are <strong>inlined into the pages</strong>; every HTML file is a self-contained single file that can be deployed directly to GitHub Pages or any static host. It is served from the blog's custom domain (address redacted here).</p>
+<h3 id="features">Features</h3>
+<ul>
+<li><strong>Full-screen ink-wash banner</strong>: a hand-drawn SVG of a sea of clouds and immortal mountains (pale moon + three layers of distant mountains + cloud bands + cranes) + a typewriter subtitle + round buttons</li>
+<li><strong>Article cards</strong>: procedurally generated ink-landscape covers + twin sword glints + gilt inner frame + ink category badge, with summary / date / word count / reading time / tags</li>
+<li><strong>Article header art</strong>: a 19×19 wooden Go board mid-game (39 grid lines + 9 star points + 14–20 black and white stones), seeded by article number so every article's board position differs</li>
+<li><strong>Tag wall / category wall / archive timeline</strong>: rendered to HTML at build time, fully visible with JS disabled or offline</li>
+<li><strong>Search dialog</strong>: live full-site article search (title / summary / tags / category); Enter and click both navigate</li>
+<li><strong>Sidebar drawer + fixed desktop sidebar</strong>: Home / Tags / Categories / Archive / About / Guestbook / Links / GitHub, with single-character seal-style markers</li>
+<li><strong>Day/night themes</strong>: ink-night and rice-paper sets, remembered in localStorage, fully mirrored colour schemes</li>
+<li><strong>Atmosphere effects</strong>: ink snow (canvas, ≤42 flakes) and an ink-trail cursor, always on, automatically disabled when the system requests reduced motion</li>
+<li>Reading progress bar, previous / next article, back to top</li>
+<li>Footer: live-ticking site uptime / page views / visitor count</li>
+<li>Comments: utterances (backed by GitHub Issues, keyed by <code>pathname</code>)</li>
+<li>Site-wide <code>noindex</code> + <code>robots.txt</code> blocking indexing</li>
+</ul>
+<h3 id="directory-structure">Directory structure</h3>
+<pre><code>index.html               Home (banner + category filter + card list)
+archive.html             Archive timeline
+tags.html                Tag wall
+categories.html          Category wall
+about.html               About
+contact.html             Guestbook
+friends.html             Friend links
+sitemap.xml              Sitemap
+robots.txt               Blocks all indexing
+posts.json               Article data (build-time product; pages don't depend on it at runtime)
+posts/*.html             Article pages (one self-contained file each)
+
+assets/css/style.css     All styles (inlined into pages at build time)
+assets/js/app.js         All scripts (inlined into pages at build time)
+
+build_lib.js             Page template library (head / top bar / sidebar / banner / footer / dialog / article page)
+build_posts.js           Markdown → article pages + posts.json
+build_site.js            Generates home / archive / tags / categories / about / guestbook / links / sitemap
+ink_cover.js             7 ink-landscape card covers (inline SVG, procedurally generated)
+board_cover.js           Go-board article header art + the cssUri() escaping helper
+deploy_github.js         Publishes via the GitHub Contents API (diffs against remote, incremental upload/delete)
+devserver.js             Local preview server
+.slugmap.json            Live path mapping: old article URLs never change (comments and counters stay valid)
+.buildstamp              Per-build version stamp, written into every internal link's ?v=
+</code></pre>
+<h3 id="local-preview">Local preview</h3>
+<pre><code class="language-bash">node devserver.js 8152
+# open http://127.0.0.1:8152/ in a browser
+</code></pre>
+<h3 id="publishing-a-new-article">Publishing a new article</h3>
+<pre><code class="language-bash"># 1) Put the .md into the blog repository's posts/ directory
+node build_posts.js "&lt;blog&gt;/posts" .
+node build_site.js
+
+# 2) Upload (the token is read only from the environment, never written to disk)
+GH_TOKEN=&lt;redacted&gt; node deploy_github.js
+</code></pre>
+<p>The build is <strong>pre-rendered</strong>: <code>.nojekyll</code> disables Jekyll, so uploading a <code>.md</code> directly generates no page — home / archive / tags / categories / sitemap are all build-time products and must go through the two steps above.</p>
+<h4 id="the-two-ways-a-markdown-file-can-start">The two ways a Markdown file can start</h4>
+<ol>
+<li><strong>Plain Markdown</strong>: the first line's <code># Title</code> becomes the article title; the date comes from the file's modification time.</li>
+<li><strong>Jekyll front matter</strong> (common in ready-made drafts; recommended):</li>
+</ol>
+<pre><code class="language-markdown">---
+title: "Win11 + WSL2 + Ubuntu 24.04: DeepSeek Harness plug-in tinkering notes"
+date: 2026-09-27 10:00:00 +0800
+categories: [Dev Environment, Windows]
+tags: [Win11, WSL2, Ubuntu24.04]
+description: "The summary shown on the home-page card"
+---
+
+Body...
+</code></pre>
+<p>The builder extracts <code>title / date / categories / tags / description</code> as article metadata (title, date, first category only, at most 3 tags, summary); keys like <code>permalink</code> and <code>layout</code> are ignored, and Jekyll's <code>&lt;!--more--&gt;</code> summary marker is dropped outright — none of it is rendered into the body.</p>
+<h4 id="why-article-urls-never-change">Why article URLs never change</h4>
+<p><code>p-0N-xxx</code> is an article's permanent path, and comments and view counts are keyed by <code>pathname</code>. At build time the slug mapping is merged from <strong>three sources</strong> (<code>.slugmap.json</code> → <code>posts.json</code> → existing <code>posts/*.html</code> filenames; first come first served, never overwritten), written back to <code>.slugmap.json</code> when the build finishes, and stale article pages no longer in use are deleted.</p>
+<p>That way a new article can no longer "grab a number" by directory order and squeeze an already-live article into a new number (this happened once: a new article took <code>p-09</code>, pushed the ZY Video article to <code>p-10</code>, and the old link died on the spot).</p>
+<h3 id="article-images">Article images</h3>
+<p>Standard Markdown image syntax is enough; <strong>local images are handled automatically by the build</strong> — no hand-editing HTML, no separate upload:</p>
+<ul>
+<li><strong>Small images (≤ 400KB)</strong>: inlined as data URIs; the article page stays a single self-contained file.</li>
+<li><strong>Large images (&gt; 400KB)</strong>: copied automatically to <code>assets/img/</code> and referenced as <code>../assets/img/...</code>; the build log states that the image was switched to an external link because it exceeds 400KB, page size is unaffected, and <code>deploy_github.js</code> uploads the image along with everything else.</li>
+</ul>
+<pre><code class="language-markdown">On its own line (recommended): becomes a gilt-framed illustration + caption
+![Figure 1 · Protocol interaction sequence](shot-01.png)
+
+With a width:
+![Figure 2 · Control-flow comparison](diagram.svg =60%)
+
+Inline small image:
+The log is in ![](icon.png 120px) this paragraph.
+
+Web image (referenced as-is, not inlined):
+![Figure 3 · Official docs](https://example.com/doc.png)
+</code></pre>
+<ul>
+<li><strong>Where images live</strong>: the same directory as the Markdown file, or an <code>img/</code> / <code>images/</code> subdirectory under it; <code>assets/img/</code> also works. The build log prints how many images were found and inlined; a missing file keeps its relative path and raises a "image not found" warning.</li>
+<li><strong>Width syntax</strong>: <code>=60%</code> or <code>320px</code> (after the address, inside the parentheses).</li>
+<li><strong>Captions</strong>: the bracketed text is the caption; leave it empty for image only.</li>
+<li><strong>Size</strong>: base64 inlining adds about 33%, so anything over 400KB goes external to keep a single page from ballooning to several MB.</li>
+<li><strong>Manual external hosting also works</strong>: put the image directly in <code>assets/img/</code> and reference it by relative path; deploy uploads it too.</li>
+</ul>
+<h3 id="build-pipeline">Build pipeline</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build_posts.js</code></td>
+<td>Reads Markdown → converts to HTML with the hand-written converter → applies the <code>postPage</code> template → writes <code>posts/*.html</code> and <code>posts.json</code>; also writes <code>.buildstamp</code></td>
+</tr>
+<tr>
+<td><code>build_site.js</code></td>
+<td>Reads <code>posts.json</code> → generates home cards, archive, tag wall, category wall, about, guestbook, links, sitemap</td>
+</tr>
+<tr>
+<td><code>deploy_github.js</code></td>
+<td>Compares each file's sha via the GitHub Contents API, uploads only changed files, deletes surplus remote files</td>
+</tr>
+<tr>
+<td><code>ink_cover.js</code> / <code>board_cover.js</code></td>
+<td>Generate the inline SVG data URIs for card covers and article header art</td>
+</tr>
+</tbody>
+</table>
+<h3 id="design-specification">Design specification</h3>
+<p><strong>Four-colour system</strong>: rice paper <code>#f5f2ea</code> · ink <code>#23201a</code> · cinnabar <code>#9d2933</code> · gilt <code>#b08d57</code> (teal <code>#4f7d78</code> for links).</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top bar</td>
+<td>Solid ink background + rice-paper white text + gilt bottom rule; site name bold, letter-spacing .18em</td>
+</tr>
+<tr>
+<td>Banner</td>
+<td>Framed-picture style: the landscape is its own picture with a 3px ink frame + 9px hard shadow</td>
+</tr>
+<tr>
+<td>Cards</td>
+<td>3px ink frame + 10px gilt hard shadow; hover swaps in a cinnabar hard shadow</td>
+</tr>
+<tr>
+<td>Buttons / pills</td>
+<td>2px square-cornered ink border; selected state is solid cinnabar with white text</td>
+</tr>
+<tr>
+<td>Body blocks</td>
+<td>3px ink frame; h2 preceded by a 6px cinnabar vertical bar + 2px ink underline</td>
+</tr>
+<tr>
+<td>Tables</td>
+<td>2px ink borders; header row ink background, white text</td>
+</tr>
+<tr>
+<td>Sidebar</td>
+<td>Solid ink block on top + single-character square plaques; active item gets a 5px cinnabar left bar</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>Solid ink background, pale text + double gilt top rule</td>
+</tr>
+<tr>
+<td>Seal</td>
+<td>Square corners + 3px hard shadow (stamped-seal texture), single character <strong>Z</strong></td>
+</tr>
+<tr>
+<td>Overall</td>
+<td>Font size 16.5, line height 2.0, border radius uniformly <strong>0</strong> (square and steady)</td>
+</tr>
+</tbody>
+</table>
+<p>Fonts: KaiTi (STKaiti / KaiTi) for headings, Songti for body text; all interface icons are inline SVG with <code>stroke: currentColor</code>, <strong>zero colour emoji</strong> (✅/❌/⚠ in article bodies are normalised at build time to monochrome ✓/✗/!).</p>
+<h3 id="naming-rules">Naming rules</h3>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What is used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser title / top-bar brand / sidebar and about-page titles</td>
+<td><strong>ZY驿站</strong> (ZY Station), with the Z seal in front in the top bar</td>
+</tr>
+<tr>
+<td>Card author / article-page "Author ZY" / home footer copyright</td>
+<td><strong>ZY</strong></td>
+</tr>
+<tr>
+<td>Seal (small top-bar seal / large banner seal / favicon)</td>
+<td><strong>Z</strong></td>
+</tr>
+<tr>
+<td>Domain / GitHub / email</td>
+<td>redacted</td>
+</tr>
+</tbody>
+</table>
+<h3 id="engineering-record">Engineering record</h3>
+<h4 id="1-hand-written-markdown--html-converter">1. Hand-written Markdown → HTML converter</h4>
+<p>Supports fenced and indented code blocks, tables, ordered/unordered lists, blockquotes, inline code and bold, with keyword / string / number / comment colouring for code blocks (<code>.k</code> <code>.s</code> <code>.n</code> <code>.c</code>) — no third-party dependency of any kind.</p>
+<h4 id="2-parentheses-in-svg-data-uris-must-be-escaped">2. Parentheses in SVG data URIs must be escaped</h4>
+<p>Cover and banner SVGs contain <code>url(#gradient)</code> internally, and <code>encodeURIComponent</code> <strong>does not escape <code>( ) '</code></strong>. Put such a data URI into a CSS <code>url(...)</code> and <strong>the first <code>)</code> truncates the address</strong>; the image silently fails to load (symptom: blank article header art, cards showing only their background texture). Fix: route everything through <code>cssUri()</code> (<code>board_cover.js</code>), converting <code>( ) '</code> to <code>%28 %29 %27</code>; banner, favicon, card covers, and article header art all use it, and all 14 data URIs have been verified individually as valid and renderable.</p>
+<h4 id="3-the-dark-mode-fuse">3. The dark-mode "fuse"</h4>
+<p>The ink-wash palette was first written for light mode only; in dark mode body text / blockquotes / code were nearly invisible. The fix appends a dark override layer at the end of the stylesheet, forcing high contrast on every content selector with <code>!important</code> (55 rules), with contrast ratios computed for 15 key colour pairs, all ≥ 5.0; dark mode also has its own complete mirror scheme with pale swords and light text on dark ground.</p>
+<h4 id="4-build-version-stamp-a-fresh-cache-key-on-every-deploy">4. Build version stamp: a fresh cache key on every deploy</h4>
+<p>GitHub Pages caches HTML with <code>max-age=600</code>, so right after a deploy visitors may still get the previous page. The approach: <code>build_posts.js</code> writes <code>.buildstamp</code> at the start, <code>build_lib.js</code> reads it and appends <code>?v=&lt;stamp&gt;</code> to <strong>every internal link</strong> (home, archive, tag wall, cards, previous/next, tag pills, including JS-rendered links). Comments and counters are keyed by <code>pathname</code> and unaffected by the query string.</p>
+<h4 id="5-url-stability-and-body-binding">5. URL stability and body binding</h4>
+<p><code>.slugmap.json</code> stores the actual live paths; at build time an existing article's number is reused first, so <strong>old article URLs never change</strong> and comments and view counts never lose their home. When articles are generated from Markdown, each body is <strong>bound one-to-one to its article object</strong> and written back together, rather than being re-paired by file index afterwards — when order and numbering disagree, index pairing cross-wires the bodies.</p>
+<h4 id="6-literal-br-in-body-text">6. Literal <code>&lt;br&gt;</code> in body text</h4>
+<p>If paragraph joining is written as <code>inline(para.join('&lt;br&gt;'))</code>, tags are inserted before escaping and every line break becomes visible <code>&lt;br&gt;</code> text. The correct form escapes each line first and then inserts real breaks (<code>para.map(inline).join('&lt;br&gt;')</code>); author-written <code>&lt;br&gt;</code> / <code>&lt;/br&gt;</code> are also folded into blank lines uniformly.</p>
+<h4 id="7-card-cover-width">7. Card cover width</h4>
+<p>If a cover carries <code>aspect-ratio</code> inside the grid, it gets locked to a fixed pixel width and leaves blank space on the right. Changed to <code>width:100%;aspect-ratio:auto</code>; measured to fill the whole card.</p>
+<h4 id="8-search-dialog">8. Search dialog</h4>
+<p>The dialog uses <code>.search-modal[hidden]{display:none!important}</code> plus an inline <code>display</code> as double insurance, preventing <code>display:grid</code> from overriding <code>[hidden]</code> and leaving the dialog permanently covering the page with unclickable links.</p>
+<h3 id="content-conventions-writing--images--submission">Content conventions (writing · images · submission)</h3>
+<p>Articles on the site are presented throughout as <strong>independently completed engineering documents</strong>: facts, data, conclusions, and implementation only, with no conversational phrasing — no quoting other people's feedback, no restating where a requirement came from, no addressing the reader as "you". Article images are inlined automatically as described above, keeping pages single-file self-contained.</p>
+<p>A complete publishing flow:</p>
+<pre><code class="language-bash"># 1) New Markdown goes into posts/ (images into the img/ beside it)
+cd &lt;blog repository&gt;
+
+# 2) Build (prints each article's word count / code blocks / tables /
+#    image inlining, and warns about missing images)
+node build_posts.js "&lt;blog&gt;/posts" . &amp;&amp; node build_site.js
+
+# 3) Deploy (remote shas compared automatically; only changed files upload)
+GH_TOKEN=&lt;redacted&gt; node deploy_github.js
+</code></pre>
+<p>Pre-submission self-check:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversational content</td>
+<td>0 instances (no second-person address, no feedback restated)</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Build log shows the image count with inlined count/size; no "image not found" warnings</td>
+</tr>
+<tr>
+<td>Dead files</td>
+<td>Build leftovers (<code>.cssbak</code>, etc.), temporary scripts, and surplus remote files cleaned up</td>
+</tr>
+<tr>
+<td>Pages</td>
+<td>Home cards / archive / tags / categories counts match posts.json; old article paths unchanged</td>
+</tr>
+</tbody>
+</table>
+<h3 id="comments">Comments</h3>
+<p>Comments use <strong>utterances</strong>, stored as GitHub issues and keyed by article path (<code>pathname</code>); the theme follows the site's day/night switch.</p>
+<ul>
+<li><strong>Reading comments</strong>: anyone can</li>
+<li><strong>Posting comments</strong>: requires signing in with a GitHub account (spam prevention)</li>
+<li>Dependencies: Issues enabled on the repository (Discussions also works) and the utterances App installed on the repository</li>
+</ul>
+<h3 id="visit-statistics">Visit statistics</h3>
+<p>The footer integrates busuanzi statistics for site page views, visitor count, and per-article reads. When data cannot be fetched it shows <code>—</code>, never any fake local numbers.</p>
+<h3 id="deployment">Deployment</h3>
+<pre><code class="language-bash">GH_TOKEN=&lt;redacted&gt; node deploy_github.js
+</code></pre>
+<p>The script lists three result classes — upload / delete / skip. The token is read only from the environment or a local token file (<code>chmod 600</code>); it is never written into the repository or the logs.</p>
+<h3 id="statement">Statement</h3>
+<p>Articles on the site are personal technical research and records on public samples; the site sets <code>noindex</code> and <code>robots.txt</code> to block all indexing.</p>
+</div></article><nav class="prevnext"><span></span><a href="/posts/p-29-regservice-audit-supplement.html" style="text-align:right"><span class="lbl">NEXT →</span>RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-30-zy-projects-notes.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

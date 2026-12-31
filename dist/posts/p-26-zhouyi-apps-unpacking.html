@@ -1,0 +1,1289 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones · Nothing</title><meta name="description" content="Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-26-zhouyi-apps-unpacking.html</p><span class="cat">Licensing Algorithms</span><h1>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones</h1><p class="meta">nothing · 2026-12-31 · 4,842 words · 24 min read · #Android #Unpacking #Frida #Licensing</p><div class="prose"><h2 id="1-nanfang-zhouyi-series-algorithm-summary-for-12-apps">1. Nanfang Zhouyi series: algorithm summary for 12 apps</h2>
+<h3 id="unified-algorithm">Unified algorithm</h3>
+<ol>
+<li>Take the first 5 characters of the machine code + the app's 4-digit suffix → concatenate</li>
+<li>vaF() bitwise hash → take the last 6 digits</li>
+<li>Uppercase MD5</li>
+<li>vdD() digit transform → get the 6-digit mid</li>
+<li>Assemble the 15-digit registration code: 1[head][mid first 3][yearField 2 digits]06 25[mid last 3]3</li>
+</ol>
+<h3 id="suffix-table-for-the-12-apps">Suffix table for the 12 apps</h3>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Package name</th>
+<th>Algorithm suffix</th>
+<th>Machine-code last 5 digits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pibazi Suanming （批八字算命， BaZi chart reading)</td>
+<td>pibazi</td>
+<td>0123</td>
+<td>01232</td>
+</tr>
+<tr>
+<td>Bazi Hehun （八字合婚， BaZi marriage matching)</td>
+<td>bazihehun</td>
+<td>1123</td>
+<td>11232</td>
+</tr>
+<tr>
+<td>Nanfang Wannianli （南方万年历， perpetual calendar)</td>
+<td>calendar</td>
+<td>2723</td>
+<td>27232</td>
+</tr>
+<tr>
+<td>Jiajufsh （家居风水， home feng shui)</td>
+<td>jiajufsh</td>
+<td>2523</td>
+<td>25232</td>
+</tr>
+<tr>
+<td>Jinkoujue （金口诀）</td>
+<td>jinkoujue</td>
+<td>1423</td>
+<td>14232</td>
+</tr>
+<tr>
+<td>Liuyao Duangua （六爻断卦， six-line divination)</td>
+<td>liuyaoduangua</td>
+<td>1523</td>
+<td>15232</td>
+</tr>
+<tr>
+<td>ProName （专业起名， professional naming)</td>
+<td>proname</td>
+<td>1223</td>
+<td>12232</td>
+</tr>
+<tr>
+<td>Qimen Dunjia （奇门遁甲）</td>
+<td>qimen</td>
+<td>2423</td>
+<td>24232</td>
+</tr>
+<tr>
+<td>Zonghepp （综合拍盘， comprehensive charting)</td>
+<td>zonghepp</td>
+<td>0223</td>
+<td>02232</td>
+</tr>
+<tr>
+<td>Xuankong （玄空风水， Xuankong feng shui)</td>
+<td>xuankong</td>
+<td>0323</td>
+<td>03232</td>
+</tr>
+<tr>
+<td>Liunian （马年运程， Year-of-the-Horse fortune)</td>
+<td>liunian</td>
+<td>4123</td>
+<td>41232</td>
+</tr>
+<tr>
+<td>Zejiprog （择吉程序， auspicious-date selection)</td>
+<td>zejiprog</td>
+<td>1323</td>
+<td>13232</td>
+</tr>
+</tbody>
+</table>
+<h3 id="productterm-parameters">Product/term parameters</h3>
+<ul>
+<li>Product head: Pibazi=3, Bazi Yongshen （八字用神）=2, Bazi Paipan （八字排盘）=1</li>
+<li>Term yearField: 1 year=27, 2 years=28, 3 years=29, 6 years=32</li>
+</ul>
+<h3 id="keygen-apk">Keygen APK</h3>
+<p><code>../南方周易注册机.apk</code> (Spinner selects the program; all 12 built in)</p>
+<h3 id="key-file-index">Key file index</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ENV_AndVM_AOSP11_脱壳环境.md</td>
+<td>AndVM guest environment quick reference</td>
+</tr>
+<tr>
+<td>360脱壳_最终技术结论.md</td>
+<td>360-hardening unpacking conclusion (infeasible in AndVM)</td>
+</tr>
+<tr>
+<td>LIBJIAGU_STATIC_ANALYSIS.md</td>
+<td>libjiagu_a64.so static analysis</td>
+</tr>
+<tr>
+<td>方向2_静态逆向记录.md</td>
+<td>Static decryption attempt record</td>
+</tr>
+<tr>
+<td>方向3_Unicorn模拟记录.md</td>
+<td>Unicorn emulation record</td>
+</tr>
+<tr>
+<td>mod/</td>
+<td>LSPosed unpacking module source (HookEntry.java + jni/*.c)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-nanfang-zhouyi-series-unpacking--unified-keygen-report">2. Nanfang Zhouyi series unpacking + unified keygen report</h2>
+<h3 id="task">Task</h3>
+<p>Install the 12 APKs in the an_*.apk directory (11 besides pibazi) into AOSP 11 and unpack them, restore the algorithm, unify it into a keygen renamed "Nanfang Zhouyi Keygen" （南方周易注册机）.</p>
+<h3 id="unpacking-results">Unpacking results</h3>
+<h4 id="baidu-hardening-8-including-pibazi--all-succeeded-8-dex-each">Baidu hardening (8, including pibazi) — all succeeded, 8 dex each</h4>
+<table>
+<thead>
+<tr>
+<th>APK</th>
+<th>Package</th>
+<th>Business dex</th>
+<th>Business class count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>an_Pibazi80</td>
+<td>com.nfzhouyi.pibazi</td>
+<td>cookie_4513888 (4.5MB)</td>
+<td>161</td>
+</tr>
+<tr>
+<td>an_BaziHehun80</td>
+<td>com.nfzhouyi.bazihehun</td>
+<td>cookie_2451156 (2.4MB)</td>
+<td>122</td>
+</tr>
+<tr>
+<td>an_Calendar80</td>
+<td>com.nfzhouyi.calendar</td>
+<td>cookie_1597420</td>
+<td>74</td>
+</tr>
+<tr>
+<td>an_Jiajufsh80</td>
+<td>com.nfzhouyi.jiajufsh</td>
+<td>cookie_1435280</td>
+<td>51</td>
+</tr>
+<tr>
+<td>an_Jinkoujue80</td>
+<td>com.nfzhouyi.jinkoujue</td>
+<td>cookie_1712252</td>
+<td>75</td>
+</tr>
+<tr>
+<td>an_LiuyaoDuangua80</td>
+<td>com.nfzhouyi.liuyaoduangua</td>
+<td>cookie_4939700</td>
+<td>179</td>
+</tr>
+<tr>
+<td>an_ProName80</td>
+<td>com.nfzhouyi.proname</td>
+<td>cookie_6136912</td>
+<td>137</td>
+</tr>
+</tbody>
+</table>
+<h4 id="360-hardening-5--only-the-stub-obtained-4-classes">360 hardening (5) — only the stub obtained (4 classes)</h4>
+<p>Liunian / Qimen / Xuankong / Zejiprog / Zonghepp</p>
+<ul>
+<li>BlackDex deep unpacking enabled (fixCodeItem=true confirmed effective)</li>
+<li>External storage hooked to avoid NPE</li>
+<li>But 360-shell apps are force-stopped immediately on launch inside the AndVM black box; the real dex cannot decrypt</li>
+<li><strong>Limitation</strong>: AndVM AOSP 11 + BlackDex black box cannot stably host the 360 shell's decryption flow</li>
+</ul>
+<h3 id="algorithm-restoration-all-7-baidu-hardened-apps-done">Algorithm restoration (all 7 Baidu-hardened apps done)</h3>
+<h4 id="unified-algorithm-structure">Unified algorithm structure</h4>
+<pre><code>expected = vdD( uppercase MD5( vaF( machine code first 5 + suffix 4 ) ) )
+15-digit registration code = 1 + head + expected first 3 + year 2 + month 2 + day 2 + expected last 3 + 3
+check: input[2:5]+input[11:14] == expected
+</code></pre>
+<h4 id="per-app-parameters-in-the-suffix-string--x232-x-is-the-app-number">Per-app parameters (in the suffix string -X232, X is the app number)</h4>
+<table>
+<thead>
+<tr>
+<th>app</th>
+<th>Algorithm package</th>
+<th>Hash method</th>
+<th>Suffix</th>
+<th>Check function</th>
+<th>mid extraction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pibazi</td>
+<td>v/</td>
+<td>a.f</td>
+<td>-01232 → "0123"</td>
+<td>d.j</td>
+<td>d.h = s[2:5]+s[11:14]</td>
+</tr>
+<tr>
+<td>bazihehun</td>
+<td>v/</td>
+<td>a.f</td>
+<td>-11232 → "1123"</td>
+<td>d.f</td>
+<td>d.e same</td>
+</tr>
+<tr>
+<td>proname</td>
+<td>v/</td>
+<td>a.e</td>
+<td>-12232 → "1223"</td>
+<td>e.f</td>
+<td>e.e same</td>
+</tr>
+<tr>
+<td>jinkoujue</td>
+<td>v/</td>
+<td>a.e</td>
+<td>-14232 → "1423"</td>
+<td>d.f</td>
+<td>d.e same</td>
+</tr>
+<tr>
+<td>liuyaoduangua</td>
+<td>v/</td>
+<td>a.g</td>
+<td>-15232 → "1523"</td>
+<td>k.i</td>
+<td>k.h</td>
+</tr>
+<tr>
+<td>jiajufsh</td>
+<td>v/</td>
+<td>a.e</td>
+<td>-25232 → "2523"</td>
+<td>c.f</td>
+<td>c.e same</td>
+</tr>
+<tr>
+<td>calendar</td>
+<td>w/</td>
+<td>a.e</td>
+<td>-27232 → "2723"</td>
+<td>c.f</td>
+<td>c.e same</td>
+</tr>
+</tbody>
+</table>
+<h4 id="core-algorithm-verified-on-a-real-device">Core algorithm (verified on a real device)</h4>
+<ul>
+<li><code>vaF</code>: bitwise hash (four bit functions i/j/k/l)</li>
+<li><code>md5Upper</code>: uppercase MD5 hex</li>
+<li><code>vdD</code>: extract digits → reorder (1:5,7:11,4:8) → each character xor 3 → +0x2793b1f17 → reorder (7:9,2:4,6:8)</li>
+<li>pibazi real-device verification: 879A698D-01232 → mid=781797 → v/d.j=true</li>
+</ul>
+<h3 id="nanfang-zhouyi-keygen-apk">Nanfang Zhouyi Keygen APK</h3>
+<p>Artifact: work/PibaziKeygen2/dist/PibaziKeygen.apk (62,313 B, signed)</p>
+<ul>
+<li>Title "Nanfang Zhouyi Keygen", package com.dsh.pibazi.keygen</li>
+<li>Three themes (night dream / day dream / cyber neon)</li>
+<li>7-program capsule group / 3-product capsule group / 4-term capsule group, all equal-width aligned</li>
+<li>Main-program icon, font sizes 15-20sp, selected state solid-color high contrast</li>
+</ul>
+<h4 id="generated-registration-codes-machine-code-879a698d-01232-formal-edition-1-year">Generated registration codes (machine code 879A698D-01232, formal edition, 1 year)</h4>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Registration code</th>
+<th>mid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pibazi Suanming</td>
+<td>137812706257973</td>
+<td>781797 ✅ real-device verified</td>
+</tr>
+<tr>
+<td>Bazi Hehun</td>
+<td>133472706252933</td>
+<td>347293</td>
+</tr>
+<tr>
+<td>Nanfang Wannianli</td>
+<td>135032706253853</td>
+<td>503385</td>
+</tr>
+<tr>
+<td>Jiajufsh</td>
+<td>137252706257973</td>
+<td>725797</td>
+</tr>
+<tr>
+<td>Jinkoujue</td>
+<td>136522706250963</td>
+<td>652096</td>
+</tr>
+<tr>
+<td>Liuyao Duangua</td>
+<td>135312706257953</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ProName</td>
+<td>135362706259953</td>
+<td>536995</td>
+</tr>
+</tbody>
+</table>
+<h3 id="leftover">Leftover</h3>
+<p>The real dex of the 5 360-hardened apps was not extracted. A later environment change is needed (an Android 9/10 AndVM image, or a FART/Youpk active-invocation scheme) to unpack them. (The three reports in §5–§7 below are that later work, done in AndVM AOSP 10 with Frida.)</p>
+<h2 id="3-pibazi-suanming-v232-unpacking--algorithm-keygen-final-delivery">3. Pibazi Suanming v2.32 unpacking + algorithm keygen (final delivery)</h2>
+<h3 id="deliverables">Deliverables</h3>
+<ul>
+<li>Keygen APK: work/PibaziKeygen2/dist/PibaziKeygen.apk (62,313 B, signed)
+<ul>
+<li>Package com.dsh.pibazi.keygen</li>
+<li>Three themes (night dream / day dream / cyber neon), button cycles through them</li>
+<li>Main-program icon (ic_launcher at three densities extracted from an_Pibazi80.apk)</li>
+<li>Four terms (1/2/3/6 years), three products (Pibazi / Yongshen / Paipan)</li>
+<li>UI: buttons equal-width aligned, enlarged fonts (title 20sp / buttons 15-16sp / registration code 20sp), selected state solid-color high contrast</li>
+<li>All template-residue text cleared (24 UI texts re-checked: NONE)</li>
+</ul>
+</li>
+<li>Unpacked dex: work/dumped/cookie_4513888.dex (4.5MB, 161 com.nfzhouyi business classes)</li>
+</ul>
+<h3 id="algorithm-verified-value-by-value-on-a-real-device">Algorithm (verified value-by-value on a real device)</h3>
+<p>Restored from the unpacked dex: v/a.f, v/b.m (uppercase MD5), v/d.d, v/d.j:</p>
+<ul>
+<li>Real device: va_f("879A60123")=629980, MD5=60089FAF..., expected=781797</li>
+<li>Real device: v/d.j("879A698D-01232","137812706257973")=true</li>
+</ul>
+<p>15-digit registration code = 1 + head + mid first 3 + year 2 + month 2 + day 2 + mid last 3 + 3</p>
+<ul>
+<li>mid = v/d.d(uppercase MD5(v/a.f(machine[:5]+"0123")))</li>
+<li>Year field: char∈{8,9}→'2', otherwise kept; 27/28/29/32 → 2027/2028/2029/2032</li>
+<li>head: 3=Pibazi, 2=Bazi Yongshen, 1=Bazi Paipan</li>
+</ul>
+<h3 id="four-term-registration-codes-machine-code-879a698d-01232-pibazi">Four-term registration codes (machine code 879A698D-01232, Pibazi)</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Registration code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 year (2027)</td>
+<td>137812706257973</td>
+</tr>
+<tr>
+<td>2 years (2028)</td>
+<td>137812806257973</td>
+</tr>
+<tr>
+<td>3 years (2029)</td>
+<td>137812906257973</td>
+</tr>
+<tr>
+<td>6 years (2032)</td>
+<td>137813206257973</td>
+</tr>
+</tbody>
+</table>
+<p>mid is 781797 in all cases; the v/d.j check is independent of the year field, so all four terms work (the 2/3/6-year years legally fall in 2025-2040).</p>
+<h2 id="4-nanfang-zhouyi-v242-keygen-v182-fixed-edition">4. Nanfang Zhouyi v2.42 keygen v1.8.2 fixed edition</h2>
+<h3 id="this-fix-v182-product-column-code-thoroughly-deleted">This fix (v1.8.2: product column code thoroughly deleted)</h3>
+<ol>
+<li><strong>The product column's entire code deleted</strong> (not hidden — excised from the source):
+<ul>
+<li><code>res/layout/activity_main.xml</code>: deleted the <code>tv_l_lic</code> title and the whole <code>sp_product</code> dropdown block.</li>
+<li><code>MainActivity.java</code>: deleted the <code>spProduct</code> / <code>productSel</code> / <code>adProduct</code> fields, bindViews binding, the listener's product branch, buildControls reading and setup, applyTheme coloring and refresh.</li>
+<li><code>FsKeygen.java</code>: deleted the <code>PRODUCTS[]</code> / <code>PRODUCT_HEAD[]</code> constants and the <code>generateAll()</code> / <code>generateFor()</code> methods.</li>
+<li>At generation, head is fixed to <code>3</code> (Pibazi); no product-selection logic remains at all.</li>
+</ul>
+</li>
+<li><strong>Custom-duration fix</strong> (inherited from v1.8.1):
+<ul>
+<li>Custom years default <code>73</code>; editing the input automatically switches the term to "custom".</li>
+<li>Capped at <code>2099-12-31</code>: entering 73 years → 2026+73=2099 → year field <code>99</code>, month/day <code>12/31</code>.</li>
+<li>Terms of 1/2/3/6 years are computed as current date + years.</li>
+</ul>
+</li>
+</ol>
+<h3 id="measured-2026-12-21-machine-code-879a698d-01242">Measured (2026-12-21, machine code 879A698D-01242)</h3>
+<ul>
+<li>Custom 73 years: <code>2099-12-31</code>, registration code <code>131229912317753</code> (15 digits, head=3, year=99, mid=122775).</li>
+<li>1 year: <code>2027-12-21</code>; 6 years: <code>2032-12-21</code>; custom 100 years: <code>2099-12-31</code> (capped).</li>
+<li>All 12 apps' MIDs match the v2.42 table: Pibazi 122775 / Bazi Hehun 464779 / Wannianli 502889 / Jiajufsh 203116 / Jinkoujue 555338 / Liuyao Duangua 223550 / Professional Naming 972885 / Qimen Dunjia 201336 / Zonghe Paipan 365226 / Xuankong Fengshui 065117 / Year-of-the-Goat fortune 301334 / Zeji Program 955885.</li>
+<li>Check <code>mid == code[2:5] + code[11:14]</code> passes; APK signature <code>apksigner verify</code> passes (v1+v2+v3).</li>
+</ul>
+<h3 id="algorithm-unchanged-from-rfa-in-the-unpacked-dex-cookie_4848676dex">Algorithm (unchanged, from rf.a in the unpacked dex cookie_4848676.dex)</h3>
+<p><code>mid = vdD(uppercase MD5(vaF(machine code first 5 + suffix 4)))</code>; v2.42 constants: <code>"0124"</code>, XOR 5, <code>+0x25c806297</code>, <code>d[1:5]+d[6:10]+d[4:8]</code>, output <code>ds[6:8]+ds[2:4]+ds[3:5]</code>.
+15-digit registration code = <code>1 + head(3) + mid[:3] + year 2 + month 2 + day 2 + mid[3:] + 3</code>.</p>
+<h3 id="files">Files</h3>
+<ul>
+<li>Installer: <code>dist/PibaziKeygen_v242_v18.apk</code> (62,313 bytes)</li>
+<li>Algorithm core: <code>src/com/dsh/pibazi/keygen/FsKeygen.java</code></li>
+<li>UI logic: <code>src/com/dsh/pibazi/keygen/MainActivity.java</code></li>
+<li>Layout: <code>res/layout/activity_main.xml</code></li>
+<li>Debian build script: <code>build_v18.sh</code></li>
+<li>Regression test: <code>.build-linux/test/FinalTest.java</code></li>
+</ul>
+<h3 id="historical-backups">Historical backups</h3>
+<ul>
+<li><code>FsKeygen.java.v242.bak</code> / <code>MainActivity.java.v242.bak</code> / <code>activity_main.xml.v242.bak</code> are the pre-fix v2.42 versions.</li>
+</ul>
+<h3 id="v183-licensing-years-correction-2026-12-22-based-on-decompilation-evidence-from-the-original-paibazi-program">v1.8.3 licensing-years correction (2026-12-22, based on decompilation evidence from the original Paibazi program)</h3>
+<h4 id="decompilation-evidence-cookie_4848676dex--defpackage">Decompilation evidence (cookie_4848676.dex / defpackage)</h4>
+<ul>
+<li><strong>Hard cap on licensing years</strong>: <code>im.java:145</code> registration check <code>if (i3 &gt;= 2026 &amp;&amp; i3 &lt;= 2040 &amp;&amp; i2 &gt;= 1 &amp;&amp; i2 &lt;= 12 &amp;&amp; i4 &gt;= 1 &amp;&amp; i4 &lt;= 31 &amp;&amp; ...)</code> → the expiry year can only be <strong>2026..2040</strong>, at most <strong>14 years</strong> from 2026 (2040-2026=14).</li>
+<li><strong>Year-field encoding</strong>: <code>c6.java:137-142</code> / <code>im.java:117-121</code>: digits 6-7 of the registration code are the year, tens digit <code>8/9→2</code>, <code>6/7→1</code>, <code>4/5→0</code>. → Previously entering 73 years generated <code>2099</code> (year field <code>99</code>), which the program parses as <strong>2029</strong> — the root cause of "entering 73 years actually gives only 3 years" (2029-2026=3).</li>
+<li><strong>Renewal/sale tiers</strong>: <code>RuanjianXuyong.java</code>'s price table has only <strong>1/2/3/6-year</strong> tiers (Pibazi 240/440/600/1000 yuan), no longer tier; <code>webshow.java</code> version V2.42.</li>
+<li><strong>Current-date basis</strong>: <code>MainActivity.java:6702-6704</code> <code>i8.h=year, i8.i=month, i8.j=day</code> taken from system time, used for the "registration-code expiry must not be earlier than today" check.</li>
+</ul>
+<h4 id="fix-contents">Fix contents</h4>
+<ol>
+<li><code>FsKeygen.CUSTOM_YEARS_MAX</code> changed from <code>99</code> to <code>14</code>; added <code>MIN_EXPIRY_YEAR=2026</code> / <code>MAX_EXPIRY_YEAR=2040</code>.</li>
+<li><code>expiryFields</code> far-future cap changed from <code>2099-12-31</code> (year field <code>99</code>→parsed as 2029/3 years) to <code>2040-12-31</code> (year field <code>40</code>→correctly parsed as 2040/14 years).</li>
+<li>UI custom-years default <code>73→6</code>, hint changed to "Custom years (1-14, capped at 2040-12-31)"; input over 14 auto-clamps.</li>
+</ol>
+<h4 id="measured-2026-12-21-machine-code-879a698d-01242-1">Measured (2026-12-21, machine code 879A698D-01242)</h4>
+<ul>
+<li>1/2/3/6 years: 2027-12-21 / 2028-12-21 / 2029-12-21 / 2032-12-21 (fields 27/28/29/32, all parse correctly).</li>
+<li>Custom 14 years: <strong>2040-12-21</strong> (field 40 → program parses 2040, full 14 years).</li>
+<li>Entering 73 / 100 years: auto-clamps to 14 years → 2040-12-21 (field 40; no more 99→2029 3-year bug).</li>
+<li>Full-14-year registration code: <code>131224012217753</code> (head=3, yearField=40, mid=122775, len=15).</li>
+<li>All 12 apps' MIDs unchanged; APK rebuilt, <code>apksigner verify</code> passes.</li>
+</ul>
+<p>(One further source file, <code>work/apk/assets/baiduprotect.md</code> at 129 bytes, is binary garbage from the Baidu-hardening assets, not readable text, and contributes nothing.)</p>
+<h2 id="5-zonghe-paipan-comnfzhouyizonghepp-v232-unpacking-report">5. Zonghe Paipan (com.nfzhouyi.zonghepp v2.32) unpacking report</h2>
+<p><strong>Date</strong>: 2026-12-13
+<strong>Environment</strong>: AndVM guest AOSP 10 (SDK 29 / arm64-v8a / Magisk 31.1 / SELinux Permissive)
+<strong>Device</strong>: <code>adb -s 127.0.0.1:35547</code></p>
+<h3 id="sample-information">Sample information</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td><code>com.nfzhouyi.zonghepp</code></td>
+</tr>
+<tr>
+<td>Version</td>
+<td>2.32 (versionCode 232)</td>
+</tr>
+<tr>
+<td>APK size</td>
+<td>5,654,574 bytes</td>
+</tr>
+<tr>
+<td>APK MD5</td>
+<td><code>fa42b46cc25d586709c35830b478529f</code></td>
+</tr>
+<tr>
+<td>minSdk / targetSdk</td>
+<td>29 / 34</td>
+</tr>
+<tr>
+<td>Shell dex</td>
+<td>2,262,444 bytes, only 4 classes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shell-identification">Shell identification</h3>
+<p><strong>Completely same origin as the Year-of-the-Horse fortune app</strong> — 360 hardening (libjiagu), all four so byte counts identical:</p>
+<pre><code>assets/libjiagu.so          717,800   ← same as Year-of-the-Horse
+assets/libjiagu_a64.so      901,888   ← same
+assets/libjiagu_x64.so      907,112   ← same
+assets/libjiagu_x86.so      812,836   ← same
+classes.dex               2,262,444   (Year-of-the-Horse is 1,395,724; this package is bigger)
+</code></pre>
+<p>The shell dex likewise contains only the four classes <code>Lcom/stub/StubApp;</code>, <code>Lcom/tianyu/util/Configuration;</code>, <code>Lcom/tianyu/util/DtcLoader;</code>, <code>Lcom/tianyu/util/a;</code>.</p>
+<h3 id="unpacking-method">Unpacking method</h3>
+<p><strong>Direct reuse of the Year-of-the-Horse flow</strong>, zero changes:</p>
+<ol>
+<li>frida-server 14.2.18 (the <code>fs14218_v4</code> with the linker regex patch, MD5 <code>bf1d36cd57a870aeaa18e9fb1ff83913</code>)</li>
+<li><strong>Spawn gating</strong>: install hooks after <code>d.spawn()</code> and before resume (the process lives only 2 seconds; attach is too late)</li>
+<li><strong>Native exit interception</strong>: <code>Interceptor.replace</code> swallows libc's <code>exit</code>/<code>_exit</code>/<code>_Exit</code></li>
+<li><strong>Full-segment memory scan</strong>: scan <code>r--/rw-/r-x/rwx/---</code>, dex magic <code>64 65 78 0a</code> + header validation (<code>header_size==112</code>, <code>endian==0x12345678</code>)</li>
+<li>Wait 3 seconds for the shell to finish decrypting, then dump in one go</li>
+</ol>
+<p>Scripts: <code>tools/scanall.js</code> + <code>tools/run_dump.py</code> (not one line changed this time)</p>
+<h3 id="result">Result</h3>
+<p>26 dex candidates scanned, 24 of them system boot framework. The business dex was the unique hit:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory address</td>
+<td><code>0x738ec08000</code> (<code>rwx</code> segment)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td><strong>5,244,800 bytes</strong></td>
+</tr>
+<tr>
+<td>DEX version</td>
+<td>039</td>
+</tr>
+<tr>
+<td>class_defs</td>
+<td><strong>965</strong></td>
+</tr>
+<tr>
+<td>string_ids</td>
+<td>16,355</td>
+</tr>
+<tr>
+<td>method_ids</td>
+<td>8,494</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>422 occurrences of <code>nfzhouyi</code>, 425 of <code>zonghepp</code>, <strong>0 of <code>tianyu</code></strong> (detached from the shell)</td>
+</tr>
+<tr>
+<td>MD5 after repair</td>
+<td><code>db7e080cd8ed4eec5dadfb3b508e8b9e</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="two-false-positives-to-exclude">Two false positives to exclude</h4>
+<p><code>0x73e9718dc0</code> (717,376) and <code>0x73e9718e30</code> (68,804) also contain <code>nfzhouyi</code> strings, but <strong>dexdump parses no classes from them</strong>. The reason: they are LinearAlloc heap fragments, also mixed with strings frida itself wrote in (<code>dalvik-classes.dex extracted in memory from /data/app/com.nfzhouyi.zonghepp.../base.apk</code>). Test: <code>dexdump -l plain | grep -c "Class descriptor"</code> returning 0 means fake.</p>
+<h4 id="header-repair">Header repair</h4>
+<pre><code class="language-python">d = bytearray(open(src,'rb').read())
+assert d[:4] == b'dex\n'
+fs = struct.unpack_from('&lt;I', d, 32)[0]
+assert fs &lt;= len(d)                    # this time 5244800 == 5244800, no truncation
+d = d[:fs]
+d[12:32] = b'\x00'*20
+d[12:32] = hashlib.sha1(d[32:]).digest()
+d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)
+</code></pre>
+<p>After repair, <code>checksum: df9d0900</code>, <code>signature: c990...c0c5</code>; both <code>dexdump -f</code> and jadx parse normally.</p>
+<h3 id="decompilation">Decompilation</h3>
+<p><code>jadx 1.5.6 -d src --no-res</code> → <strong>324 .java files</strong>, only 1 class failed (jadx internal error).</p>
+<h4 id="business-package-comnfzhouyizonghepp-30-top-level-classes--inner-classes">Business package <code>com.nfzhouyi.zonghepp</code> (30 top-level classes + inner classes)</h4>
+<p><strong>Main flow</strong></p>
+<pre><code>MainActivity.java          main UI (entry, extends n.a)
+splash_activity.java       splash page
+SelectSet.java             settings
+RuanjianXuyong.java        software usage/renewal
+activity_register.java     registration
+textShareActivity.java     text sharing
+webshow.java               web display
+</code></pre>
+<p><strong>BaZi / charting</strong></p>
+<pre><code>Paibazi.java               BaZi charting
+BazippActivity.java        BaZi charting activity
+BaziToShengri.java         BaZi to birthday
+baziList.java              BaZi list
+DushuList.java             degree list
+</code></pre>
+<p><strong>Divination casting (six kinds)</strong></p>
+<pre><code>FenmiaoQigua.java          minute/second casting
+Liuyaoqigua.java           six-line casting
+MoniQigua.java             simulated casting
+ShouxuanQigua.java         manual-selection casting
+ShuziQigua.java            number casting
+TongqianQigua.java         coin casting
+</code></pre>
+<p><strong>Qimen / other arts</strong></p>
+<pre><code>qimen_active.java          Qimen
+Qimen_ShiliList.java       Qimen examples
+jinkoujue_active.java      Jinkoujue
+jinkoujue_list.java        Jinkoujue list
+Xuankong_active.java       Xuankong
+Ershisishan.java           twenty-four mountains
+Ruzhongxing.java           entering-center star
+baguaList.java             bagua list
+activity_out_andin.java    import/export (main)
+activity_out_andin_jkj.java  Jinkoujue import
+activity_out_andin_ly.java   Liuyao import
+activity_out_andin_qm.java   Qimen import
+</code></pre>
+<h4 id="obfuscation-characteristics">Obfuscation characteristics</h4>
+<p>Same obfuscator as the Year-of-the-Horse app:</p>
+<ul>
+<li>Top-level packages compressed to single letters <code>a/</code> <code>b/</code> <code>c/</code> <code>d/</code> <code>e/</code> … <code>u/</code></li>
+<li><code>MainActivity extends n.a</code> (base class in package <code>n</code>)</li>
+<li>Obfuscated fields carry jadx rename comments: <code>private long f1262r;</code>, <code>private SharedPreferences f1263s;</code></li>
+<li>Numbered class names like <code>AbstractC0120f</code> already appear in obfuscated packages</li>
+<li><strong>Strings are not encrypted</strong>; <code>strings</code> reads business strings directly</li>
+</ul>
+<h3 id="comparison-with-the-year-of-the-horse-app">Comparison with the Year-of-the-Horse app</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Year-of-the-Horse</th>
+<th>Zonghe Paipan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td><code>com.nfzhouyi.Liunian</code></td>
+<td><code>com.nfzhouyi.zonghepp</code></td>
+</tr>
+<tr>
+<td>APK</td>
+<td>11,373,247</td>
+<td>5,654,574</td>
+</tr>
+<tr>
+<td>Shell dex</td>
+<td>1,395,724</td>
+<td>2,262,444</td>
+</tr>
+<tr>
+<td>Business dex</td>
+<td>4,363,868</td>
+<td><strong>5,244,800</strong></td>
+</tr>
+<tr>
+<td>class_defs</td>
+<td>584</td>
+<td><strong>965</strong></td>
+</tr>
+<tr>
+<td>java files</td>
+<td>283</td>
+<td><strong>324</strong></td>
+</tr>
+<tr>
+<td>Business top-level classes</td>
+<td>12</td>
+<td><strong>30</strong></td>
+</tr>
+<tr>
+<td>Shell so</td>
+<td>4, all byte counts identical</td>
+<td>4, all byte counts identical</td>
+</tr>
+</tbody>
+</table>
+<p>Zonghe Paipan is a functional superset of the Year-of-the-Horse app: it adds Qimen, Liuyao, Jinkoujue, Xuankong, the twenty-four mountains, and six casting methods.</p>
+<h3 id="artifacts">Artifacts</h3>
+<p><code>/storage/emulated/0/KB/03_Android_APK/zhpp_综合拍盘/</code></p>
+<pre><code>classes.dex        5,244,800  unpacked business dex (header repaired)
+original.apk       5,654,574  original hardened package
+src/                         jadx decompiled source (324 java files)
+tools/scanall.js             unpacking script (frida, shared with Year-of-the-Horse)
+tools/run_dump.py            unpacking driver
+tools/fixdex.py              dex header repair
+</code></pre>
+<h3 id="reproduction-points-same-as-year-of-the-horse">Reproduction points (same as Year-of-the-Horse)</h3>
+<ol>
+<li>frida-server must be the linker-patched 14.2.18 (official 16.x/17.x all fail in this VM)</li>
+<li>Must use <strong>spawn gating</strong>, not attach</li>
+<li>The native exit hook must be installed <strong>before</strong> resume</li>
+<li>Java hooks must be delayed until after resume (<code>Java.perform</code> deadlocks in gated state)</li>
+<li>The business dex never hits disk; only memory scanning works</li>
+<li>Multiple <code>dex\n039</code> segments exist in one process; use <strong><code>dexdump -l plain | grep -c "Class descriptor"</code></strong> to exclude LinearAlloc fragment false positives</li>
+</ol>
+<h2 id="6-xuankong-fengshui-comnfzhouyixuankong-v232-unpacking-report">6. Xuankong Fengshui (com.nfzhouyi.xuankong v2.32) unpacking report</h2>
+<p><strong>Date</strong>: 2026-12-14
+<strong>Environment</strong>: AndVM guest AOSP 10 (SDK 29 / arm64-v8a / Magisk 31.1 / SELinux Permissive)
+<strong>Device</strong>: adb -s 127.0.0.1:35547</p>
+<h3 id="sample-information-1">Sample information</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td>com.nfzhouyi.xuankong</td>
+</tr>
+<tr>
+<td>Version</td>
+<td>2.32 (versionCode 232)</td>
+</tr>
+<tr>
+<td>APK size</td>
+<td>5,743,455 bytes</td>
+</tr>
+<tr>
+<td>APK MD5</td>
+<td>edd3919d2a29d35abf12eff7554838a8</td>
+</tr>
+<tr>
+<td>minSdk / targetSdk</td>
+<td>29 / 34</td>
+</tr>
+<tr>
+<td>Shell dex</td>
+<td>1,111,656 bytes, only 4 classes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shell-identification-1">Shell identification</h3>
+<p><strong>360 hardening (libjiagu)</strong>, but <strong>not the same build batch</strong> as Year-of-the-Horse / Zonghe Paipan:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>This package (Xuankong)</th>
+<th>Year-of-the-Horse</th>
+<th>Zonghe Paipan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libjiagu.so</td>
+<td>747,316</td>
+<td>717,800</td>
+<td>717,800</td>
+</tr>
+<tr>
+<td>libjiagu_a64.so</td>
+<td>932,704</td>
+<td>901,888</td>
+<td>901,888</td>
+</tr>
+<tr>
+<td>libjiagu_x64.so</td>
+<td>979,992</td>
+<td>907,112</td>
+<td>907,112</td>
+</tr>
+<tr>
+<td>libjiagu_x86.so</td>
+<td>865,384</td>
+<td>812,836</td>
+<td>812,836</td>
+</tr>
+<tr>
+<td>Shell dex</td>
+<td>1,111,656</td>
+<td>1,395,724</td>
+<td>2,262,444</td>
+</tr>
+<tr>
+<td>so timestamp</td>
+<td>05-26</td>
+<td>05-20</td>
+<td>05-20</td>
+</tr>
+</tbody>
+</table>
+<p>The shell so files are clearly newer (bigger, dated 05-26); <strong>the new shell carries stronger frida detection</strong>.</p>
+<p>The shell dex is still 4 classes: StubApp / Configuration / DtcLoader / tianyu.util.a.</p>
+<h3 id="this-times-pitfall-spawn-mode-detected-by-the-new-shell">This time's pitfall: spawn mode detected by the new shell</h3>
+<p>The first two packages succeeded in one shot with "<strong>spawn gating + hooks before resume</strong>". The same script failed this time:</p>
+<pre><code>frida.ProcessNotRespondingError: process with pid ... either refused to load frida-agent,
+or terminated during injection
+</code></pre>
+<p>Troubleshooting process (all measured):</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spawn Xuankong</td>
+<td>SIGKILL after 0.4s, no logcat anomaly</td>
+<td>The shell detects frida during native initialization</td>
+</tr>
+<tr>
+<td>Spawn + no resume (gated)</td>
+<td>Stably alive 6s+</td>
+<td>Detection happens after resume</td>
+</tr>
+<tr>
+<td>Spawn system app settings</td>
+<td>Completely normal</td>
+<td>frida-server itself is fine</td>
+</tr>
+<tr>
+<td>Normal am start, no injection</td>
+<td>Process alive ~2s</td>
+<td>Caused by the shell's registration check (same as Year-of-the-Horse)</td>
+</tr>
+<tr>
+<td><strong>Quick attach after am start</strong></td>
+<td>Script loads successfully, alive 3s+</td>
+<td><strong>Attach mode is not detected</strong></td>
+</tr>
+<tr>
+<td>Attach + load only an empty script</td>
+<td>Alive 3s</td>
+<td>Safe</td>
+</tr>
+<tr>
+<td>Attach + load scanall.js (with exit replace)</td>
+<td>Dies after 1.5s</td>
+<td><strong>Replacing the exit function triggers detection</strong></td>
+</tr>
+<tr>
+<td>Attach + minimal scan script (no exit hook)</td>
+<td>Alive, scan succeeds</td>
+<td>Usable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion</strong>: what the new shell detects is <strong>spawn injection</strong> and <strong>libc's exit function being replaced</strong>; ordinary attach + read-only memory scanning does not trigger it.</p>
+<h3 id="final-scheme">Final scheme</h3>
+<p>Drop the exit hook; attach + scan immediately:</p>
+<pre><code># 1) Normal launch (no spawn)
+am start -n com.nfzhouyi.xuankong/.splash_activity
+
+# 2) Poll for pid (0.02s interval, 200 tries)
+pid = next(p.pid for p in d.enumerate_processes() if p.name == PKG)
+
+# 3) Attach + minimal scan script (only rpc.exports.scan / read, no exit interception)
+sess = d.attach(pid)
+sc = sess.create_script(open("scan_min.js").read())
+sc.load()
+
+# 4) Scan immediately (do not sleep! The process lives under 2 seconds)
+hits = sc.exports.scan()
+</code></pre>
+<p><strong>Key point</strong>: the first sc.exports.scan() takes about 7 seconds (scanning all memory segments) and must complete before the shell kills the process — in fact it finished ahead of the shell's exit.</p>
+<h3 id="result-1">Result</h3>
+<p>15 candidates scanned; the business dex was the unique hit:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory address</td>
+<td>0x789c055000 (rwx segment)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td><strong>4,321,832 bytes</strong></td>
+</tr>
+<tr>
+<td>DEX version</td>
+<td>039</td>
+</tr>
+<tr>
+<td>class_defs</td>
+<td><strong>594</strong></td>
+</tr>
+<tr>
+<td>string_ids</td>
+<td>15,344</td>
+</tr>
+<tr>
+<td>method_ids</td>
+<td>6,834</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>105 occurrences of xuankong, 99 of nfzhouyi, <strong>0 of tianyu</strong></td>
+</tr>
+<tr>
+<td>MD5 after repair</td>
+<td>66d32ec3273137f2a35bc4adc7830166</td>
+</tr>
+</tbody>
+</table>
+<h4 id="header-repair-1">Header repair</h4>
+<p>file_size 4,321,832, exactly matching the actual length, no truncation:</p>
+<pre><code>d[12:32] = hashlib.sha1(d[32:]).digest()
+d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)
+</code></pre>
+<p>After repair checksum: 476ec7e4, signature: bb32...35ac; both dexdump and jadx are normal.</p>
+<h3 id="decompilation-1">Decompilation</h3>
+<p>jadx 1.5.6 -d src --no-res → <strong>282 .java files</strong>, 1 class failed.</p>
+<h4 id="business-package-comnfzhouyixuankong-15-top-level-classes">Business package com.nfzhouyi.xuankong (15 top-level classes)</h4>
+<pre><code>MainActivity.java          main UI (entry, extends n.a)
+splash_activity.java       splash page
+SelectSet.java             settings
+RuanjianXuyong.java        software usage/renewal
+activity_register.java     registration
+textShareActivity.java     text sharing
+webshow.java               Web display
+Zonghepaipan.java          comprehensive charting
+Bayunxiagua.java           period-8 lower trigram
+Jiuyunxiagua.java          period-9 lower trigram
+Jiugongfeixing.java        nine-palace flying stars
+XiaguatiguaAixing.java     substitute-star method
+Yangzhaikaimen.java        yang-dwelling door opening
+Moreneirong.java           more content
+DushuList.java             degree list
+</code></pre>
+<h4 id="obfuscation-characteristics-1">Obfuscation characteristics</h4>
+<p>Same obfuscator as Year-of-the-Horse and Zonghe Paipan: top-level packages compressed to single letters (n / u / v …), MainActivity extends n.a, fields renamed to things like f1262r / f1263s, <strong>strings not encrypted</strong>.</p>
+<h3 id="artifacts-1">Artifacts</h3>
+<p>/storage/emulated/0/KB/03_Android_APK/xk_玄空风水/</p>
+<pre><code>classes.dex        4,321,832  unpacked business dex (header repaired)
+original.apk       5,743,455  original hardened package
+src/                         jadx decompiled source (282 java files)
+tools/run6.py                unpacking driver (attach mode)
+tools/scan_min.js            minimal scan script (no exit hook)
+tools/fixdex.py              dex header repair
+</code></pre>
+<h3 id="three-package-comparison">Three-package comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Year-of-the-Horse</th>
+<th>Zonghe Paipan</th>
+<th>Xuankong Fengshui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td>com.nfzhouyi.Liunian</td>
+<td>com.nfzhouyi.zonghepp</td>
+<td>com.nfzhouyi.xuankong</td>
+</tr>
+<tr>
+<td>APK</td>
+<td>11,373,247</td>
+<td>5,654,574</td>
+<td>5,743,455</td>
+</tr>
+<tr>
+<td>Shell so batch</td>
+<td>05-20</td>
+<td>05-20</td>
+<td><strong>05-26 (newer)</strong></td>
+</tr>
+<tr>
+<td>Shell dex</td>
+<td>1,395,724</td>
+<td>2,262,444</td>
+<td>1,111,656</td>
+</tr>
+<tr>
+<td>Business dex</td>
+<td>4,363,868</td>
+<td>5,244,800</td>
+<td><strong>4,321,832</strong></td>
+</tr>
+<tr>
+<td>class_defs</td>
+<td>584</td>
+<td>965</td>
+<td>594</td>
+</tr>
+<tr>
+<td>java files</td>
+<td>283</td>
+<td>324</td>
+<td>282</td>
+</tr>
+<tr>
+<td>Business top-level classes</td>
+<td>12</td>
+<td>30</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Unpacking method</td>
+<td>spawn gating</td>
+<td>spawn gating</td>
+<td><strong>attach + immediate scan</strong></td>
+</tr>
+<tr>
+<td>Exit hook needed</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><strong>No (gets detected)</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="reproduction-points">Reproduction points</h3>
+<ol>
+<li>frida-server must be the linker-patched 14.2.18 (fs14218_v4)</li>
+<li><strong>This new shell cannot be spawned</strong> — it gets detected; must am start, then attach</li>
+<li><strong>Cannot replace exit/_exit/_Exit</strong> — triggers detection and premature process exit</li>
+<li>After attach, scan <strong>immediately</strong>; no sleep (the process lives only 2 seconds)</li>
+<li>Scanning uses rpc.exports.scan() (frida 14's API is sc.exports, not exports_sync)</li>
+<li>The business dex is in an rwx segment; distinguish by xuankong/tianyu strings</li>
+</ol>
+<h2 id="7-year-of-the-horse-fortune-comnfzhouyiliunian-v232-unpacking-report">7. Year-of-the-Horse Fortune (com.nfzhouyi.Liunian v2.32) unpacking report</h2>
+<p><strong>Date</strong>: 2026-12-13
+<strong>Environment</strong>: AndVM guest AOSP 10 (SDK 29 / arm64-v8a / Magisk 31.1 / SELinux Permissive)
+<strong>Device</strong>: <code>adb -s 127.0.0.1:35547</code> (AOSP_on_ARM64)</p>
+<h3 id="sample-information-2">Sample information</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td><code>com.nfzhouyi.Liunian</code></td>
+</tr>
+<tr>
+<td>Version</td>
+<td>2.32 (versionCode 232)</td>
+</tr>
+<tr>
+<td>APK size</td>
+<td>11,373,247 bytes</td>
+</tr>
+<tr>
+<td>APK MD5</td>
+<td><code>25e2df36a8be21fe7027d6200ac664ec</code></td>
+</tr>
+<tr>
+<td>minSdk / targetSdk</td>
+<td>29 / 34</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td><code>com.nfzhouyi.Liunian.splash_activity</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="shell-identification-2">Shell identification</h3>
+<p><strong>360 hardening (libjiagu)</strong>, basis:</p>
+<pre><code>assets/libjiagu.so          717,800
+assets/libjiagu_a64.so      901,888
+assets/libjiagu_x64.so      907,112
+assets/libjiagu_x86.so      812,836
+classes.dex               1,395,724   ← shell only, 4 classes
+</code></pre>
+<ul>
+<li>No <code>lib/</code> directory; so files all in <code>assets/</code></li>
+<li><code>classes.dex</code> has only 4 class_defs: <code>Lcom/stub/StubApp;</code>, <code>Lcom/tianyu/util/Configuration;</code>, <code>Lcom/tianyu/util/DtcLoader;</code> (and one more)</li>
+<li>At runtime the shell releases itself to <code>/data/data/com.nfzhouyi.Liunian/.jiagu/</code>, where <code>oat/arm64/</code> <strong>is empty</strong> — the business dex exists only in memory the whole time, never on disk</li>
+</ul>
+<h3 id="the-shells-runtime-behavior-measured">The shell's runtime behavior (measured)</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Phenomenon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>splash_activity</td>
+<td>Displays normally, ~1.2s</td>
+</tr>
+<tr>
+<td>MainActivity</td>
+<td><strong>Actively exits</strong> ~4s after launch</td>
+</tr>
+<tr>
+<td>Exit method</td>
+<td><code>kill -9</code> (<code>Zygote: Process ... exited due to signal 9</code>), <strong>not a crash</strong></td>
+</tr>
+<tr>
+<td>Trigger point</td>
+<td>Log <code>V/22222: 没有注册本软件。</code> ("This software is not registered.") → suicides after registration check failure</td>
+</tr>
+<tr>
+<td>Anti-debugging</td>
+<td>The app is in the Magisk denylist (<code>zygisk64: [com.nfzhouyi.Liunian] is on the denylist</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The process survival window is only <strong>2 seconds</strong> (appears at t=2s, gone at t=4s); attach mode cannot inject in time.</p>
+<h3 id="unpacking-method-1">Unpacking method</h3>
+<h4 id="key-obstacles">Key obstacles</h4>
+<table>
+<thead>
+<tr>
+<th>Obstacle</th>
+<th>Manifestation</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>frida-server won't start</td>
+<td><code>Unable to locate the Android linker; please file a bug</code> (SIGABRT)</td>
+<td>Use the earlier linker-regex-patched <strong>frida-server 14.2.18 variant</strong> (<code>fs14218_v4</code>), MD5 <code>bf1d36cd57a870aeaa18e9fb1ff83913</code></td>
+</tr>
+<tr>
+<td>Official 16.7.19 / 17.31.1 both fail</td>
+<td>16.x same linker error; 17.31.1 SIGSEGV</td>
+<td>Don't use official builds</td>
+</tr>
+<tr>
+<td>Process suicides in 2 seconds</td>
+<td>Attach too late</td>
+<td><strong>Spawn gating</strong>: <code>d.spawn()</code> then install hooks before resume</td>
+</tr>
+<tr>
+<td><code>Java.perform</code> permanently blocks during spawn gating</td>
+<td>Java VM not started</td>
+<td>Split the Java hook into <code>rpc.exports.initjava</code>, call after resume</td>
+</tr>
+<tr>
+<td>Shell exits via native <code>_exit</code>, bypassing Java hooks</td>
+<td><code>System.exit</code> hook ineffective</td>
+<td><code>Interceptor.replace</code> directly swallows libc's <code>exit</code>/<code>_exit</code>/<code>_Exit</code></td>
+</tr>
+<tr>
+<td><code>InMemoryDexFile</code> / <code>DexClassLoader</code> can't catch the business dex</td>
+<td>Shell loads natively</td>
+<td>Abandon Java-layer hooks; <strong>full memory scan</strong> instead</td>
+</tr>
+<tr>
+<td>First scan round found only the shell dex</td>
+<td>Only scanned <code>r--</code>/<code>rw-</code> and required completeness within the segment</td>
+<td>Scan all of <code>r--/rw-/r-x/rwx/---</code>, allow in-segment offsets, relax the <code>file_size</code> cap</td>
+</tr>
+</tbody>
+</table>
+<h4 id="final-script-core">Final script core</h4>
+<pre><code class="language-javascript">// 1) Immediately swallow native exits
+['exit','_exit','_Exit'].forEach(n =&gt; {
+  const a = Module.findExportByName(null, n);
+  if (a) Interceptor.replace(a, new NativeCallback(() =&gt; 0, 'void', ['int']));
+});
+
+// 2) Scan all segments for dex magic
+rpc.exports.scanall = function () {
+  const hits = [];
+  ['r--','rw-','r-x','rwx','---'].forEach(p =&gt;
+    Process.enumerateRanges(p).forEach(r =&gt; {
+      Memory.scanSync(r.base, r.size, '64 65 78 0a').forEach(m =&gt; {
+        const v = new DataView(Memory.readByteArray(m.address, 112));
+        const fs = v.getUint32(32, true), hs = v.getUint32(36, true), en = v.getUint32(40, true);
+        if (hs !== 112 || en !== 0x12345678) return;
+        if (fs &lt; 1024 || fs &gt; 120 * 1024 * 1024) return;
+        hits.push({ addr: m.address.toString(), size: fs });
+      });
+    }));
+  return hits;
+};
+</code></pre>
+<h4 id="execution-flow">Execution flow</h4>
+<pre><code class="language-python">pid = device.spawn(['com.nfzhouyi.Liunian'])   # suspended, not resumed
+sess = device.attach(pid)
+sc = sess.create_script(open('scanall.js').read())
+sc.load()                                       # native hooks in place
+device.resume(pid)
+time.sleep(3)                                   # wait for shell decryption
+hits = sc.exports.scanall()                     # 26 dex
+for h in hits: save
+</code></pre>
+<h3 id="result-2">Result</h3>
+<p><strong>26 dex</strong> scanned from memory, 24 of them Android system boot framework dex (<code>035</code>/<code>039</code>, from <code>/apex/com.android.runtime</code> and <code>/system/framework</code>).</p>
+<p><strong>The real business dex is exactly one</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory address</td>
+<td><code>0x72cb5ac000</code> (<code>rwx</code> segment, 4,366,336 bytes available)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td><strong>4,363,868 bytes</strong></td>
+</tr>
+<tr>
+<td>DEX version</td>
+<td>039</td>
+</tr>
+<tr>
+<td>class_defs</td>
+<td><strong>584</strong></td>
+</tr>
+<tr>
+<td>string_ids</td>
+<td>16,106</td>
+</tr>
+<tr>
+<td>method_ids</td>
+<td>6,512</td>
+</tr>
+<tr>
+<td>Signature</td>
+<td>Contains 80 <code>nfzhouyi</code> references, <strong>0 <code>tianyu</code></strong> (fully detached from the shell)</td>
+</tr>
+<tr>
+<td>Output MD5</td>
+<td><code>1e31174480488281ef31aed46d8c8923</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="header-repair-2">Header repair</h4>
+<p>The memory-dumped dex header's checksum/signature are stale values and must be recomputed:</p>
+<pre><code class="language-python">d = bytearray(open(src,'rb').read())
+d = d[:struct.unpack_from('&lt;I', d, 32)[0]]      # truncate by file_size
+d[12:32] = b'\x00'*20
+d[12:32] = hashlib.sha1(d[32:]).digest()         # signature
+d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)  # checksum
+</code></pre>
+<p>After repair, both <code>dexdump -f</code> and jadx parse normally.</p>
+<h3 id="decompilation-2">Decompilation</h3>
+<p><code>jadx 1.5.6 -d src --no-res classes.dex</code> → <strong>283 .java files</strong>, 16 MB. 4 classes failed to decompile (jadx internal errors, not affecting the main body).</p>
+<h4 id="business-package-comnfzhouyiliunian-12-classes">Business package <code>com.nfzhouyi.Liunian</code> (12 classes)</h4>
+<pre><code>MainActivity.java          main UI (including 30+ inner classes MainActivity$f$A..$j)
+splash_activity.java       splash page
+baziList.java              BaZi list
+ShengxiaoList.java         zodiac list
+DushuList.java             degree list
+LiuniantuActivity.java     annual-fortune chart
+SelectSet.java             selection settings
+RuanjianXuyong.java        software usage/renewal
+activity_register.java     registration
+activity_out_andin.java    import/export
+textShareActivity.java     text sharing
+webshow.java               Web display
+</code></pre>
+<h4 id="obfuscation-characteristics-2">Obfuscation characteristics</h4>
+<ul>
+<li>Top-level packages compressed to single letters: <code>a/</code> <code>b/</code> <code>c/</code> <code>v/</code> <code>n/</code></li>
+<li><code>MainActivity extends n.a</code> (base class in package <code>n</code>)</li>
+<li>Many <code>a.b</code>, <code>a.b$c</code> anonymous/inner classes</li>
+<li>No string encryption; <code>strings</code> reads business-logic strings directly</li>
+</ul>
+<h3 id="artifacts-2">Artifacts</h3>
+<p><code>/storage/emulated/0/KB/03_Android_APK/mn_马年运程/</code></p>
+<pre><code>classes.dex        4,363,868  unpacked business dex (header repaired)
+original.apk       11,373,247  original hardened package
+src/                         jadx decompiled source (283 java files)
+tools/scanall.js             unpacking script (frida)
+tools/run_scanall.py         unpacking driver
+tools/fixdex.py              dex header repair
+</code></pre>
+<h3 id="reproduction-points-1">Reproduction points</h3>
+<ol>
+<li>frida-server must be the <strong>linker-regex-patched</strong> 14.2.18 (official 16.x/17.x all fail in this VM)</li>
+<li>Must use <strong>spawn gating</strong>, not attach (the process lives only 2 seconds)</li>
+<li>The native exit hook must be installed <strong>before</strong> resume, or the shell suicides</li>
+<li>Java hooks must be delayed until after resume (<code>Java.perform</code> deadlocks in gated state)</li>
+<li>The business dex never hits disk; only memory scanning works; shell dex and business dex are both <code>dex\n039</code>, distinguished by <code>nfzhouyi</code>/<code>tianyu</code> strings</li>
+</ol>
+</div></article><nav class="prevnext"><a href="/posts/p-27-zy-video-engineering-notes.html"><span class="lbl">← PREV</span>ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary</a><a href="/posts/p-25-xiangqi-zhinang-pchess.html" style="text-align:right"><span class="lbl">NEXT →</span>Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-26-zhouyi-apps-unpacking.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

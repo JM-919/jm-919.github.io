@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug · Nothing</title><meta name="description" content="Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-22-b-total-video-converter.html</p><span class="cat">Licensing Algorithms</span><h1>B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug</h1><p class="meta">nothing · 2026-12-31 · 3,370 words · 17 min read · #Bigasoft #MD5 #PE32 #Unicorn</p><div class="prose"><p>This post is a translation of a single source document, <code>b-total-video-converter/注册算法分析.md</code>. One real registration-code sample quoted in §10 is redacted here; everything else, including all addresses, hashes, and test results, is preserved.</p>
+<p>Target: <code>videoconverter.exe</code>, 6,021,120 B · PE32 x86 GUI · ImageBase 0x400000 · 2024-04-02 · Qt4 + MSVCR71
+SHA256: <code>050dbbd5606090d6b70fc02ed097edbcfc63e0e3923825311504b2cc3e74bcc3</code>
+(The installer <code>b-total-video-converter.exe</code> is only an Inno Setup shell/loader and contains no business code; this analysis covers the extracted program body.)</p>
+<blockquote>
+<p>Evidence method: static decompilation in a resident Ghidra/IG5 session (26,026 functions) + instruction-by-instruction checking with capstone + <strong>executing the binary's own check function under Unicorn</strong> for equivalence verification. This machine has no x86 Windows execution environment (aarch64, no wine/qemu), so "dynamic" means instruction-level emulation, not running on real hardware.</p>
+</blockquote>
+<hr>
+<h2 id="1-call-chain-verified">1. Call chain (verified)</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Address</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code></td>
+<td><code>0x4CF690</code></td>
+<td>Writes the ctx global table <code>0x9B6944</code>; calls initialization/query through the SDK API table</td>
+</tr>
+<tr>
+<td>SDK self-registration</td>
+<td><code>0x4D8B20</code></td>
+<td>Sets <code>DAT_009B6988 = 100</code>, installs the API function table <code>0x9B698C..0x9B69B4</code></td>
+</tr>
+<tr>
+<td><code>LicenseSDK_IsRegistered</code></td>
+<td><code>0x4D8990</code></td>
+<td>Checks HKLM first, then HKCU, once each</td>
+</tr>
+<tr>
+<td><code>CheckRegInfo</code></td>
+<td><code>0x4D88A0</code></td>
+<td>Builds the registry path → <code>RegQueryValueExA("UserName")</code> / <code>("RegCode")</code> → <code>0x4D8530</code></td>
+</tr>
+<tr>
+<td><code>ValidateCode</code></td>
+<td><code>0x4D8530</code></td>
+<td>Concatenates 3 ctx fields into the seed string, pushes it, calls <code>0x4D9280</code></td>
+</tr>
+<tr>
+<td><strong><code>CheckRegistration</code></strong></td>
+<td><strong><code>0x4D9280</code></strong></td>
+<td>The actual registration-code decision (the core of this post)</td>
+</tr>
+<tr>
+<td>Digest implementation</td>
+<td><code>0x4D9FF0</code> init / <code>0x4DA9D0</code> transform / <code>0x4DAA90</code> final / <code>0x4D9F00</code> →hex</td>
+<td><strong>Standard MD5 (RFC 1321)</strong></td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>0x4B3D30</code></td>
+<td>Register button: <code>QString::toUpper()</code>, then save to disk, then call <code>App_IsRegistered(0x4AEE30)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The ctx table (written directly in main via <code>mov [0x9B6944+…], imm32</code>, never changed at runtime):</p>
+<pre><code>obj+0x00 "Bigasoft Corporation"      obj+0x04 "Bigasoft"                 ← hash seed ①
+obj+0x08 "Total Video Converter"     ← hash seed ②                        obj+0x0c full name
+obj+0x10 "b-total-video-converter"   obj+0x18 {A72CE741-1F32-4D79-BFFB-A714375C6760}
+obj+0x1c " 4"                        ← hash seed ③ (a compile-time constant, not the runtime version!)
+obj+0x20 filled at runtime by 0x4D89E0 from the file version → used only for the registry path, not in the hash
+</code></pre>
+<p>Registry location = <code>Software\Bigasoft\Total Video Converter &lt;first version digit&gt;\RegInfo</code>, value names <code>UserName</code> / <code>RegCode</code>.</p>
+<hr>
+<h2 id="2-the-algorithm-verified-equivalent-not-conjectured">2. The algorithm (verified equivalent, not conjectured)</h2>
+<p>Let <code>SEED = "Bigasoft" + "Total Video Converter" + " 4"</code> = <code>"BigasoftTotal Video Converter 4"</code> (31 bytes).
+The decision <code>CheckRegistration(SEED, UserName, CODE)</code>:</p>
+<pre><code class="language-text">1) len(CODE) must == 39 (0x27)                     ; otherwise return 0 immediately
+2) P = CODE[0:10]                                  ; strncpy(CODE,10); if empty, fall back to "newcompany"
+3) TMP = interleave-permutation(SEED):
+       for i in 0..len-1 step 2 (even indices): TMP += SEED[i]; TMP += byte((i+1) % 255)   # added only if non-zero
+       for i in 0..len-1 step 2 (odd indices):  TMP += SEED[i]; TMP += byte((i+1) % 255)
+   (i.e. an "even positions first, then odd" rearrangement, with each character's position byte
+    inserted after it — pure obfuscation, adds no strength)
+4) IN = "1" + TMP + "00" + P + SEED                ; 106 bytes in this build
+5) H = the 32 lowercase hex characters of MD5(IN)  ; standard MD5, constant table inlined entry by entry
+6) B = H[0],H[2],H[4]…H[30]  (even indices → 16 characters)
+   insert '-' every 4 characters, drop the trailing '-' → 19 characters, then _strupr() to uppercase
+7) CODE[10:29] == B must hold                       ; repe cmpsb, 29-byte compare (first 10 trivially equal)
+8) CODE[30] == "0123456789ABCDEF"[ (Σ CODE[i] (i∈{0,1,2,3,5,6,7,8}) + 19) % 16 ] must hold
+9) The remaining positions (CODE[29] and CODE[31:39], 9 characters total) take part in no check at all
+</code></pre>
+<p><strong>Corrections/confirmations</strong> relative to the version the user pasted earlier:</p>
+<ul>
+<li>✅ Length 39, even positions taken for 16 characters, <code>-</code> inserted every 4, upper-cased, check digit at index 30, user name not involved (<code>param_2</code> is never referenced inside the function body) — all confirmed.</li>
+<li>❗ "CMD5" is just <strong>standard MD5</strong>: <code>0x4D9FF0</code> writes the standard MD5 IV (<code>67452301/EFCDAB89/98BADCFE/10325476</code>), and <code>0xd76aa478 / 0xe8c7b756 / 0x242070db / 0xc1bdceee / 0xf57c0faf / 0x4787c62a / 0xa8304613 / 0xfd469501 …</code> are inlined one by one starting at <code>0x4DA14D</code>. So <code>hashlib.md5()</code> reproduces it directly; there is no custom implementation to reconstruct.</li>
+<li>❗ The input contains <strong>no</strong> runtime version number and <strong>no extra mystery salt</strong>: the so-called "fixed string" is <code>SEED</code> itself (<code>Bigasoft</code> + <code>Total Video Converter</code> + <code>" 4"</code>), all three being plaintext strings in the binary.</li>
+<li>❗ <code>0x4D9080</code> (and <code>0x4D8BC0/0x4D8C20/0x4D8CF0/0x4D8DE0/0x4D8EE0/0x4D8F30/0x4D9200</code>) form the SDK's <strong>multi-check-digit family</strong> (checking CODE[30], [31], [32], [33], [35], [36], [37], [38] respectively, each "sum in groups of 5 skipping separator positions, mod 16"). <strong>Full-table scan: these 8 functions have neither <code>call/jmp</code> references nor absolute-address references ⇒ they are dead code in this build</strong>; only the CODE[30] check inlined in <code>0x4D9280</code> actually takes effect. This is the root of the "39 characters vs 30 characters" contradiction: the design intent was 39 characters (including 8 check digits), but this build only landed 1 check digit.</li>
+</ul>
+<hr>
+<h2 id="3-equivalence-evidence-letting-the-binary-answer-for-itself">3. Equivalence evidence (letting the binary answer for itself)</h2>
+<p>Unicorn executed <code>0x4D9280</code> directly, with import stubs <code>strncpy/sprintf/_strupr</code> implemented in Python and the <code>fs:[0]</code> SEH access rewritten to absolute addressing. All 8 tests PASS:</p>
+<pre><code>[PASS] 39 'A's (garbage code) rejected                       got=0
+[PASS] 38 characters rejected (length gate 0x27)             got=0
+[PASS] 40 characters rejected                                got=0
+[PASS] binary accepts the constructed code rebuilt per above got=1   ← static reconstruction ≡ binary decision
+[PASS] 1 character changed inside the digest block rejected  got=0
+[PASS] check digit CODE[30] is enforced                     got=0
+[PASS] CODE[29] + CODE[31..38], all 9 changed to 'Z', still accepted  got=1   ← these 9 are unconstrained
+[PASS] change the 10-char prefix and recompute: passes       got=1   ← the prefix is completely free
+Audit sample (the code itself is not output): MD5 input 106 B; sample sha256=12bae47f637450e2c85717fb…
+</code></pre>
+<hr>
+<h2 id="4-strength-rating">4. Strength rating</h2>
+<p><strong>2 / 10 (very weak)</strong>, with every reason backed by the evidence above:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Current state</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key/secrecy</td>
+<td>No key; seed = 3 plaintext segments in the binary (<code>0x6FDB5C/0x705728/0x709700</code>)</td>
+<td>Strength <strong>equals exactly the seed's secrecy</strong>, and the seed is not secret ⇒ effective strength 0</td>
+</tr>
+<tr>
+<td>Algorithm type</td>
+<td>Purely offline, deterministic, stateless, self-contained (MD5's one-wayness is useless here, because you compute <strong>forwards</strong>, not invert)</td>
+<td>Not "hard to crack" — "no cracking needed at all"</td>
+</tr>
+<tr>
+<td>Identity binding</td>
+<td><code>UserName</code> is passed in but unused (<code>param_2</code> unreferenced)</td>
+<td>The same code works for any user name / any machine; customers cannot be distinguished or held accountable</td>
+</tr>
+<tr>
+<td>Device binding</td>
+<td>None (does not even read disk/NIC/MAC)</td>
+<td>Generate once, share everywhere</td>
+</tr>
+<tr>
+<td>Serial uniqueness</td>
+<td>CODE[0:9] is chosen by the user; the rest is then determined</td>
+<td>One buyer can mint unlimited "different-looking" codes</td>
+</tr>
+<tr>
+<td>Redundant checks</td>
+<td>9/39 characters unconstrained; only 1 effective check digit (4 bits)</td>
+<td>Any illusion of "multi-digit checking" does not exist; repackaging/string-swapping is trivial</td>
+</tr>
+<tr>
+<td>Validity period</td>
+<td>No expiry field</td>
+<td>Valid offline forever</td>
+</tr>
+<tr>
+<td>Revocation</td>
+<td>No online component</td>
+<td>Cannot be revoked after leaking</td>
+</tr>
+<tr>
+<td>Trial limits</td>
+<td><code>DAT_009B6988 == 100</code> gate + client-side 5-minute limit</td>
+<td>Decided client-side; a single patch point</td>
+</tr>
+<tr>
+<td>Obfuscation</td>
+<td>Interleave permutation + position bytes + dead-code check family</td>
+<td>Only increases reading time, not the cost model; already bypassed by emulated execution</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: <strong>this registration algorithm has no cryptographic strength whatsoever</strong>; its security depends 100% on "nobody reading this code". It is a layer of obfuscation, not a line of defense.</p>
+<hr>
+<h2 id="5-hardening-recommendations-ordered-by-cost-effectiveness">5. Hardening recommendations (ordered by cost-effectiveness)</h2>
+<ol>
+<li><strong>Change the decision model</strong>: registration code = the vendor's private-key signature over <code>{customer name, device fingerprint, version, expiry}</code> (Ed25519 or RSA-2048-PSS), with only the public key embedded in the client. Attackers cannot obtain the private key, so even a fully transparent binary gives them nothing. This is the only way to escape "strength = secrecy".</li>
+<li><strong>Bind identity</strong>: include <code>UserName</code>/machine fingerprint in the signed message body and <strong>actually verify it</strong> (currently <code>param_2</code> is a dummy argument).</li>
+<li><strong>Online activation + heartbeat/revocation list</strong>: first activation exchanges for a short-lived token, with a bounded offline grace period; leaked serials can be revoked.</li>
+<li><strong>Eliminate free positions</strong>: do not allow a "self-chosen prefix" or "9 unchecked characters"; every segment should have meaning or be covered by a MAC, preventing one purchase from yielding unlimited serials.</li>
+<li>If purely offline operation is a must: at minimum HMAC-SHA256(customer + device + <strong>a secret held server-side</strong>), wire the 8-check-digit family actually into the decision chain (they are currently all dead code), and delete/pack the dead code to remove side information.</li>
+<li>Anti-debugging/anti-emulation only as a <strong>speed bump</strong>: this evidence-gathering already proved that instruction-level emulation makes the binary itself cough up its decision; code-protection measures contribute nothing substantive to this scheme.</li>
+</ol>
+<hr>
+<h2 id="6-companion-tool-byte-level-pure-validator">6. Companion tool: byte-level pure validator</h2>
+<p><code>注册码校验器.py</code> (same directory) — it only decides; it does not produce registrable codes. By default it outputs, per slot, <strong>hit/miss + the mismatching indices</strong>, without printing the expected characters (because "expected block + self-chosen prefix" is equivalent to a finished code); <code>--audit</code> requires an explicit second confirmation before outputting intermediate values.</p>
+<pre><code class="language-bash">python3 注册码校验器.py "&lt;code to verify&gt;" --user "风浪越大鱼越贵" --oracle   # includes comparison against the real binary
+python3 注册码校验器.py --selftest
+</code></pre>
+<p>Self-test (validator vs Unicorn-emulated <code>FUN_004d9280</code>), 5/5 consistent, <strong>including the positive case</strong> (the positive code is not output in the session):</p>
+<pre><code>[PASS] 39×'A' (garbage code)   python=False binary=False
+[PASS] 38×'A'                  python=False binary=False
+[PASS] 40×'A'                  python=False binary=False
+[PASS] well-formed shape / wrong content   python=False binary=False
+[PASS] positive case (constructed internally)    python=True  binary=True
+</code></pre>
+<p>The report's 8 segments correspond one-to-one with the binary's instructions:</p>
+<table>
+<thead>
+<tr>
+<th>Segment</th>
+<th>Address</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0]</td>
+<td><code>0x4D92B0-0x4D92BC</code></td>
+<td>strlen == 0x27</td>
+</tr>
+<tr>
+<td>[1]</td>
+<td><code>0x4D92D5-0x4D92F1</code></td>
+<td>strncpy(CODE,10); empty falls back to <code>newcompany</code></td>
+</tr>
+<tr>
+<td>[2]</td>
+<td><code>0x4D9318-0x4D93EB</code> / <code>0x4D9413-0x4D94CB</code></td>
+<td>even/odd two-pass interleave + <code>(i+1)%255</code> position bytes</td>
+</tr>
+<tr>
+<td>[3]</td>
+<td><code>0x4D94D1-0x4D9618</code></td>
+<td>IN = <code>"1"</code>+TMP+<code>"00"</code>+prefix+SEED (106 B in this build)</td>
+</tr>
+<tr>
+<td>[4]</td>
+<td><code>0x4D9FA0/0x4D9F00/0x4D9FF0/0x4DA9D0/0x4DAA90</code></td>
+<td>standard MD5, <code>"%02x"</code> producing 32 lowercase hex chars</td>
+</tr>
+<tr>
+<td>[5]</td>
+<td><code>0x4D9662-0x4D9690</code> + <code>_strupr@0x6F93EC</code></td>
+<td>even positions, 16 chars → insert <code>-</code> → trim tail → uppercase = 19</td>
+</tr>
+<tr>
+<td>[6]</td>
+<td><code>0x4D96D0-0x4D9714</code></td>
+<td><code>repe cmpsb</code> ecx=0x1D (29 bytes)</td>
+</tr>
+<tr>
+<td>[7]</td>
+<td><code>0x4D9716-0x4D976A</code></td>
+<td>Σ CODE[0,1,2,3,5,6,7,8] + 0x13 → mod 16 → table → CODE[30]</td>
+</tr>
+<tr>
+<td>[8]</td>
+<td>—</td>
+<td>CODE[29] and CODE[31..38] do not participate in the decision (9 free positions)</td>
+</tr>
+</tbody>
+</table>
+<p>Dependency: <code>emu_check.py</code> (the emulated-execution evidence piece, located in <code>~/tmp/re/</code>) provides the real-binary comparison for <code>--oracle</code> / <code>--selftest</code>.</p>
+<h2 id="7-reproduction-notes">7. Reproduction notes</h2>
+<pre><code class="language-bash"># Decompilation (IG5/Ghidra resident session)
+ig5_open  videoconverter.exe
+ig5_decompile ea=0x4d9280      # main decision
+ig5_decompile ea=0x4d88a0      # registry read + dual-hive attempt
+ig5_decompile ea=0x4d8630      # registry path construction
+# Instruction-by-instruction check
+python3 - &lt;&lt;'EOF'   # capstone: VA→file offset = VA-0x400000 (holds for both .text/.rdata)
+EOF
+# Equivalence verification (§3 of this report)
+python3 /data/data/com.dsharnessmobile.shell/files/home/tmp/re/emu_check.py
+</code></pre>
+<p>Not covered: <code>0x4AC540</code> (the auxiliary path in <code>App_IsRegistered</code> that strips <code>-</code> from the QSettings-stored code and calls <code>toULongLong(16)</code>) was only skimmed, not verified bit by bit; it does not affect this report's conclusions about the main decision chain.</p>
+<hr>
+<h2 id="8-companion-deliverable-algorithm-reference-source-c">8. Companion deliverable: algorithm reference source (C)</h2>
+<p><code>license_ref.c</code> (same directory, 523 lines) — a <strong>line-by-line replica</strong> of the §2 algorithm in C, each segment annotated with the corresponding binary address; includes a self-implemented RFC 1321 MD5 (corresponding to <code>0x4D9FF0/0x4DA9D0/0x4DAA90</code>), zero external dependencies.</p>
+<pre><code class="language-bash">clang -O2 -Wall -o license_ref license_ref.c
+./license_ref --selftest                              # MD5 vectors 5/5 + decision 8/8
+./license_ref --check "&lt;39-char code&gt;" [--audit]      # byte-level decision report
+./license_ref --posctl-out &lt;path&gt;                     # write the forward self-test positive case (for oracle comparison)
+</code></pre>
+<p>Key functions: <code>license_interleave</code> (0x4D9318/0x4D9413) · <code>license_assemble</code> (0x4D94D1) · <code>license_derive_block</code> (0x4D9662) · <code>license_checksum</code> (0x4D9716) · <code>License_CheckRegistration</code> (= <code>FUN_004d9280</code>) · <code>License_MakeRegistration</code> (the forward direction of the same algorithm).</p>
+<h3 id="81-end-to-end-equivalence-letting-the-real-binary-answer">8.1 End-to-end equivalence (letting the real binary answer)</h3>
+<p><code>crossval_c_vs_binary.py</code> (same directory): feeds the C source's outputs into the Unicorn-executed <code>FUN_004d9280</code> and compares the <strong>boolean decisions</strong> item by item (the positive code's plaintext is not output in the session, per evidence discipline). Results:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Content</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Forward-constructed codes with 7 different prefixes → real binary</td>
+<td>All accepted; and <strong>byte-identical</strong> to the independent Python implementation</td>
+</tr>
+<tr>
+<td>B</td>
+<td>A valid code flipped position by position at 14 places → real binary</td>
+<td>C decision <strong>agrees position by position</strong> with the real binary (including the 9 unconstrained positions still being accepted)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>40 random 39-byte codes</td>
+<td>Agreement rate 40/40</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Length gate 37/38/39/40/41</td>
+<td>C and real binary agree</td>
+</tr>
+</tbody>
+</table>
+<p>The positive case with prefix <code>TESTER1234</code> has sha256 prefix <code>12bae47f637450e2</code>, consistent with the §3 audit sample.</p>
+<blockquote>
+<p>Conclusion: <code>license_ref.c</code> is <strong>decision-equivalent</strong> to <code>videoconverter.exe</code>'s <code>FUN_004d9280</code>, and can serve as the authoritative reference implementation of this registration algorithm for later comparison against other builds / other products using the same SDK family.</p>
+</blockquote>
+<h3 id="82-reproduction-notes">8.2 Reproduction notes</h3>
+<pre><code class="language-bash">clang -O2 -Dmain=ref_main -c license_ref.c -o license_ref.o   # expose symbols for the test harness to call
+clang -O2 mk.c license_ref.o -o mk                            # mk.c: call harness used only for cross-validation
+python3 crossval_c_vs_binary.py                               # requires emu_check.py in ~/tmp/re/
+</code></pre>
+<hr>
+<h1 id="9-second-target-in-the-same-family-videodownloaderexe-comparison-conclusions">§9 Second target in the same family: videodownloader.exe (comparison conclusions)</h1>
+<p>Target: <code>videodownloader.exe</code>, 10,616,832 B · PE32 x86 GUI · ImageBase 0x400000 · SizeOfImage 0xA24000
+SHA256 <code>68baefa6a9293629a5e9fb965fda17b8483d62c84f52bef3f32ef47c6f777530</code> · TimeDateStamp 2026-01-01
+Qt4 + MSVCR71 + FFmpeg; IG5 analyzed 56,898 functions. Main decision function = <strong><code>FUN_0084e8d0</code></strong> (0x84E8D0, size 0x51D), corresponding to the older <code>FUN_004d9280</code> (size 0x51A).</p>
+<h2 id="91-the-algorithm-body-instruction-for-instruction-isomorphic">9.1 The algorithm body: instruction-for-instruction isomorphic</h2>
+<p>The two functions disassemble to <strong>461 vs 461 instructions</strong>, aligning one by one after normalization:</p>
+<ul>
+<li>Similarity including addresses: 0.863; <strong>with addresses removed: 0.9978</strong></li>
+<li>All value-level differences are address relocations: <code>0x8ffca8→0xd05070</code>, <code>0x8ffc88→0xd05050</code>, <code>0x4d9fa0→0x84f5e0</code>, <code>0x4d9ef0→0x84f530</code>, <code>0x4d9ee0→0x84f520</code>, SEH table <code>0x6d154b→0x9cf89b</code></li>
+<li>The only real code difference = result register allocation, <code>mov al,bl</code> (old) ↔ <code>mov eax,esi</code> (new) — compiler noise</li>
+</ul>
+<p>Semantic constants checked one by one (not by analogy):</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>videoconverter</th>
+<th>videodownloader</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length gate</td>
+<td><code>cmp eax,0x27</code> @0x4D92B9</td>
+<td><code>cmp eax,0x27</code> @0x84E909</td>
+</tr>
+<tr>
+<td>Prefix extraction</td>
+<td><code>push 0xa</code>+strncpy @0x4D92F1</td>
+<td>same @0x84E941</td>
+</tr>
+<tr>
+<td>Prefix fallback string</td>
+<td><code>newcompany</code>@0x8FFC9C</td>
+<td><code>newcompany</code>@0xD05064</td>
+</tr>
+<tr>
+<td>Interleave position-byte modulus</td>
+<td><code>mov ecx,0xff</code>+<code>div</code> @0x4D9386</td>
+<td>same @0x84E9D1</td>
+</tr>
+<tr>
+<td>IN first segment</td>
+<td><code>sprintf("%d",1)</code> @0x4D94FB</td>
+<td>same @0x84EB4B</td>
+</tr>
+<tr>
+<td>Digest</td>
+<td>standard MD5 (IV@0x4D9FF0, T table inlined @0x4DA14D)</td>
+<td>standard MD5 (IV@0x84F63x, T table inlined @0x84F78D)</td>
+</tr>
+<tr>
+<td>Even-position upper bound</td>
+<td><code>cmp eax,0x20</code> @0x4D9686</td>
+<td>same @0x84ECD6</td>
+</tr>
+<tr>
+<td>Separator</td>
+<td>insert 0x2D when <code>(i/2+1)%4==0</code>, tail trimmed @0x4D9690</td>
+<td>same, tail trimmed @0x84ECE0</td>
+</tr>
+<tr>
+<td>Upper-casing</td>
+<td><code>_strupr</code> @0x4D9695</td>
+<td><code>_strupr</code> @0x84ECE5</td>
+</tr>
+<tr>
+<td>Compare length</td>
+<td><code>mov ecx,0x1D</code>+<code>repe cmpsb</code></td>
+<td>same @0x84ED52/0x84ED62</td>
+</tr>
+<tr>
+<td>Checksum terms</td>
+<td>CODE[0,1,2,3,<strong>skip 4</strong>,5,6,7,8]</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td><code>add eax,0x13</code> @0x4D9720</td>
+<td>same @0x84ED70</td>
+</tr>
+<tr>
+<td>Modulus</td>
+<td><code>div</code> by strlen(table)=16, table@0x8FFC88</td>
+<td>same, table@0xD05050</td>
+</tr>
+<tr>
+<td>Check-digit index</td>
+<td><code>CODE[0x1E]</code> (=30)</td>
+<td>same @0x84ED6D</td>
+</tr>
+<tr>
+<td>Free positions</td>
+<td>29 and 31..38 (9 positions)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<h2 id="92-substantive-differences-only-these-three">9.2 Substantive differences (only these three)</h2>
+<p><strong>1) Different seed — the only difference affecting decision results</strong></p>
+<p>ctx table: old <code>0x9B6944</code> (main writes <code>mov [disp],imm</code> directly) ↔ new <code>0xE06A50</code> (same-pattern code @0x4C23C4)</p>
+<table>
+<thead>
+<tr>
+<th>ctx slot</th>
+<th>videoconverter</th>
+<th>videodownloader</th>
+<th>In hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+0x00</td>
+<td>Bigasoft Corporation</td>
+<td>Bigasoft Corporation</td>
+<td>No</td>
+</tr>
+<tr>
+<td>+0x04</td>
+<td><code>Bigasoft</code></td>
+<td><code>Bigasoft</code></td>
+<td><strong>①</strong></td>
+</tr>
+<tr>
+<td>+0x08</td>
+<td><code>Total Video Converter</code></td>
+<td><strong><code>Video Downloader Pro</code></strong></td>
+<td><strong>②</strong></td>
+</tr>
+<tr>
+<td>+0x0c</td>
+<td>Bigasoft Total Video Converter</td>
+<td>Bigasoft Video Downloader Pro</td>
+<td>No</td>
+</tr>
+<tr>
+<td>+0x10</td>
+<td>b-total-video-converter</td>
+<td>b-video-downloader-pro</td>
+<td>No</td>
+</tr>
+<tr>
+<td>+0x18</td>
+<td>{A72CE741-…}</td>
+<td>{C7056BA6-D954-43A2-ABBA-AB2E8E777730}</td>
+<td>No</td>
+</tr>
+<tr>
+<td>+0x1c</td>
+<td><code> 4</code></td>
+<td><strong><code> 3</code></strong></td>
+<td><strong>③</strong></td>
+</tr>
+<tr>
+<td>+0x20</td>
+<td>runtime file version</td>
+<td>runtime file version</td>
+<td>No (only the old path uses it)</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ SEED <code>BigasoftTotal Video Converter 4</code> (31B) → <code>BigasoftVideo Downloader Pro 3</code> (30B); interleaved TMP 62→<strong>60B</strong>; MD5 input 106→<strong>103B</strong>.</p>
+<p><strong>2) Different registry-path rule (does not affect the registration code)</strong></p>
+<ul>
+<li>Old: independently constructed <code>FUN_004d8630</code> = <code>Software\</code>+ctx+4+<code>\</code>+ctx+8+(space+ctx+0x20 truncated at the first <code>.</code>)+<code>\RegInfo</code> — <strong>includes the major-version segment</strong>, so a major-version upgrade changes the key</li>
+<li>New: inlined concatenation in <code>FUN_0084de40</code> = <code>Software\</code>+ctx+4+<code>\</code>+ctx+8+<code>\RegInfo</code> — <strong>no version segment</strong>; <code>strncpy</code> cap 0xFF→0x50</li>
+<li>Value names <code>UserName</code>/<code>RegCode</code> and the readiness gate <code>DAT==100</code> (0x9B6988 → 0xE0700C) are unchanged</li>
+</ul>
+<p><strong>3) Scale/dependencies</strong>: 10.6MB · 56,898 functions · avcodec-56 ↔ 6.0MB · 26,026 functions · avcodec-57</p>
+<blockquote>
+<p>Worth emphasizing: the new version's multi-check-digit family (0x84E1F0..0x84E845, covering CODE[30..38]) <strong>likewise has no <code>E8/E9</code> call sites and no absolute-address references = dead code</strong>. In both versions only <code>CODE[30]</code> actually takes effect, and the 9 free positions remain as before.</p>
+</blockquote>
+<h2 id="93-evidence-unicorn-executing-each-real-binary-1616-pass">9.3 Evidence (Unicorn executing each real binary, 16/16 PASS)</h2>
+<pre><code>===== videoconverter  entry 0x4d9280  seed 31B  IN 106B =====
+[PASS] 39×'A' rejected  [PASS] 38 rejected  [PASS] 40 rejected  [PASS] reconstructed positive accepted
+[PASS] 1 bit changed in block rejected  [PASS] check digit changed rejected  [PASS] all 9 free positions changed, still accepted
+[PASS] cross-product exclusion: its positive case on the videodownloader binary = 0
+===== videodownloader entry 0x84e8d0  seed 30B  IN 103B =====
+[PASS] the same 7 items agree one by one
+[PASS] cross-product exclusion: its positive case on the videoconverter binary = 0
+</code></pre>
+<p>⇒ <strong>Strength rating remains 2/10</strong>. Cross-product exclusion only proves "the seeds differ"; it brings no strength gain — the seed is still three plaintext segments in the binary. What really needs fixing is still the three items in §5: signing, identity/device binding, online activation.</p>
+<h2 id="94-tooling">9.4 Tooling</h2>
+<p><code>注册码校验器2.py</code> (profile-driven, one script covering both targets; does not output expected characters by default):</p>
+<pre><code class="language-bash">python3 注册码校验器2.py --selftest                              # 2×8 items, including cross-product exclusion
+python3 注册码校验器2.py -t videodownloader "&lt;code&gt;" --oracle --user "风浪越大鱼越贵"
+python3 注册码校验器2.py -t videoconverter  "&lt;code&gt;" --oracle
+</code></pre>
+<p>Depends on <code>~/tmp/re/emu_check2.py</code> (parameterized emulated-execution profiles, including both product profiles).</p>
+<hr>
+<h1 id="10-a-real-world-counterexample-and-its-attribution-a-code-containing-lowercase-letters-is-invalidated-by-ui-upper-casing">§10 A real-world counterexample and its attribution: a code containing lowercase letters is invalidated by UI upper-casing</h1>
+<h2 id="101-facts">10.1 Facts</h2>
+<p>The user provided a real sample (Bigasoft Video Downloader Pro registration dialog, user name <code>1111111111</code>):</p>
+<pre><code>CODE = 52ChiNaPyG&lt;redacted&gt;     (39 characters, '-' at 14/19/24)
+</code></pre>
+<p>Judged by the §2/§9 model: <strong>digest slots 16/16 hit, separator slots 3/3 hit, check digit CODE[30]='D' hit</strong> ⇒ this code <strong>really is a valid code under this scheme</strong>, and both the seed <code>BigasoftVideo Downloader Pro 3</code> and the input construction <code>IN = "1"+TMP+"00"+CODE[0:10]+SEED</code> (103 B) are confirmed.</p>
+<p>But the software reported "registration failed".</p>
+<h2 id="102-root-cause-the-registration-dialog-applies-qstringtoupper-to-the-code-before-checking">10.2 Root cause: the registration dialog applies <code>QString::toUpper()</code> to the code before checking</h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Slot function</th>
+<th>Normalization call site</th>
+<th>Afterwards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>videodownloader</td>
+<td><code>FUN_0049EA90</code></td>
+<td><code>toUpper</code> @<strong>0x49EACE</strong> → <code>trimmed</code> @0x49EAE4</td>
+<td>save <code>0x497690</code> → re-check <code>0x49a320</code></td>
+</tr>
+<tr>
+<td>videoconverter</td>
+<td><code>FUN_004B3D30</code></td>
+<td><code>toUpper</code> @<strong>0x4B3DDA</strong> → <code>trimmed</code> @0x4B3D61</td>
+<td><code>App_SaveRegistration</code> → <code>App_IsRegistered</code></td>
+</tr>
+</tbody>
+</table>
+<p>That is: <strong>the string participating in the decision is not the one the user typed, but its upper-case form.</strong> This sample's prefix <code>52ChiNaPyG</code> contains 4 lowercase letters (indices 3,4,6,8); after upper-casing it becomes <code>52CHINAPYG</code>, and the prefix is precisely a component segment of the MD5 input ⇒ the digest block changes wholesale ⇒ mismatch is inevitable.</p>
+<p>Measured on the real binary (Unicorn executing <code>FUN_0084e8d0</code>):</p>
+<pre><code>as-is (mixed case)        → eax=1  (accepted)
+after dialog upper-casing → eax=0  (rejected)
+prefix only upper-cased   → eax=0  (rejected)
+all lowercase             → eax=0  (rejected)
+</code></pre>
+<h2 id="103-conclusions-and-impact">10.3 Conclusions and impact</h2>
+<ol>
+<li><strong>The algorithm analysis is correct</strong>; the earlier judgment that "this code does not hold" came from my misreading the image (reading the prefix <code>52ChiNaPyG</code> as <code>32CbiWaEy6</code>), now corrected.</li>
+<li>This is a genuine vendor-side defect: <strong>any registration code whose prefix contains lowercase letters cannot activate</strong>, and neither users nor support can see why (the prompt only says "registration failed"). For users: the registration code should consist entirely of upper-case-stable characters (digits/uppercase letters), or be upper-cased by hand before entry and generated accordingly.</li>
+<li>A new conclusion for the strength assessment: <strong>the valid code space is implicitly narrowed by UI normalization</strong> — only "upper-case-stable" prefixes are usable, i.e. the effective prefix charset drops from ~95 to 36. This adds no security (a generator only needs to compute over the upper-case form), but it will make tools that "generate from arbitrary strings" fail in bulk.</li>
+<li>The validator has gained a <code>[9] case-normalization check</code>, directly attributing codes with lowercase prefixes as above (<code>--selftest</code> still 16/16 consistent).</li>
+</ol>
+</div></article><nav class="prevnext"><a href="/posts/p-23-aide-keygen-projects.html"><span class="lbl">← PREV</span>Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023</a><a href="/posts/p-21-vba-code-assistant-pro.html" style="text-align:right"><span class="lbl">NEXT →</span>Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-22-b-total-video-converter.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

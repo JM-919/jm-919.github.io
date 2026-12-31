@@ -1,6 +1,190 @@
 {
- "updated": "2026-12-31T04:24:14.285Z",
+ "updated": "2026-12-31T04:37:45.586Z",
  "posts": [
+  {
+   "slug": "p-30-zy-projects-notes",
+   "title": "Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built",
+   "desc": "Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Projects",
+    "Cloudflare",
+    "Static Site"
+   ],
+   "readMins": 21,
+   "words": 4196
+  },
+  {
+   "slug": "p-29-regservice-audit-supplement",
+   "title": "RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain",
+   "desc": "Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.",
+   "date": "2026-12-31",
+   "category": "Reverse Engineering",
+   "tags": [
+    "Android",
+    "Privacy",
+    "Honor",
+    "ADB"
+   ],
+   "readMins": 12,
+   "words": 2308
+  },
+  {
+   "slug": "p-28-zy-md-engineering",
+   "title": "ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle",
+   "desc": "Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Markdown",
+    "Editor",
+    "MarkText",
+    "Forensics"
+   ],
+   "readMins": 123,
+   "words": 24663
+  },
+  {
+   "slug": "p-27-zy-video-engineering-notes",
+   "title": "ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary",
+   "desc": "Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Video",
+    "Code Review",
+    "HLS",
+    "Reverse Proxy"
+   ],
+   "readMins": 52,
+   "words": 10342
+  },
+  {
+   "slug": "p-26-zhouyi-apps-unpacking",
+   "title": "The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones",
+   "desc": "Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Android",
+    "Unpacking",
+    "Frida",
+    "Licensing"
+   ],
+   "readMins": 24,
+   "words": 4842
+  },
+  {
+   "slug": "p-25-xiangqi-zhinang-pchess",
+   "title": "Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model",
+   "desc": "Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).",
+   "date": "2026-12-31",
+   "category": "Reverse Engineering",
+   "tags": [
+    "Android",
+    "Xiangqi",
+    "ECDSA",
+    "Unpacking"
+   ],
+   "readMins": 18,
+   "words": 3502
+  },
+  {
+   "slug": "p-24-slow-read-cad-scanner",
+   "title": "Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall",
+   "desc": "Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.",
+   "date": "2026-12-31",
+   "category": "Patch Mods",
+   "tags": [
+    "Android",
+    "Reverse Engineering",
+    "Flutter",
+    "Patch"
+   ],
+   "readMins": 29,
+   "words": 5763
+  },
+  {
+   "slug": "p-23-aide-keygen-projects",
+   "title": "Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023",
+   "desc": "Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Android",
+    "AIDE",
+    "Keygen",
+    "Licensing"
+   ],
+   "readMins": 30,
+   "words": 5995
+  },
+  {
+   "slug": "p-22-b-total-video-converter",
+   "title": "B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug",
+   "desc": "Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Bigasoft",
+    "MD5",
+    "PE32",
+    "Unicorn"
+   ],
+   "readMins": 17,
+   "words": 3370
+  },
+  {
+   "slug": "p-21-vba-code-assistant-pro",
+   "title": "Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win",
+   "desc": "Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Windows",
+    "PE",
+    "IDA",
+    "RSA",
+    "Offline Licensing"
+   ],
+   "readMins": 7,
+   "words": 1300
+  },
+  {
+   "slug": "p-20-screen-recorder-expert",
+   "title": "Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy",
+   "desc": "Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Windows",
+    "PE",
+    "RSA",
+    "MIRACL",
+    "Ghidra"
+   ],
+   "readMins": 8,
+   "words": 1500
+  },
+  {
+   "slug": "p-19-revo-registry-cleaner",
+   "title": "Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path",
+   "desc": "Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.",
+   "date": "2026-12-31",
+   "category": "Licensing Algorithms",
+   "tags": [
+    "Revo Registry Cleaner",
+    ".NET",
+    "AES",
+    "Serial Algorithm"
+   ],
+   "readMins": 17,
+   "words": 3434
+  },
   {
    "slug": "p-11-tvbox-build",
    "title": "Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes",
