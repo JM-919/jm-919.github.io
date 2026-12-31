@@ -346,6 +346,84 @@ const postSchema = JSON.stringify({
     padding: 0;
   }
 
+  /* Raw-HTML article bodies (tables, code figures) need full prose styling;
+     without it tables collapse into borderless plain-text columns. */
+  .article-prose h4 {
+    margin: 1.5rem 0 0.55rem;
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .article-prose hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2rem 0;
+  }
+  .article-prose img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .article-prose .table-wrap {
+    overflow-x: auto;
+    margin: 1.2rem 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .article-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .article-prose th,
+  .article-prose td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .article-prose thead th {
+    background: var(--bg-elevated);
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line-strong, var(--line));
+    white-space: nowrap;
+  }
+  .article-prose tbody tr:last-child td { border-bottom: 0; }
+  .article-prose tbody tr:hover td {
+    background: color-mix(in srgb, var(--bg-elevated) 55%, transparent);
+  }
+  .article-prose figure.code { margin: 1.2rem 0; }
+  .article-prose figure.code figcaption {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .article-prose figure.code pre { margin: 0; }
+  .article-prose pre {
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .article-prose pre .k { color: var(--red); }
+  .article-prose pre .s { color: var(--term-str); }
+  .article-prose pre .c { color: var(--muted-2); font-style: italic; }
+  .article-prose pre .n { color: var(--accent); }
+  .article-prose ol { list-style: decimal; }
+  .article-prose ul { list-style: disc; }
+  .article-prose li::marker { color: var(--accent); }
+  .article-prose li > ul,
+  .article-prose li > ol { margin: 0.35rem 0; }
+  .article-prose strong { color: var(--ink); }
+  .article-prose td code,
+  .article-prose li code { overflow-wrap: anywhere; }
+
   .article-comments {
     margin-top: 3.2rem;
     padding-top: 2.2rem;
