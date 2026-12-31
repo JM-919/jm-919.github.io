@@ -1,0 +1,1421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary · Nothing</title><meta name="description" content="Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-27-zy-video-engineering-notes.html</p><span class="cat">Tech Notes</span><h1>ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary</h1><p class="meta">nothing · 2026-12-31 · 10,342 words · 52 min read · #Android #Video #Code Review #HLS #Reverse Proxy</p><div class="prose"><p>This post merges the engineering documents around ZY Video (the mobile video aggregator player modified from videodl): the code review report, the source ad health-check report, the reverse-proxy design analysis, the two introduction documents (current and early), and a summary of the capability audit (<code>AUDIT.md</code>). The full introduction with its 35 rounds of iteration is already published separately, so it is not repeated here; the audit's round-by-round version log is likewise summarized rather than reproduced in full.</p>
+<h2 id="1-code-review-report-by-module-2026-10-05-round-1">1. Code Review Report (by Module, 2026-10-05, Round 1)</h2>
+<p>Ground rule: <strong>only things actually verified this round are listed.</strong> "Verified safe" = the implementation was read and a criterion is given; "fixed" = there was a change and verification was run; "not checked" = not yet read line by line, and <strong>not</strong> treated as fixed.</p>
+<h3 id="11-verified-safe-this-round-with-criteria">1.1 Verified safe this round (with criteria)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Location</th>
+<th>Criterion</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Update comparison <code>WebActivity</code> 1042/1057 + <code>Updater.cmpVer</code></td>
+<td>Numeric compare when <code>versionCode</code> exists; otherwise <code>cmpVer</code> compares <strong>segment by segment numerically</strong> (<code>num()</code> has an internal try, illegal segments count as 0)</td>
+<td>No classic string-compare bug like "1.10 &lt; 1.9" ✔</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Box.unhex()</code> hex decoding</td>
+<td>Call site 1 has an outer <code>try</code> reporting "hex decode failed"; call site 2 first checks <code>matches("[0-9a-fA-F]+")</code> and even length</td>
+<td>Malformed config cannot throw an uncaught exception ✔</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Live channel zapping <code>liveZap()</code></td>
+<td>Non-cross-group: explicit message at head/tail, no out-of-bounds; cross-group: <code>(t+L)%L</code> wrap, at most one full traversal, silent return if no different channel found; empty list guarded</td>
+<td>No out-of-bounds / infinite loop ✔</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>split("?")[0]</code>-style indexing in Java</td>
+<td>All 6 sites are of the "split returns at least 1 element" form</td>
+<td>Always safe, not a hazard ✔</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Unguarded <code>Integer.parseInt</code></td>
+<td>16 sites checked one by one: <code>Box.unhex</code> has an outer try; <code>MoreSites</code>' <code>(\d+)P</code> only matches digits and sits inside the parse flow's try; <code>Updater.num()</code> has its own try</td>
+<td>Not fatal ✔</td>
+</tr>
+<tr>
+<td>6</td>
+<td>WebView lifecycle</td>
+<td><code>onDestroy</code> calls <code>sniffer.destroy()</code> + <code>web.destroy()</code> and <code>removeCallbacksAndMessages(null)</code>; the sniff probe has a <code>sniffArmed</code> guard (no spinning after stop)</td>
+<td>No leak / no busy loop ✔</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Cache caps</td>
+<td><code>LocalProxy</code>: 64 playlists, 32 connections; <code>SpiderHost</code>: <code>CACHE_MAX=8</code></td>
+<td>Long sessions do not grow unbounded ✔</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-fixed-this-round-and-in-recent-rounds-all-verified">1.2 Fixed this round and in recent rounds (all verified)</h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Fix</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Spider sources eaten by de-duplication</strong> (none of the user's added spiders joined search)</td>
+<td><code>allSites()</code> gained <code>sig()</code>: spiders keyed by key, maccms by api+path</td>
+<td>Real device 28→30 sources; user spider "Guazi" measured <strong>99 results</strong>; gate ⑱ + <code>jvmtest</code> 1.50</td>
+</tr>
+<tr>
+<td>Adding a source with the same API as a built-in "reported success but could not be found"</td>
+<td>De-dupe against built-ins by api+path, reject honestly and name the clash</td>
+<td>Real device + <code>jvmtest</code> 1.49</td>
+</tr>
+<tr>
+<td>Obscure sources rejected by "real test failed"</td>
+<td>Multiple keywords + keyword-less (<code>-</code>) liveness check</td>
+<td><code>jvmtest</code> 1.49 (keyword-less check ok/n=20)</td>
+</tr>
+<tr>
+<td>Key collisions writing duplicate entries</td>
+<td>Collisions always get an automatic suffix (<code>hasKey</code>)</td>
+<td><code>jvmtest</code> 1.49 (<code>cjlziapico_2</code>)</td>
+</tr>
+<tr>
+<td>Detail page left with only 3–4 sources</td>
+<td>New bridge <code>detailPeers</code>: pull details directly from peer sources already known from search</td>
+<td>Real device 14 sources; <code>jvmtest</code> 1.48 (15 sources → 13 sources)</td>
+</tr>
+<tr>
+<td>VOD/live playback speed shared</td>
+<td>Split into <code>PS.rate</code> / <code>PS.rateLive</code> + <code>curRate()</code></td>
+<td>Real device: VOD 1.25x, live still 1x</td>
+</tr>
+<tr>
+<td>Playback memory wiped by <code>pos:0</code></td>
+<td>Only reset on episode change; same episode keeps position</td>
+<td>User confirmed "playback memory is fixed"</td>
+</tr>
+<tr>
+<td>Accidental seek gestures</td>
+<td>28px start threshold, direction ratio 1.6, 18px dead zone</td>
+<td>Real device: 20×16 and 80×60 do not seek, 100×10 seeks (102→381s)</td>
+</tr>
+<tr>
+<td>Auto-next-episode countdown popup</td>
+<td>Silent 3-second <code>setTimeout</code>; dragging the progress bar / <code>playing</code> auto-cancels</td>
+<td>Real device: panel never appears, episode 02 starts after ~3s</td>
+</tr>
+<tr>
+<td>Ad filtering (inserted ads / CUE / subtitle injection / foreign-directory blocks)</td>
+<td><code>AdFilter</code> + proxy playlist cleaning + switch on by default</td>
+<td>Real device: playlist 975→964 lines, 0 segments from the ad directory</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13-module-1-updates-download--verify--install--fully-reviewed-no-bug">1.3 Module 1: Updates (download / verify / install) — <strong>fully reviewed, no bug</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Implementation</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Download</td>
+<td>Lands as <code>.part</code> first; only <code>renameTo</code> over the old package after md5 passes</td>
+<td>A break/kill mid-download cannot leave a "looks complete, actually half" package to fool the installer</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td><code>code != 200 &amp;&amp; code != 206</code> → throw</td>
+<td>404/403 etc. are never written into the file as content</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>If a 32-char md5 is supplied, <code>md5Of()</code> verifies; on mismatch <strong>delete the package and report expected/actual</strong></td>
+<td>Truncated downloads are also caught by md5</td>
+</tr>
+<tr>
+<td>Failure cleanup</td>
+<td><code>attempt()</code>'s catch deletes <code>.part</code></td>
+<td>No garbage left</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Only on <code>IOException</code> (network class) retry once via CDN; md5 mismatch/404 do not retry</td>
+<td>No wasted work</td>
+</tr>
+<tr>
+<td>Install permission</td>
+<td><code>Build.VERSION.SDK_INT &gt;= 26 → canRequestPackageInstalls()</code>; manifest has <code>REQUEST_INSTALL_PACKAGES</code></td>
+<td>The common targetSdk 33 "cannot install" cause (missing permission) is absent here</td>
+</tr>
+<tr>
+<td>Launching the installer</td>
+<td>Custom <code>ApkProvider</code> + <code>FLAG_GRANT_READ_URI_PERMISSION | FLAG_ACTIVITY_NEW_TASK</code>; before install, verify "file exists and ≥1024 bytes"</td>
+<td>No <code>FileUriExposedException</code> (targetSdk≥24)</td>
+</tr>
+<tr>
+<td>Provider security</td>
+<td><code>openFile()</code> <strong>ignores the path in the URI</strong>, only serves <code>Updater.apkFile(ctx)</code>; read-only; <code>android:exported="false"</code></td>
+<td>No path traversal; other apps cannot read files through it</td>
+</tr>
+<tr>
+<td>Version comparison</td>
+<td>Numeric when versionCode exists; otherwise <code>cmpVer()</code> segment-wise numeric (<code>num()</code> has try)</td>
+<td>No "1.10 &lt; 1.9" classic bug</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-module-2-platform-parsing--parse-lines--no-must-fix-bug-two-pending-items-since-fixed">1.4 Module 2: Platform parsing / parse lines — <strong>no must-fix bug; two "pending" items, since fixed</strong></h3>
+<p>Verified safe:</p>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VipParse.build()</code></td>
+<td>Line URLs are assembled via <code>enc()</code> = <code>URLEncoder.encode(s,"UTF-8")</code>; only the <code>raw</code> line is concatenated as-is — Chinese/special characters cannot break assembly</td>
+</tr>
+<tr>
+<td><code>VipParse.gateScript()</code></td>
+<td>The src injected into JS is wrapped with <code>JSONObject.quote()</code> — quotes cannot break the script</td>
+</tr>
+<tr>
+<td><code>CommonParsers.resolve()</code></td>
+<td>Fixed 6-thread pool; <code>AtomicBoolean done</code> stops at first success; <strong>deadline polling</strong> (150ms steps); <strong>every path calls <code>shutdownNow()</code></strong>; results aggregated under <code>synchronized</code>, at most 4 per provider</td>
+</tr>
+<tr>
+<td><code>Extractor.media()</code></td>
+<td>Extension parsed from URL, abnormal forms fall back to <code>mp4</code>; <code>m3u8/mpd</code> → <code>quality=hls</code>; carries <code>page/referer/cookie</code> ownership</td>
+</tr>
+</tbody>
+</table>
+<p>The two pending items — <strong>fixed in 2.1</strong> (<code>Extractor.probeMedia()</code> content probing, one mechanism curing both):</p>
+<table>
+<thead>
+<tr>
+<th>Pending item</th>
+<th>Fix</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① Aggregator candidates not probed (error pages/ad links would be played as streams, failing first and waiting for source switch)</td>
+<td><code>CommonParsers.resolve()</code> probes candidates on the same background thread (at most 6, keep 4): <strong>web-page candidates are dropped outright</strong></td>
+<td><code>jvmtest</code> 1.52: <code>gitee page -&gt; page [OK]</code></td>
+</tr>
+<tr>
+<td>② Extension-less HLS direct links handed whole to <code>&lt;video src&gt;</code></td>
+<td>If probing finds <code>hls</code>, mark <code>ext=m3u8/mime=hls</code>; JS <code>isHls</code> <strong>additionally recognizes <code>ep.ext==='m3u8'</code></strong></td>
+<td><code>jvmtest</code> 1.52: <code>real playlist -&gt; hls [OK]</code>; real device 2.1 plays normally (<code>readyState=4</code>, 1920×816)</td>
+</tr>
+</tbody>
+</table>
+<p>Gate <code>uicheck</code> ㉑ (<code>probeMedia</code> exists / <code>CommonParsers</code> drops page and marks m3u8 / JS isHls recognizes ext). Released as <strong>2.1</strong> (versionCode 103, md5 <code>8d6b91da7bb5b8b847cd3820ed00a49b</code>, uploaded to Gitee).</p>
+<p>Original pending items (kept verbatim for comparison):</p>
+<ol>
+<li><strong>Aggregator parse candidates had no "actually playable" check</strong>: <code>CommonParsers</code> handed anything <code>.m3u8</code>-looking to the player. If a parse service's response contained a "stream-looking" address (a link in an error page/ad), playback would fail first and then auto-switch source. — A thorough fix needs a HEAD/GET probe per candidate, costing a few seconds per parse; the "fail then auto-switch" fallback made it an acceptable design.</li>
+<li><strong>Extension-less HLS direct links</strong>: addresses like <code>.../playlist?token=&lt;redacted&gt;</code> — JS-side <code>isHls</code> only looked at <code>.m3u8</code>/<code>mpegurl</code>, so they could be played as <code>&lt;video src&gt;</code> (structurally doomed). The local proxy side has <code>#EXTM3U</code> magic detection covering the "via proxy" path; the direct path had no cover. — A real fix: route "no extension + possibly HLS" addresses through the local proxy before playback (so magic detection applies). It needed a real such stream on a real device to verify, hence "pending".</li>
+</ol>
+<h3 id="15-module-3-casting-coredlnajava--no-bug">1.5 Module 3: Casting <code>core/Dlna.java</code> — <strong>no bug</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSDP discovery</td>
+<td><code>DatagramSocket</code> has <code>setSoTimeout(600)</code>; outer <code>while (now &lt; end)</code> bounds total time; de-dupe by <code>LOCATION</code>; socket closed in <code>finally</code>; multicast lock <code>lockMulticast/unlockMulticast</code> paired</td>
+</tr>
+<tr>
+<td>Device description <code>describe()</code></td>
+<td>4s/5s timeouts; both regexes are <strong>non-greedy + consume characters each round</strong> (the <code>sm.find()</code> loop cannot spin); <code>controlURL</code> resolved with <code>URI.resolve</code>; any exception returns null</td>
+</tr>
+<tr>
+<td>SOAP control <code>soap()</code></td>
+<td>5s connect / 8s read timeouts; carries <code>SOAPAction</code>; <code>setFixedLengthStreamingMode</code>; <strong>HTTP ≥400 and <code>&lt;upnp:error</code> both count as failure</strong> returning <code>ERR:…</code></td>
+</tr>
+<tr>
+<td>One "looks like a bug but isn't"</td>
+<td>In <code>soap()</code>, <code>setRequestMethod("POST")</code> comes after <code>Http.open()</code> — checked specifically: <code>Http.open()</code> only does <code>openConnection()</code> + headers/timeouts, <strong>does not initiate a connection</strong>, so changing the method there is legal</td>
+</tr>
+<tr>
+<td>No-multicast environments</td>
+<td><code>manual(hostOrUrl)</code> supports manually entering the TV IP / description URL</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Suggested end-to-end verification (not done this round, listed as todo)</strong>: run a <strong>fake DLNA renderer</strong> locally (receive M-SEARCH → reply LOCATION → serve describe XML → receive SOAP and reply 200) and walk the full <code>discover → describe → setUri/play/pause/seek</code> chain. That is more reliable than "looks right", but needs a real device; this round was static review only.</p>
+<h3 id="16-module-4-webview-interception--sniff-hit-determination--two-real-bugs-dug-out-fixed-and-verified-on-device">1.6 Module 4: WebView interception / sniff hit determination — <strong>two real bugs dug out, fixed and verified on device</strong></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem</th>
+<th>Impact</th>
+<th>Fix</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>addFound()</code> used <code>foundCount</code>/<code>foundSeen</code>, but <strong>neither was declared anywhere</strong></td>
+<td>Every sniff hit threw <code>ReferenceError</code> on the first line → <strong>not one stream grabbed via parse lines ever connected</strong> (looked like it ran; everything was eaten by the exception)</td>
+<td>Declare <code>var foundCount = 0, foundSeen = {};</code> and reset at <strong>the start of each sniff round</strong> (otherwise the 40-item cap accumulates across rounds)</td>
+<td>Real device: <code>foundCount</code> increments 0→2 normally</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ownership check <code>var mine = !sniffWant || …</code></td>
+<td>When <code>sniffWant</code> was empty it <strong>counted as a hit instead</strong> → late stray hits after stop/finish would attach to the current episode (cross-talk / wrong content)</td>
+<td>Changed to <code>var mine = !!sniffWant &amp;&amp; sniffWant.t === epToken();</code> (must be sniffing and owned by the current episode)</td>
+<td>Real device: empty 0→0 not attached; while sniffing 0→1 attaches</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Java <code>onSniff</code> accepted hits unconditionally</td>
+<td><strong>Video ads</strong> mounted by the parse page itself would be taken as "parse results"</td>
+<td>① Only accept while <code>sniffArmed</code>; ② <code>AdFilter.isAdUrl()</code> skips known ad hosts</td>
+<td>Static + gate ⑲ + <code>jvmtest</code> 1.51 (ad hosts blocked, normal CDNs not harmed)</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>PkWebClients.hit()</code> criterion</td>
+<td>Only recognizes playlists/whole files, explicitly excludes <code>.m4s</code>/bare <code>/hls/</code> fragments, API21+ GET only</td>
+<td><strong>Was already correct, unchanged</strong></td>
+<td>Confirmed by reading code</td>
+</tr>
+</tbody>
+</table>
+<p>Gates: <code>uicheck</code> ⑲ (ownership check + <code>sniffArmed</code> + <code>isAdUrl</code>), ⑳ (undeclared variables must be declared and reset). Released: <strong>1.98</strong> (versionCode 101, md5 <code>669a9f569a36efc0dd832d8f5776e45a</code>, uploaded to Gitee).</p>
+<h3 id="17-module-5-live-table-parsing-boundaries-collectlivejava--no-bug">1.7 Module 5: Live table parsing boundaries <code>collect/Live.java</code> — <strong>no bug</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parseM3u()</code></td>
+<td>Channel name from <code>lastIndexOf(',')</code> (commas inside attributes cannot truncate wrongly), falls back to <code>tvg-name</code>; bare address lines without <code>#EXTINF</code> are skipped</td>
+</tr>
+<tr>
+<td><code>parseTxt()</code></td>
+<td><code>indexOf(',')</code> + <code>c &lt;= 0</code> guard; <code>#genre#</code> recognizes groups; only accepts addresses starting with <code>http</code></td>
+</tr>
+<tr>
+<td><code>merge()</code> / <code>key()</code></td>
+<td>First merges by "normalized group + channel name" (CCTV1 / CCTV-1 / CCTV-1 Chinese name do not duplicate), each URL subject to a <code>perCh</code> quota</td>
+</tr>
+<tr>
+<td><code>pull()</code> cache protection</td>
+<td>Empty result → <strong>keep the old table</strong> and surface the error to the UI; result less than half the old table → also keep the old table</td>
+</tr>
+<tr>
+<td>Oversized tables</td>
+<td>A 3759-line / 700+-channel table was pulled on device (9.6s → 6217ms, pool 8)</td>
+</tr>
+</tbody>
+</table>
+<p>Conclusion: this module <strong>needs no fixes</strong>; malformed-input tolerance and "don't let a bad pull wipe the old table" — the two things most likely to cause user-visible incidents — are both handled.</p>
+<h3 id="18-review-summary-five-modules-done">1.8 Review summary (five modules done)</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Updates (download/verify/install/Provider)</td>
+<td>No bug</td>
+</tr>
+<tr>
+<td>2 Platform parsing / parse lines</td>
+<td>No must-fix bug; 2 pending (aggregator candidates unprobed, extension-less HLS direct links uncovered) — since fixed in 2.1</td>
+</tr>
+<tr>
+<td>3 Casting <code>Dlna</code></td>
+<td>No bug (end-to-end fake-renderer verification still todo)</td>
+</tr>
+<tr>
+<td>4 WebView interception / sniffing</td>
+<td><strong>2 real bugs fixed</strong> (undeclared variable killing all parse-line stream grabbing; ownership check treating empty as hit) + real-device verification</td>
+</tr>
+<tr>
+<td>5 Live table parsing</td>
+<td>No bug</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Release 2.0</strong>: the results of the module 1–5 review (including module 4's two key fixes and all gates) became the 2.0 baseline. Items explicitly <strong>not</strong> counted as fixed were carried forward in order (the update download/verify/install segment and <code>collect/Live.java</code> table-parsing boundaries were later closed by modules 1 and 5 above). Next-round plan: go in 3→1→2→4→5 order (shortest path first, most likely user-visible problems first), reporting <strong>"found / fixed / pending"</strong> per module; real bugs get fixed + device-verified + released immediately.</p>
+<h2 id="2-source-ad-health-check-report-2026-10-05">2. Source Ad Health-Check Report (2026-10-05)</h2>
+<h3 id="21-method-real-data-not-guessing-from-names">2.1 Method (real data, not guessing from names)</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Approach</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Playlist layer (delivery chain)</td>
+<td>For each source, search the same show → take the real m3u8 → fetch master+variant playlists → count CUE/SCTE-35 markers, injected subtitle groups, preview-image tracks, ad hosts/paths/named segments, and <strong>foreign-directory inserted blocks</strong> (main-directory share &amp; anomalous segment share)</td>
+<td>Playlists obtained for 19/27 sources</td>
+</tr>
+<tr>
+<td>Picture layer (burned-in text ads)</td>
+<td>Open the same show per source on a real device, play ~12 seconds, screenshot, inspect by eye</td>
+<td>13 shots (12 with source matching target)</td>
+</tr>
+<tr>
+<td>Parse sources</td>
+<td>Fetch each line's page HTML, check for marquee scrolling text / overlays / ad words</td>
+<td>10/10 lines</td>
+</tr>
+</tbody>
+</table>
+<p>Definitions:</p>
+<ul>
+<li><strong>Playlist-layer "foreign-directory insertion"</strong> = when the main directory share is ≥60%, the number of segments coming from other directories (in practice: "feature in one directory + ad block in another").</li>
+<li><strong>Picture-layer "has ads"</strong> = promotional/sponsor text appearing in the video pixels — this kind <strong>cannot be removed at the playlist layer</strong> (it is part of the content itself).</li>
+<li>Sampling was done <strong>with ad filtering on</strong>: the picture layer shows the post-filter result, the playlist layer counts the raw playlist.</li>
+</ul>
+<h3 id="22-per-source-results-vod-sources">2.2 Per-source results (VOD sources)</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Playlist layer</th>
+<th>Picture layer (sample)</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TXNQ Zhuiju</td>
+<td>Episodes are platform pages (no direct links)</td>
+<td>—</td>
+<td>Playback goes via platform parsing; no episode-level picture sampling this round</td>
+</tr>
+<tr>
+<td>Quantum</td>
+<td>No recognizable ad features</td>
+<td>—</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Feifan</td>
+<td>No recognizable ad features</td>
+<td>Copyright card (part of the feature), no ads</td>
+<td>Clean</td>
+</tr>
+<tr>
+<td>Jisu</td>
+<td>No recognizable ad features</td>
+<td>Screenshot taken (rs=4, not yet inspected frame by frame)</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Modu</td>
+<td>Foreign-directory insertion: 54 segments (main dir 88%)</td>
+<td>Screenshot taken (rs=4, not yet inspected)</td>
+<td>Inserted blocks at playlist layer</td>
+</tr>
+<tr>
+<td>360</td>
+<td>Foreign-directory insertion: 8 segments (main dir 98%)</td>
+<td>Copyright card, no ads</td>
+<td>Inserted blocks at playlist layer; no ads seen in picture</td>
+</tr>
+<tr>
+<td>Wujin</td>
+<td>Stream fetch failed (HTTP 403, script side)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Suoni</td>
+<td>Stream fetch failed (HTTP 403, script side)</td>
+<td>—</td>
+<td>Not covered (real-device chain previously worked)</td>
+</tr>
+<tr>
+<td>Guangsu</td>
+<td>No recognizable ad features</td>
+<td>—</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Tianya</td>
+<td>Stream fetch failed (API not JSON)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Hongniu</td>
+<td>No recognizable ad features</td>
+<td>Screenshot taken (rs=4)</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Jinying</td>
+<td>No recognizable ad features</td>
+<td>Screenshot taken (rs=4)</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Dianying Tiantang</td>
+<td>No recognizable ad features</td>
+<td>Copyright card, no ads</td>
+<td>Clean</td>
+</tr>
+<tr>
+<td>Uku</td>
+<td>Stream fetch failed (connection reset)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Baidu</td>
+<td>No recognizable ad features</td>
+<td>—</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Aidan</td>
+<td>No recognizable ad features</td>
+<td>—</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Baofeng</td>
+<td>Foreign-directory insertion: 9 segments (main dir 98%)</td>
+<td>Screenshot taken (rs=4)</td>
+<td>Inserted blocks at playlist layer</td>
+</tr>
+<tr>
+<td>Sina</td>
+<td>No recognizable ad features</td>
+<td>—</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Guancai (VOX)</td>
+<td>Episodes are iQIYI pages (no direct links)</td>
+<td>—</td>
+<td>Via platform parsing; no picture sampling</td>
+</tr>
+<tr>
+<td>IK</td>
+<td>Stream fetch failed (connection reset)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Zuida</td>
+<td>Stream fetch failed (connection reset)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Jian'an</td>
+<td>Episodes have no direct links (platform pages)</td>
+<td>—</td>
+<td>Also: its search ignores keywords (returns the whole library), already blocked by the relevance guard</td>
+</tr>
+<tr>
+<td>Juliang</td>
+<td>No recognizable ad features</td>
+<td>Screenshot taken (rs=4)</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Xigua</td>
+<td>No recognizable ad features</td>
+<td>Screenshot taken (rs=4)</td>
+<td>Playlist layer clean</td>
+</tr>
+<tr>
+<td>Ruyiyun</td>
+<td>Stream fetch failed (connection reset)</td>
+<td>—</td>
+<td>Not covered</td>
+</tr>
+<tr>
+<td>Maoyan</td>
+<td>Foreign-directory insertion: 6 segments (main dir 97%)</td>
+<td>Screenshot source mismatch (voided)</td>
+<td>Inserted blocks at playlist layer; earlier device test: 4 ad blocks × 3 segments</td>
+</tr>
+<tr>
+<td>iQIYI</td>
+<td>Foreign-directory insertion: 5 segments (main dir 98%)</td>
+<td>Picture has burned-in text ad: "This program is sponsored by 778901.com, register and get 888 / main business: card games, electronic, live dealer, sports, esports"</td>
+<td>The only source confirmed on device to have picture-layer ads; text is burned into video pixels, playlist filtering cannot remove it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Playlist-layer summary</strong>: of the 19 sources with playlists, <strong>5 have "foreign-directory inserted blocks"</strong> (Modu 54 / Baofeng 9 / 360 8 / Maoyan 6 / iQIYI 5 segments), the other 14 are clean; <strong>no source</strong> showed CUE/SCTE-35 markers or <code>TYPE=SUBTITLES</code> injected subtitle groups (both kinds we could already delete, and measurement confirms they are absent).</p>
+<p><strong>Picture-layer summary</strong>: of 12 sampled sources, <strong>only the iQIYI source was confirmed to have "text ads burned into the picture"</strong>; Feifan/Dianying Tiantang/360 show the <strong>feature's own copyright card</strong> (not an ad). Modu/Hongniu/Jinying/Jisu/Juliang/Xigua/Baofeng were captured at <code>readyState=4</code> (frame-by-framedetermination could continue on request).</p>
+<h3 id="23-parse-sources-10-lines">2.3 Parse sources (10 lines)</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Page check</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TXNQ</td>
+<td>11,080 chars, no marquee, has "scan code" text + 2 overlay styles</td>
+<td>Has promotional elements, but <strong>our player never displays the parse page</strong> (only takes the stream URL in a hidden sniffing WebView)</td>
+</tr>
+<tr>
+<td>Supi</td>
+<td>49,289 chars, 15 overlays, no ad words</td>
+<td>Same as above, does not affect the picture</td>
+</tr>
+<tr>
+<td>Qilin 1</td>
+<td>177 chars (empty shell)</td>
+<td>Possibly dead</td>
+</tr>
+<tr>
+<td>M1907</td>
+<td>1,035 chars + 1 iframe</td>
+<td>Normal player shell</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>4,936 chars, no player markers</td>
+<td>Doubtful</td>
+</tr>
+<tr>
+<td>Bangning</td>
+<td>134 chars (empty shell)</td>
+<td>Possibly dead</td>
+</tr>
+<tr>
+<td>66wang 2 / 66wang 3 / 66wang 1</td>
+<td>Connection failed/timeout</td>
+<td>All three currently unreachable; using them in the parse panel means waiting in vain</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion</strong>: <strong>not one parse line uses marquee scrolling text</strong>; promotions/overlays on parse pages <strong>never appear in our picture</strong> (architecturally, that page is never displayed).</p>
+<h3 id="24-uncovered-areas-and-limits-stated-honestly">2.4 Uncovered areas and limits (stated honestly)</h3>
+<ol>
+<li><strong>8 sources yielded no playlist</strong>: Wujin/Suoni (403), Tianya (non-JSON), Uku/IK/Zuida/Ruyiyun (connection reset). Mostly script-side failures (UA/rate limiting), not proof the sources are unusable — they still return results in on-device aggregated search.</li>
+<li><strong>Picture layer sampled only 12 sources, 1 frame each</strong> (at ~12s of playback): ads appearing only in the first seconds or every dozen minutes could be missed by a single frame.</li>
+<li>Sources like <strong>Jian'an/TXNQ/Guancai</strong> whose episodes are platform pages have no direct links to test at the playlist layer; they can only be inspected after platform parsing at playback time (not sampled one by one this round).</li>
+<li>Some sources' (Maoyan/Aikan) screenshots mismatched the source this round and were voided.</li>
+</ol>
+<h3 id="25-code-review-findings-from-this-round-no-code-changed-at-that-point">2.5 Code review findings from this round (<strong>no code changed at that point</strong>)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Location</th>
+<th>Problem</th>
+<th>Severity</th>
+<th>Suggestion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>app.js adStatsWhisper()</code> (hooked on FRAG_LOADED)</td>
+<td>One <code>PK.adStats()</code> IPC + JSON.parse per video segment (every ~2–6s) — waste introduced when ad filtering was added last round</td>
+<td>Low (performance)</td>
+<td>Throttle (e.g. ask at most once per 5s)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>app.js platCache{}</code></td>
+<td>Page-URL → parse-result map <strong>unbounded</strong>, grows slowly over long viewing (KB per entry)</td>
+<td>Low</td>
+<td>Keep only the most recent N</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Whole Java codebase</td>
+<td>100+ <code>catch (Throwable ignored)</code> (47 in WebActivity), swallowing real exceptions</td>
+<td>Medium (latent risk)</td>
+<td>Do not change all at once; only add logging to paths that "affect user judgment"</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>LocalProxy</code></td>
+<td>Playlist cache cap 64 ✔, connection cap 32 ✔; <code>SpiderHost</code> spiders/loaders unbounded (keyed by jar+class+ext, actually tiny)</td>
+<td>Low</td>
+<td>Can leave alone</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sniff probe</td>
+<td>Self-checked ✔: has <code>sniffArmed</code> guard, no spinning after stop; <code>onDestroy</code> destroys both WebViews</td>
+<td>—</td>
+<td>No change needed</td>
+</tr>
+</tbody>
+</table>
+<p>That round <strong>changed no code</strong> (per "don't touch other things without my agreement"). Items 1 and 2 were clear small fixes pending a nod.</p>
+<h3 id="26-fix-results-user-fix-everything-mind-the-boundary-logic">2.6 Fix results (user: fix everything, mind the boundary logic)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Problem</th>
+<th>Handling</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>adStatsWhisper IPC per segment</td>
+<td>5-second throttle + reset timer in playEp (boundary: first segment of a new episode is not swallowed)</td>
+<td>Real-device playback readyState=4; gate ⑬</td>
+</tr>
+<tr>
+<td>2</td>
+<td>platCache unbounded</td>
+<td>Unified <code>platCachePut</code>, cap 40; empty keys not written, in-use page not evicted, anti-infinite-loop boundary</td>
+<td>Real device: pushed 200 entries → exactly 40 kept; in-use page retained true; 0 dirty empty-key entries</td>
+</tr>
+<tr>
+<td>3</td>
+<td>170 empty Java catches swallowing exceptions</td>
+<td>New <code>core/Swallow</code> (accounting only, no control-flow change), instrumentation at 170 empty catches / 22 files, Swallow itself excluded to prevent recursion</td>
+<td>Offline unit test 1.47: count 302 (null not counted), ring 60 ✔</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SpiderHost instance/classloader cache unbounded</td>
+<td><code>CACHE_MAX=8</code>, clear-then-add (in-flight calls hold references, unaffected)</td>
+<td>Compiles + real-device playback normal</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Sniff probe</td>
+<td>Self-check: no change needed (has sniffArmed guard, onDestroy destroys)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>1.87 on real device: no crash file after install, plays the test show at readyState=4 / 1920x1080 / playlist via 127.0.0.1 proxy.</p>
+<h3 id="27-check-progress">2.7 Check progress</h3>
+<ul>
+<li><strong>① Re-scan of uncovered sources: done.</strong> Wujin <strong>now covered (playlist layer clean)</strong>; Suoni/Uku/IK/Ruyiyun/Zuida/Baofeng still unfetchable script-side (403/connection reset) while returning results in on-device search → recorded as "not covered", not "unusable"; Tianya replies "search not supported yet".</li>
+<li><strong>② Multi-frame inspection per source: partially done.</strong> 12 sources × 1 frame captured anddetermination： <strong>iQIYI = burned-in picture ad</strong>; Feifan/Dianying Tiantang/360 = copyright card, no ads; the rest captured at readyState=4 but not yet inspected frame by frame. The multi-frame version was interrupted by the wireless debugging port repeatedly failing.</li>
+</ul>
+<h2 id="3-videodl-parsing-algorithms--reverse-proxy-design-analysis">3. videodl Parsing Algorithms → Reverse-Proxy Design Analysis</h2>
+<blockquote>
+<p>Conclusion first: <strong>the repository has no ready-made HTTP service</strong> (only a stdio MCP at <code>mcp/server_local.py</code>), so "reverse proxy" = wrapping <code>parsefromurl</code> in a service of your own. Its value: <strong>everything that cannot be ported to the phone (Node/WASM, browser automation, DRM, a clean egress IP) works fine on a server.</strong></p>
+</blockquote>
+<h3 id="31-split-reverse-proxy-into-two-layers-they-solve-different-problems">3.1 Split "reverse proxy" into two layers; they solve different problems</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>A. Parse reverse proxy (API layer)</th>
+<th>B. Stream reverse proxy (media layer)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it does</td>
+<td>Wraps <code>parsefromurl(url)</code> as an HTTP endpoint</td>
+<td>Fetches bytes from the CDN with the right Referer/UA/Cookie and streams them to the client</td>
+</tr>
+<tr>
+<td>Solves</td>
+<td>Unportable algorithms: WASM, Node, browser, DRM, too many dependencies</td>
+<td>Anti-hotlinking, region restrictions, CORS, WebView cannot set request headers, expiring direct links</td>
+</tr>
+<tr>
+<td>Returns</td>
+<td>JSON: direct link + required request headers</td>
+<td>Video byte stream (with Range support)</td>
+</tr>
+<tr>
+<td>Phone counterpart</td>
+<td>The 20+ Java parsers in <code>Extractor.resolve()</code></td>
+<td><code>LocalProxy.java</code> + <code>Http.java</code></td>
+</tr>
+<tr>
+<td>Typical gain</td>
+<td>YouTube / Tencent ckey / Mango TV / DRM sites all become usable</td>
+<td>1080P seeking works, no more 403</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Use both together</strong>: A obtains the address and headers → the server signs "address + headers" into a token → the client exchanges the token at B for bytes. The client never sees the Cookie and cannot use B as an open proxy.</p>
+<h3 id="32-repository-algorithms-classified-by-can-it-go-on-a-server">3.2 Repository algorithms classified by "can it go on a server"</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Count</th>
+<th>Typical</th>
+<th>Difficulty on a server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pure HTTP + regex/JSON</td>
+<td>~50</td>
+<td>Youku, iQIYI, Haokan, Pear Video, Weibo, CCTV…</td>
+<td><strong>Zero cost</strong>, pip install and run</td>
+</tr>
+<tr>
+<td>Needs Node / WASM</td>
+<td>4</td>
+<td>Tencent ckey (<code>ckey.wasm</code>), CCTV <code>decrypt.js</code>, xmflv, YouTube <code>jsinterp</code></td>
+<td><code>apt install nodejs</code> on the server, code runs as-is</td>
+</tr>
+<tr>
+<td>Needs browser automation</td>
+<td>4</td>
+<td>Kuaishou, Mango TV, Xinpianchang, gvvip (DrissionPage)</td>
+<td><code>playwright install chromium</code>, <strong>headed mode</strong> is more stable</td>
+</tr>
+<tr>
+<td>Needs DRM decryption</td>
+<td>2</td>
+<td>Player.pl, Witty TV (<code>modules/cdm/*.wvd</code> + pywidevine)</td>
+<td>Technically runnable, <strong>highest legal risk, recommended against</strong></td>
+</tr>
+<tr>
+<td>Third-party aggregator parsing</td>
+<td>37</td>
+<td>im1907, snapany, vget…</td>
+<td>Same on a server, but stability is out of your control</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key point</strong>: the workarounds used inside our own app (Tencent via the old platform=11 API, CCTV taking only hls_url) <strong>do not need workarounds on a server</strong> — run the repository originals and the success rate is higher.</p>
+<h3 id="33-data-contract-which-videoinfo-fields-the-proxy-actually-needs">3.3 Data contract: which VideoInfo fields the proxy actually needs</h3>
+<p><code>parsefromurl()</code> returns <code>list[VideoInfo]</code>; the proxy only needs to extract these fields (the rest are for the downloader/ffmpeg):</p>
+<pre><code>download_url                     # direct link
+default_download_headers         # ★ must be carried to the CDN verbatim, else 403
+default_download_cookies         # ★ same
+audio_download_url               # DASH separate audio track (proxy/merge together if present)
+default_audio_download_headers
+ext / title / cover_url / source / identifier
+download_with_ffmpeg             # hints whether the server must merge (common for Mango/Tencent/VIP episodes)
+</code></pre>
+<blockquote>
+<p>Copy this table for the proxy API's field design; do not invent your own.</p>
+</blockquote>
+<h3 id="34-api-design">3.4 API design</h3>
+<pre><code>POST /api/parse
+    Header: X-Auth: &lt;shared secret&gt;
+    Body: {"url": "https://...", "sources": ["BilibiliVideoClient"], "cookies": {...}}
+    Reply: {"ok": true, "cached": false, "items": [
+          {"title":"...", "source":"BilibiliVideoClient",
+           "play": "/api/proxy?t=&lt;signature&gt;",           # used for both play and download
+           "audio":"/api/proxy?t=&lt;signature&gt;",           # only when merging is needed
+           "ext":"mp4", "quality":"1080P", "cover":"https://...",
+           "note":"needs ffmpeg merge"}]}
+
+GET  /api/proxy?t=&lt;signature&gt;       # m3u8 auto-rewritten; everything else passed through (incl. Range)
+GET  /api/health
+GET  /api/stats                # optional: bandwidth / hit rate
+</code></pre>
+<p><strong>The signed token is the soul of this design</strong>; its content is an HMAC of "URL + Referer + Cookie + expiry":</p>
+<pre><code>payload = {"u": direct link, "r": Referer, "c": Cookie, "a": audio track address, "e": expiry timestamp}
+t = base64url(payload_json) + "." + hmac_sha256(SECRET, payload_json)
+</code></pre>
+<p>Three benefits at once:</p>
+<ol>
+<li><strong>No allowlist needed</strong>: only addresses we signed pass <code>/api/proxy</code>; hand-editing the URL invalidates the signature → natural SSRF / open-proxy protection;</li>
+<li><strong>Cookies are never sent down</strong> to the client; they stay on the server;</li>
+<li><strong>It can expire</strong>: Bilibili/Tencent direct links are time-limited anyway (minutes to hours); when the token expires the client simply re-parses.</li>
+</ol>
+<h3 id="35-eight-things-the-implementation-must-get-right-pitfall-list">3.5 Eight things the implementation must get right (pitfall list)</h3>
+<ol>
+<li><strong>Range must pass through</strong>: forward <code>Range</code> / <code>206</code> / <code>Content-Range</code> / <code>Accept-Ranges</code> verbatim, otherwise large mp4s cannot seek (already stepped on this in LocalProxy on the phone).</li>
+<li><strong>Client disconnect must cut the upstream</strong>: Flask generator + <code>try/finally</code> closing the upstream connection, otherwise after the user leaves the server keeps pulling 1.6GB for them at 1KB/s (measured on Tencent CDN).</li>
+<li><strong>m3u8 rewriting</strong>: segment lines and the <code>#EXT-X-KEY</code> URI must all become signed <code>/api/proxy</code> addresses; <strong>mind real newlines</strong> (in LocalProxy we once wrote <code>\n</code> as a literal and broke the whole chain).</li>
+<li><strong>DASH merging</strong>: when <code>audio_download_url</code> exists, the server runs <code>ffmpeg -i v -i a -c copy out.mp4</code> and streams that to the client. On the phone this is "a big project"; on a server it is one command — one of the proxy's biggest wins.</li>
+<li><strong>Result caching</strong>: parsing is slow (many clients probing concurrently); cache by <code>url</code> for 5–15 minutes; but <strong>direct links expire</strong>, so store the parse time and check remaining validity on return.</li>
+<li><strong>Concurrency and rate limiting</strong>: videodl's client is a global singleton (that is how the repository's MCP uses it); with multiple workers, one per worker; limit parse concurrency with a thread pool (<code>clients_threadings</code> can be passed directly).</li>
+<li><strong>Timeouts</strong>: the repository defaults to <code>max_retries=5</code> with no timeout; the server side must add its own (on the phone we hit "a poisoned domain dragging one parse to 90 seconds").</li>
+<li><strong>Egress IP</strong>: YouTube's <code>Sign in to confirm you're not a bot</code> is an <strong>IP-reputation</strong> problem — a server with a clean egress (home broadband/VPS/proxy pool) just works. This is something the proxy can solve and the phone never can.</li>
+</ol>
+<h3 id="36-deployment-shape">3.6 Deployment shape</h3>
+<pre><code>[Phone App] ──HTTPS──&gt; [Nginx: TLS+rate limit] ──&gt; [gunicorn/uvicorn multi-worker]
+                                                        │
+                                            videodl (one client per worker)
+                                            node / ffmpeg / chromium (as needed)
+                                                        │
+                                                each site's API + CDN
+</code></pre>
+<ul>
+<li>Image contents: <code>python3 + nodejs + ffmpeg</code> (add <code>playwright</code> for browser sites), <code>pip install -r requirements.txt</code>;</li>
+<li><strong>Bandwidth is the main cost</strong>: 1080P is ~2–5 Mbps per stream, 10 simultaneous ≈ 30 Mbps. For personal use, it is recommended to <strong>use it only as a parse service</strong> (layer B stays on the client's local proxy), so the server only carries API traffic (a few KB per call) and costs almost nothing; only move layer B to the server when you must solve "region restrictions / anti-hotlinking".</li>
+</ul>
+<h3 id="37-app-side-integration">3.7 App-side integration</h3>
+<p>A switch on the existing structure (small change):</p>
+<ol>
+<li><code>assets/index.html</code>: two inputs in settings — <strong>parse server address</strong> + <strong>shared secret</strong> (stored in localStorage);</li>
+<li><code>WebActivity.Bridge.resolve()</code>: try the server <code>POST /api/parse</code> first (3–5s timeout); on success return items directly to JS (url already in <code>/api/proxy?t=</code> form, referer/cookie empty);</li>
+<li>Failure or unconfigured → <strong>fall back to local parsing</strong> (the current 20+ Java parsers), experience unchanged;</li>
+<li>Playback/download unchanged: <code>playEp</code> sees an empty referer and skips the local proxy, playing the server address directly.</li>
+</ol>
+<p>That yields a "<strong>dual engine</strong>": with the server up everything parses; with it down/offline the app still works.</p>
+<h3 id="38-risks-and-boundaries-must-be-stated">3.8 Risks and boundaries (must be stated)</h3>
+<ul>
+<li>Publishing the repository's capability as a service = <strong>running your own whole-web parse site</strong>; target sites will ban IPs and accounts. For personal use, always: shared secret + listen only on LAN/Tailscale + rate limiting.</li>
+<li><strong>DRM (Player.pl / Witty TV) is explicitly a legal red line</strong>; even though technically feasible it is not recommended, and no decryption code was written in the reference implementation.</li>
+<li>Do not make it an open proxy where "anyone can fill in any URL" — the signed-token mechanism exists precisely to plug that hole.</li>
+</ul>
+<h3 id="39-trade-off-vs-keep-porting-to-java-by-hand">3.9 Trade-off vs. "keep porting to Java by hand"</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Reverse proxy</th>
+<th>Java port (status quo)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coverage</td>
+<td>Repository's 70 + 37 aggregators, <strong>all usable</strong></td>
+<td>37/70 implemented</td>
+</tr>
+<tr>
+<td>WASM/Node/browser/DRM</td>
+<td>Install on server and go</td>
+<td>Basically impossible</td>
+</tr>
+<tr>
+<td>Region restrictions</td>
+<td>Solvable by changing egress IP</td>
+<td>Unsolvable</td>
+</tr>
+<tr>
+<td>DASH merging</td>
+<td>One ffmpeg line</td>
+<td>Must write an fMP4 muxer</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Server + bandwidth</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>Must reach the server</td>
+<td>Fully offline-capable</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Cookies/links pass through your server</td>
+<td>On-device only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The optimum is not either/or but coexistence</strong>: the server as the "heavy workshop" (YouTube, complex sites other than DRM, DASH merging), local Java as the "pocket toolbox" (direct-connect sites like Bilibili/Youku/iQIYI, and the offline fallback).</p>
+<h3 id="310-reference-implementation-placed-in-server-syntax-and-core-logic-verified">3.10 Reference implementation (placed in server/, syntax and core logic verified)</h3>
+<pre><code>server/videodl-proxy.py     single-file Flask service (334 lines)
+server/Dockerfile           python + node + ffmpeg image
+server/requirements.txt
+</code></pre>
+<p>Run it:</p>
+<pre><code>pip install -r server/requirements.txt
+export VD_AUTH=&lt;shared secret&gt;  VD_SECRET=&lt;redacted&gt;   # openssl rand -hex 32
+python3 server/videodl-proxy.py           # default 0.0.0.0:8788
+</code></pre>
+<p>Use it:</p>
+<pre><code># Parse
+curl -s -X POST http://127.0.0.1:8788/api/parse \
+     -H 'X-Auth: &lt;shared secret&gt;' -H 'Content-Type: application/json' \
+     -d '{"url":"https://www.bilibili.com/video/BV1GJ411x7h7"}' | jq
+
+# Play (append items[0].play to the server address; players/downloaders eat it directly)
+# http://127.0.0.1:8788/api/proxy?t=xxxxx
+
+# When audio merging is needed
+# /api/merge?t=&lt;video token&gt;&amp;a=&lt;audio token&gt;
+</code></pre>
+<h4 id="what-was-verified-measured-locally">What was verified (measured locally)</h4>
+<pre><code>Sign/verify: pass
+Swap URL, keep old signature: rejected ✔
+Flip one signature character: rejected ✔
+Forge without secret: rejected ✔
+Expired token: rejected ✔
+m3u8 rewriting: real newlines (7), KEY URI rewritten ✔, relative segments completed ✔, absolute segments rewritten ✔
+serialize field mapping: referer/cookie enter the token correctly and are not returned in plaintext to the client ✔
+</code></pre>
+<h4 id="concrete-app-side-changes-4-steps-small">Concrete app-side changes (4 steps, small)</h4>
+<ol>
+<li>
+<p><strong>Top-bar settings</strong> (two inputs in index.html, stored in localStorage like SESSDATA):</p>
+<pre><code>&lt;input id="srvUrl" placeholder="Parse server, e.g. http://100.64.0.5:8788" /&gt;
+&lt;input id="srvKey" placeholder="Shared secret" /&gt;
+</code></pre>
+</li>
+<li>
+<p><strong>Add a branch in the Bridge</strong> (WebActivity.java, before Extractor.resolve):</p>
+<pre><code>String srv = prefs.getString("srv_url", "");        // from settings
+if (srv.length() &gt; 0) {
+    try {
+        JSONObject body = new JSONObject().put("url", url);
+        // POST srv + "/api/parse", with X-Auth, 5s timeout
+        // On success: make items' play/audio absolute, build Data.Media back to JS
+        //   url  = srv + item.play      (referer/cookie empty — server already handled it)
+        //   title/quality/source copied as-is
+    } catch (Exception e) { /* timeout or failure: silent fallback */ }
+}
+List&lt;Data.Media&gt; items = Extractor.resolve(url, referer, cookie);   // local fallback
+</code></pre>
+</li>
+<li>
+<p><strong>Playback/download unchanged</strong>: <code>playEp</code> sees empty <code>referer</code> and skips LocalProxy, playing the server address directly; downloads go straight via <code>Http</code>.</p>
+</li>
+<li>
+<p><strong>Degradation policy</strong>: no server response in 3–5 seconds counts as unconfigured; local parsing takes over — user experience unchanged, but with the server up, YouTube / Tencent ckey / Mango TV / DASH merging all become available automatically.</p>
+</li>
+</ol>
+<blockquote>
+<p>Recommendation: by default <strong>put only parsing on the server</strong> (API traffic a few KB per call, almost free); only move the stream there too when solving "region restrictions / anti-hotlinking" (that is where the bandwidth cost is).</p>
+</blockquote>
+<h2 id="4-zy-video--mobile-video-player-personal-work-current-introduction">4. ZY Video — Mobile Video Player (Personal Work): Current Introduction</h2>
+<blockquote>
+<p><strong>This document covers only the Android app.</strong> The web version is <strong>a separate line</strong> (not in this repository) with its own <code>README/CHANGELOG</code>; the two document sets are <strong>kept apart, never mixed</strong>.</p>
+</blockquote>
+<blockquote>
+<p>In one sentence: a desktop "paste a link → parse and download" script turned into a <strong>tap-to-play</strong> phone player; from 3.3 the "download" mainline also returned to the app (DASH dual-track merging and TS-to-mp4 both done on the phone in pure Java, offline, no re-encoding). Pure Java + a local web UI, no Gradle, no AndroidX, no third-party SDK; one command produces a package.</p>
+</blockquote>
+<blockquote>
+<p>APKs are published in a <strong>Gitee releases directory</strong> (the app's built-in update source is there too); this repository <strong>holds only the Android side</strong>: APK + Android docs.</p>
+</blockquote>
+<h3 id="41-introduction">4.1 Introduction</h3>
+<p>ZY Video is an Android video player I built to solve one thing: <strong>watching films and following series on the phone</strong>.</p>
+<ul>
+<li><strong>Aggregated search + multi-source fallback</strong> — 20+ built-in collection sources searched <strong>concurrently</strong>, results grouped by source with single-source filtering; the same title shows a dozen-plus sources on the detail page, and if one will not play you switch to another. Source switching only moves <strong>within the same show and same episode</strong> (from 3.0) — never jumps to another show or back to episode 1; "search other sources again" merges newly found sources into the current list without affecting the one playing;</li>
+<li><strong>Ad filtering (playlist layer)</strong> — CUE/SCTE-35 ad blocks, injected subtitle groups, ad segments, foreign-directory inserted blocks, and <strong>short inserted blocks</strong> bracketed by <code>#EXT-X-DISCONTINUITY</code> (from 3.0); filtering cleans the playlist through the local proxy without changing any "which episode you are watching" state. Ads <strong>burned into the pixels</strong> (e.g. some sources' card-game watermarks) are unreachable at the playlist layer; the app marks them <code>⚠ burned-in picture ad</code> in the source-switch list and prefers clean sources by default (can be turned off in settings);</li>
+<li><strong>Live TV</strong> — multiple live tables (CCTV / satellite / local / Hong Kong-Macao-Taiwan / overseas, plus platform rotations like Bilibili / Huya / Douyu / YY / Migu); tapping a channel first probes <strong>on your device, on your SIM's network</strong> (playlist → can the newest segment actually return bytes) and only plays a line that truly produces picture; channel tables auto-update on launch, are searchable, favoritable, and speed-testable;</li>
+<li><strong>Douban ratings</strong> — list cards and detail pages show Douban scores (direct to Douban; with throttling, fallback channels and local cache, see 3.0/3.1);</li>
+<li><strong>Add/switch your own sources</strong> (from 3.6) — "Me → Video sources" ships measured-working collection sources and live tables, and you can add your own: after entering an address the app <strong>downloads, parses and verifies on the spot</strong>; anything that does not parse into content is rejected with a reason; switching a source takes effect in search and home immediately;</li>
+<li><strong>Casting</strong> — phone and TV on the same WiFi, one tap to push to the TV (DLNA: SSDP discovery + AVTransport control); seeking follows on the TV;</li>
+<li><strong>Remembers progress</strong> — watch history / continue watching: which show, which episode, how many seconds; one tap resumes (from 3.1, history residue from "played only a few seconds" is cleaned);</li>
+<li><strong>Sniffing while watching</strong> — if the page hides the stream, a hidden WebView intercepts media requests at the network layer (from 3.0; candidates scraped from the page DOM are probed before adoption, so 404s/ad placeholders are never taken as streams);</li>
+<li><strong>Downloads to local storage</strong> (from 3.3) — tap "Download" in the player to save what you are watching: direct links use <strong>Range chunked parallel download + resume</strong> (kill the process and it continues next time; 5 retries with exponential backoff); Bilibili 1080P+/4K only offers <strong>separate DASH audio/video streams</strong>, now <strong>defragmented + dual-track merged</strong> by the in-app <code>Mp4Mux</code> into a progressive mp4 (pure Java, offline, no re-encoding); HLS segments are converted to mp4 by <code>Ts2Mp4</code> after download, and what cannot convert (H.265/AC-3 and the like) is <strong>kept as.ts and labeled honestly</strong> for external players — never a fake mp4;</li>
+<li><strong>Playback core note</strong> (from 3.5) — 3.3–3.4 integrated the ijkplayer native core and the APK grew to 4.3MB, but on real devices it <strong>crashed on play</strong> with no root cause found, so it was <strong>removed wholesale</strong>: back to the hls.js path (direct links to the system player, m3u8 segments fetched by hls.js), APK back to 746KB, zero third-party dependencies.</li>
+<li><strong>Downloads also get ad filtering</strong> — HLS playlists pass through <code>AdFilter</code> before hitting disk, so the downloaded file itself is clean; <code>EXT-X-KEY</code> AES-128 and <code>EXT-X-MAP</code> (fMP4 segments) are both supported;</li>
+<li><strong>Self-updating</strong> — silently checks for new versions at launch, <strong>auto-downloads and auto-launches the installer</strong> (one tap on "Install" in the system dialog); no manual package fetching. Data like channel tables also auto-updates.</li>
+</ul>
+<p>It grew out of <strong>videodl</strong> (a desktop "paste a link → parse and download" script), while what I wanted was a phone player — so the UI became a local web page shipped with the app, parsing moved into the Android shell, and round by round it became what it is now (each round is recorded in <code>pikachu-dl/README.md</code>).</p>
+<h3 id="42-architecture">4.2 Architecture</h3>
+<pre><code>Android shell (pure Java: no Gradle / no AndroidX / no third-party dependencies)
+  ui/WebActivity        one WebView + JS bridge, UI entirely in assets
+  core/Http             HttpURLConnection only: fetch streams/pages + Range chunks + progress callbacks
+  core/LocalProxy       local proxy: fallback for sources needing Referer/UA, and m3u8 cleaning here (ad filtering)
+  core/AdFilter         ad filtering: CUE/subtitle groups/ad segments/foreign-directory blocks/short inserts (pure Java, unit-testable)
+  core/Dlna             SSDP discovery + SOAP control (casting)
+  core/Updater + ApkProvider   in-app update (read manifest → download → md5 verify → launch installer)
+  core/Swallow          accounting for swallowed exceptions (long-run troubleshooting)
+  collect/Vod           collection sources (Apple CMS): search / details / multi-source switching / add-source real testing
+  collect/SourceHub     video/live source management: built-in list, add/remove/switch, config parsing (type=1 collection API)
+  collect/Live          live table fetching, probing, merging, line memory
+  collect/SpiderHost    TVBox spider jars (DexClassLoader, downloaded on demand and cached)
+  collect/Douban        Douban ratings (throttling + fallback channel + local cache)
+  extract/              parse layer: platform-specific parsers + online parse fallback + 10 parse lines
+Page layer (assets: index.html + app.js + hls.min.js, pure ES5 single page, runs on old kernels)
+Build chain: abuild/build.sh = aapt2 → javac → d8 → zip → apksig (v1+v2+v3 signing)
+</code></pre>
+<h3 id="43-installation">4.3 Installation</h3>
+<ol>
+<li>Download the latest <code>ZY Video-&lt;version&gt;.apk</code> from <strong>Releases</strong>;</li>
+<li>First install requires allowing "install unknown apps" in system settings;</li>
+<li>Open and use — afterwards <strong>no manual package fetching</strong>: the app checks for new versions itself.</li>
+</ol>
+<ul>
+<li>Minimum <strong>Android 3.2 (API 13)</strong>;</li>
+<li>The UI runs on the system WebView kernel; a newer kernel (Android 4.4+) gives the best experience.</li>
+</ul>
+<h3 id="44-usage">4.4 Usage</h3>
+<blockquote>
+<p>Four bottom tabs: <strong>Home · Search · Downloads · Me</strong> (history / live / <strong>video sources</strong> / updates all live in "Me"); search also works by pressing Enter in the home search box.</p>
+</blockquote>
+<p><strong>Home</strong></p>
+<ul>
+<li>The search box <strong>suggests as you type</strong>: first matches from "recently searched / watch history / titles loaded on this page";</li>
+<li>A "continue watching" strip; one tap resumes from where you left off;</li>
+<li>Below: Douban charts and a category grid, auto-loading more as you scroll.</li>
+</ul>
+<p><strong>Search</strong></p>
+<ul>
+<li>Type a title and press Enter → all sources <strong>search concurrently</strong> (built-in collection sources + your own TVBox sources); whoever returns first appears first;</li>
+<li>Results filter by source: <code>📺 TVBox sources</code> / <code>📡 CMS sources</code>, one drawer each, one row when collapsed;</li>
+<li>Tap a card for the detail page → episode counts per source listed at top (grouped the same way) → pick an episode and play;</li>
+<li>Source switching stays <strong>within the same show and episode</strong> — no jumping shows, no returning to episode 1.</li>
+</ul>
+<p><strong>Player</strong></p>
+<p>Two rows of buttons sit directly on the picture, no second-level menu:</p>
+<table>
+<thead>
+<tr>
+<th>Position</th>
+<th>Buttons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top row</td>
+<td>Back · Cast · Landscape · Parse · Settings</td>
+</tr>
+<tr>
+<td>Bottom row</td>
+<td>Previous · Play · Next · Speed · Auto-next · Skip · Episodes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>One tap toggles state: landscape ↔ portrait, auto-next on ↔ off, skip on ↔ off; on narrow screens the rows scroll horizontally instead of eating buttons.</li>
+<li><strong>Gestures</strong>: left-half vertical swipe = brightness, right-half = volume (both continue <strong>from the current value</strong>, no jump to the middle on touch); horizontal swipe = seek (casting: the TV follows); <strong>double-tap</strong> picture = play/pause.</li>
+<li>Gesture-back from landscape: <strong>first returns to portrait</strong>, a second press exits to the detail page — no need to rotate the phone back.</li>
+<li>Top-right OSD shows <code>resolution · time · network speed · bitrate</code> (can be turned off in settings).</li>
+</ul>
+<p><strong>Live</strong></p>
+<ul>
+<li>Tap "Live", pick a group → tap a channel to play; a channel usually has several lines — if one will not play, switch in "Episodes".</li>
+<li>On tap, lines are <strong>probed on your local network first</strong> (playlist → can the newest segment return bytes); the line measured to produce picture ranks first (marked ✓✓ after the line name).</li>
+<li>"Speed test" (top right) tests every channel in the current group; playable ones turn green and move to the front.</li>
+<li><strong>Line memory</strong>: the line that produced picture is remembered for next time; lines failing twice in a row, or undecodable locally (H.265/AC-3 etc.), are cleared automatically.</li>
+<li>If it truly will not play, "Episodes" offers <strong>open this line in another player</strong> (VLC / MX / EXO) — instantly separating source problems from local-player problems.</li>
+</ul>
+<p><strong>Downloads</strong></p>
+<ul>
+<li>Tap "<strong>Download</strong>" in the player's top row → a drawer lists <strong>the downloadable options for this episode</strong> (Bilibili 1080P+/4K is DASH, marked "download only": the player cannot play it, but the download merges into mp4); the detail page top bar also has "⤓ Download";</li>
+<li>Each task on the "Downloads" page has progress/speed/size and can <strong>pause · resume · delete · play locally · hand to an external player</strong>; four in-place switches at top: concurrency (1–4 tasks), chunking (chunks per direct link), output (mp4 / ts), location (public / app directory);</li>
+<li>Where files go: Android 10+ via system MediaStore (<strong>no permission needed</strong>, visible to file managers and other apps); 6.0–9.0 prompts once for storage permission (refusing still downloads, landing in the app directory with an explanation); 4.x writes directly;</li>
+<li>Resume works across restarts; <strong>no foreground service yet this round</strong> — if the system reclaims the process under memory pressure, in-progress downloads interrupt (and resume next time), stated honestly.</li>
+</ul>
+<p><strong>History</strong></p>
+<ul>
+<li>Watch records listed one by one; single delete or checkbox batch delete;</li>
+<li>The home "continue watching" strip resumes in one tap.</li>
+</ul>
+<p><strong>Video sources</strong></p>
+<ul>
+<li>Grouped as <strong>video sources / live sources</strong>: video sources decide which collection APIs search uses; live sources all merge into the "Live" page;</li>
+<li>Each row can <strong>switch</strong> (video sources) / <strong>copy</strong> the address / <strong>delete</strong> (only your own);</li>
+<li>Top-right "<strong>Add source</strong>": name (optional) + address, tick "this is a live table" to parse as one; the app downloads and parses on the spot and rejects anything yielding no sources/channels, with reasons;</li>
+<li>Built-in sources are all measured-working and cannot be deleted.</li>
+</ul>
+<p><strong>Settings</strong></p>
+<p>Both the player's top right and the live page's top right have "Settings", all on one page, effective immediately and remembered:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Options / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Theme</td>
+<td>Dark / Light / Follow system (silently follows the phone by default)</td>
+</tr>
+<tr>
+<td>Aspect ratio</td>
+<td>Fit / Fill / Crop / 16:9 / 4:3 / Original</td>
+</tr>
+<tr>
+<td>Buffer tier</td>
+<td>Smooth (less buffering) / Standard / Steadier (slow networks)</td>
+</tr>
+<tr>
+<td>Connection timeout</td>
+<td>8–30s: how long live waits for picture before counting "unreachable"</td>
+</tr>
+<tr>
+<td>Auto-switch line</td>
+<td>On / Off</td>
+</tr>
+<tr>
+<td>On-picture display</td>
+<td>Resolution · time · network speed · bitrate</td>
+</tr>
+<tr>
+<td>Cross-group zapping</td>
+<td>Whether previous/next channel may cross groups</td>
+</tr>
+<tr>
+<td>Reverse channel order</td>
+<td>On / Off</td>
+</tr>
+<tr>
+<td>Ad filtering</td>
+<td>CUE / SCTE-35 ad blocks · injected subtitle groups · ad segments · foreign-directory blocks · short inserts</td>
+</tr>
+<tr>
+<td>Avoid burned-in-ad sources</td>
+<td>Prefer sources that do not burn ads into the picture; also marked in the "switch source" list</td>
+</tr>
+<tr>
+<td>Clear live line memory</td>
+<td>Forget "which line truly produced picture on this device"</td>
+</tr>
+<tr>
+<td>Open this line in another player</td>
+<td>Hand to VLC / MX / EXO</td>
+</tr>
+</tbody>
+</table>
+<p>Ad-related switches <strong>reload the current episode preserving progress</strong> when changed (otherwise the playing stream is still the old address and the change does nothing).</p>
+<p><strong>Updates</strong></p>
+<ul>
+<li>Fully automatic by default: silent check at launch; with a new version it <strong>auto-downloads and launches the system installer</strong>, you just tap "Install" in the system dialog.</li>
+<li>Downloads are md5-verified before going to the installer; you can also check manually on the "Updates" page or turn "auto-update" off.</li>
+</ul>
+<h3 id="45-engineering-choices">4.5 Engineering choices</h3>
+<ul>
+<li><strong>No Gradle</strong>: aapt2 + javac + d8 + apksig assembled into <code>abuild/build.sh</code>; a one-line change still packages in 20 seconds;</li>
+<li><strong>The browser as parser</strong>: many sites' play addresses exist only in page JS at runtime, so a hidden WebView lets the page request the stream itself and intercepts the address at the <code>shouldInterceptRequest</code> layer — far more robust than reverse-engineering each backend;</li>
+<li><strong>Ad filtering prefers under-killing to wrong-killing</strong>: every rule is measured from <strong>real playlists</strong> (foreign-directory blocks, short inserts bracketed by DISC, sources with dense DISC must stay untouched), and after changes the real playlists are regressed again;</li>
+<li><strong>Pressing down to old systems</strong>: minimum support pressed from Android 5.0 to <strong>3.2 (API 13)</strong>, with two static checkers written for it — <code>abuild/apicheck.py</code> (every framework member in the dex × target platform package) and <code>abuild/csscheck.py</code> (every CSS feature × Chrome version) — turning "guessing which API belongs to which level" into a checkable list;</li>
+<li><strong>Verifiable without a real device</strong>: <code>abuild/jvmtest.sh</code> compiles the project to classes and runs the whole parse chain plus dozens of regression assertions on a computer; <code>abuild/urlcheck.js</code> runs "page address vs playable direct link"determination and UI regression; <code>abuild/uicheck.py</code> statically checks UI elements and the bridge; <code>abuild/reposcan.py</code> fetches aggregator data sources → extracts collection APIs → <strong>actually sends search requests to each</strong>, counting only those truly returning title lists as valid;</li>
+<li><strong>Self-made updates</strong>: no update SDK; a manifest + a hand-written <code>ContentProvider</code> + md5 verification launches the installer;</li>
+<li><strong>No downloads</strong> (historical note in the source): the app only "watches" (VOD/live/parse/cast/update); the whole download apparatus (foreground service, task table, m3u8 segment merging) was <strong>deleted wholesale</strong> in 1.24 — later re-added in 3.3 as described above;</li>
+<li><strong>Clean up every round</strong>: temporary probes, build intermediates, and abandoned implementations do not stay in the repository.</li>
+</ul>
+<h3 id="46-versions-and-updates">4.6 Versions and updates</h3>
+<ul>
+<li>Current version <strong>3.2.41</strong> (versionCode 156); per-version changes in <code>CHANGELOG.md</code> (one entry per 3.2-series release);</li>
+<li>Update package naming <code>ZY Video-&lt;version&gt;.apk</code>; the app reads the version from the filename to judge newness (segment-wise numeric, 1.11 &gt; 1.9);</li>
+<li>Two update-source paths: <code>releases/update.json</code> (if the main site is unreachable, direct to the <code>raw.giteeusercontent.com</code> CDN) and the Gitee directory API; either working suffices; <strong>network failure is not a crash</strong> and no longer pops a "last crash" page;</li>
+<li>English docs in <code>README.en.md</code> / <code>CHANGELOG.en.md</code>;</li>
+<li>Releasing: <code>abuild/release.sh</code> does "version +1 → build → produce package, md5 and update manifest" in one command; upload the package to the Releases directory and the app discovers it on next check;</li>
+<li>Verification: an <code>md5.txt</code> in the same directory enables pre-install verification; without it installation still works — the system installer verifies the signature itself.</li>
+</ul>
+<h3 id="47-disclaimer">4.7 Disclaimer</h3>
+<p>This project is for personal learning and personal use only; do not use it commercially or to spread infringing content. Parsing capability comes from public third-party APIs whose availability changes at any time; one line failing and switching to another is normal.</p>
+<h3 id="48-the-early-introduction-pikachu-dl-introduction-version-112-era">4.8 The early introduction (pikachu-dl/ introduction, version 1.12 era)</h3>
+<p>The earlier introduction document describes the same app at <strong>version 1.12 (versionCode 15)</strong>, and is kept here for the differences: home had <strong>six entries</strong> (Search / Live / History / Tasks / Direct link / Updates); the player's top row was Back | Cast · Landscape · Fit · Parse · Download; downloads were a <strong>foreground service, 2 concurrent, resume, automatic m3u8 segment merging, progress in the notification bar</strong> (<code>core/DlService</code>, <code>core/Http</code>/<code>Hls</code>); the architecture had no <code>AdFilter</code>/<code>SourceHub</code>/<code>Douban</code>/<code>SpiderHost</code>/<code>Swallow</code> yet; engineering notes covered no-Gradle, browser-as-parser, pressing to API 13 with the two static checkers, JVM verification, and self-made updates. Its one-liner: "a desktop 'paste a link → parse and download' script turned into a <strong>tap-to-play</strong> phone player; pure Java + local web UI, no Gradle, no AndroidX, no third-party SDK, one command to package", minimum Android 3.2 (API 13), same disclaimer. Everything else in that document is superseded by §4.1–4.7 above.</p>
+<h2 id="5-capability-audit-summary-auditmd--summary-not-full-text">5. Capability Audit Summary (AUDIT.md — summary, not full text)</h2>
+<p><code>AUDIT.md</code> (111KB) is the running ledger "videodl repository capability comparison: what is not yet implemented", updated round by round up to round 121. The full text is mostly a version log; what follows is its conclusion/problem-list substance. Where it overlaps the code review above, the review's version governs.</p>
+<h3 id="51-headline-comparison">5.1 Headline comparison</h3>
+<p>Baseline: <code>videodl</code> v0.9.1 (local clone <code>videodl-src/</code>), checked file by file. Counting basis: the <strong>70 site clients</strong> in the README feature table + the <strong>37 aggregator parse clients</strong> under <code>modules/common/</code> + engine-level capabilities.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Repository has</th>
+<th>Implemented</th>
+<th>Not implemented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Site clients</td>
+<td>70</td>
+<td>35 dedicated + 7 via generic sniffing = <strong>42</strong> (round 3.3 added 5)</td>
+<td><strong>28</strong></td>
+</tr>
+<tr>
+<td>Aggregator parsing (common)</td>
+<td>37</td>
+<td>Framework integrated, <strong>6 measured usable locally</strong> (kit9/longzhu/anyfetcher/xiaolvfang/qzxdptools/gvvip)</td>
+<td>31 need signatures/browser/or the site is dead</td>
+</tr>
+<tr>
+<td>Engine-level capabilities (download/DRM/JS/proxy/config…)</td>
+<td>16 classes</td>
+<td><strong>7 classes</strong> (round 3.3 added DASH merging + TS-to-mp4)</td>
+<td><strong>9 classes</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Round 28 update: 9 new dedicated parsers (Zuiyou, Yinyuetai, Mango TV, Duxiaoshi, CCtalk, Xuexi Qiangguo, Kugou MV, NetEase Open Courses, Sina Video); the generic-sniffing upgrade lit up 7 more (China Daily, Huanqiu, People.cn, NetEase News, Xinhuanet, Oasis, Eyepetizer). The audit's chapter 1 list is the <strong>pre-upgrade snapshot</strong> (52/70 unimplemented: 31 Chinese platforms, 21 overseas); the remaining 36 follow the updated list in §5.4.</p>
+<h3 id="52-aggregator-parse-clients-all-37-originally-unimplemented">5.2 Aggregator parse clients: all 37 originally unimplemented</h3>
+<p>These are not "parsers for a site" but <strong>third-party online parse services</strong>: throw any link at their API and they return a direct link. The repository can run only this class via <code>-g/--apply-common-video-clients-only</code>, as fallback for Douyin / TikTok / Xiaohongshu / YouTube / Facebook / Twitter etc. The 37 (client → service domain): anyfetcher (anyfetcher.com), apicx (apicx.asia), bugpk (sv.bugpk.com), bv (bestvideow.com), gv (greenvideo.cc), gvvip (greenvideo.cc), iiilab (roar.iiilab.com), im1907 (im1907.top), jisuyun (jx.2s0.cn), jxm3u8 (jx.m3u8.tv), kedou (kedou.life), kit9 (apis.kit9.cn), kukutool (dy.kukutool.com), kuleu (api.kuleu.com), longzhu (hhlqilongzhu.cn), mizhi (api.98dou.cn), nologo (nologo.code24.top), odown (odown.cc), pv (parsevideo.com), qingqiu (api.hk0.cc), qingting (33tool.com), qzxdptools (tools.qzxdp.cn), ray (raydownloader.com), senjiexi (jiexi.789jiexi.icu), snapany (snapany.com), snapwc (snapwc.com), spapi (api.spapi.cn), veedmate (veedmate.com), vget (vget.xyz), videofk (videofk.com), vthreads (vthreads.top), wzjun (sd.wzjun.com), xcvts (api.xcvts.cn), xiaolvfang (xiaolvfang.com), xiazaitool (xiazaitool.com), xmflv (jx.xmflv.com), zanqianba (zanqianba.com). Common traits: <strong>need JS / forged random IP headers / some AES-encrypted parameters</strong> (<code>utils/aes.py</code>, <code>utils/ip.py</code>); 33 of 37 use <code>RandomIPGenerator</code> to forge <code>X-Forwarded-For</code>-style headers.</p>
+<h3 id="53-engine-level-capabilities-11-classes-originally-unimplemented">5.3 Engine-level capabilities: 11 classes originally unimplemented</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Capability</th>
+<th>Repository implementation</th>
+<th>Our approach</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Widevine DRM decryption</strong></td>
+<td><code>utils/cdm.py</code> + <code>modules/cdm/*.wvd</code> (3 device files) + pywidevine, used by playerpl / wittytv</td>
+<td>None</td>
+<td>Encrypted streams from those two sites are unobtainable</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Browser automation</strong></td>
+<td><code>utils/chromium.py</code> (DrissionPage), used by kuaishou / mgtv / xinpianchang / gvvip</td>
+<td>Hidden WebView + JS injection + network-layer stream grabbing (half a set)</td>
+<td>Sites needing taps/login/paging cannot be done</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>JS / WASM execution engine</strong></td>
+<td>Tencent's <code>vqq_ckey-*.js</code> + <code>ckey.wasm</code> (runs node); CCTV's <code>decrypt.js</code>; xmflv's <code>xiami_token.wasm</code>; YouTube's <code>jsinterp.py</code> + botguard</td>
+<td>All bypassed: Tencent via platform=11 old API, CCTV taking hls_url directly, YouTube via InnerTube</td>
+<td>No Plan B when bypassing fails</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>ffmpeg ecosystem</strong></td>
+<td><code>_downloadwithffmpeg</code>, <code>MergeCCTVTsFilesFFmpegCommand</code>, <code>RemuxCopyFFmpegCommand</code>, N_m3u8DL-RE</td>
+<td>✅ <strong>Done in round 3.3</strong>: <code>core/Ts2Mp4.java</code> pure-Java remux (H.264/AAC), output mp4 by default; unconvertible stays.ts, labeled honestly. <strong>Why not bundle ffmpeg</strong>: package 701KB→60–120MB per ABI, minSdk 13 voided, GPL source obligations, command-line build chain would need the NDK; <strong>N_m3u8DL-RE is.NET 8</strong> — no dotnet in the Termux repo, no CLR on device, cannot enter or run</td>
+<td>Resolved (HEVC/AC-3 still needs an external player)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>DASH separate audio/video download + merge</strong></td>
+<td><code>audio_download_url</code> / <code>audio_save_path</code> / <code>_downloadwithnaiveallinone</code>, used by bilibili and youtube</td>
+<td>✅ <strong>Done in round 3.3</strong>: <code>Extractor</code> hands DASH over as paired "video track + audio track" Media, <code>core/Mp4Mux.java</code> defragments + reorders sample tables → progressive mp4. <strong>Case-by-case comparison against real ffmpeg 9.0.2</strong> (<code>abuild/mux-test.sh</code>): 0 decode errors, video packet/frame counts identical, no moof in output</td>
+<td>Resolved (Bilibili 1080P+/4K downloadable; playback still needs a single track — WebView cannot play separate tracks)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Subtitles</strong></td>
+<td>iqiyi / tencent / <code>utils/hls.py</code> have subtitle parameters (<code>spcaptiontype</code>, <code>subtitle_format</code>)</td>
+<td>None</td>
+<td>No subtitle downloading</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Free proxy pool</strong></td>
+<td><code>freeproxy</code> + <code>ProxiflyProxiedSession</code> + <code>auto_set_proxies</code>, per-client toggle</td>
+<td>None</td>
+<td>No retreat when region/risk-control blocks (the YouTube situation is unsolvable)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Configurable invocation</strong></td>
+<td><code>-a</code> platform allowlist, <code>-c</code> per-client work_dir, <code>-r</code> arbitrary requests overrides (headers/proxies), <code>-t</code> per-client threads</td>
+<td>All hardcoded</td>
+<td>Users cannot change behavior</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Three separate cookie sets</strong></td>
+<td><code>default_search_cookies</code> / <code>default_parse_cookies</code> / <code>default_download_cookies</code></td>
+<td>Single cookie input</td>
+<td>"Download with account A, parse with account B" impossible</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Retries and session keeping</strong></td>
+<td><code>max_retries=5</code>, <code>maintain_session</code>, per-client configurable</td>
+<td>Only scattered 2–3 retries (e.g. Youku)</td>
+<td>Lower success rate on weak networks</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>CLI interactive terminal + MCP Server</strong></td>
+<td>videodl's click CLI (no args → interactive terminal); <code>mcp/server_local.py</code> (FastMCP, 2 tools: parsefromurl / download)</td>
+<td>Has <code>py/pikachu_dl.py</code> (Termux command-line shell), but no MCP</td>
+<td>Cannot be called directly by AI agents</td>
+</tr>
+</tbody>
+</table>
+<p>Three more honest notes:</p>
+<ul>
+<li><strong><code>search(keyword)</code> in the repository is an empty shell</strong> — <code>BaseVideoClient.search()</code> directly <code>raise NotImplementedError</code>, and <strong>none of the 70 clients overrides it</strong>. So "cross-site keyword search" is not something we lack; the repository itself never built it. (Our app's "search" uses Apple CMS collection sources, a different ecosystem.)</li>
+<li><strong><code>utils/smuggler.py</code> (BrightcoveSmuggler) is referenced by no client</strong> — defined but unwired.</li>
+<li><strong>The daily-check report generator</strong> (<code>scripts/daily_check_videodl.py</code>) is not ours — we <strong>consume</strong> its output (built-in snapshot + 6-channel online refresh + manual import), we do not generate it. No need to add.</li>
+</ul>
+<h3 id="54-already-implemented-for-comparison-and-remaining-list">5.4 Already implemented (for comparison) and remaining list</h3>
+<p><strong>18 site clients</strong> (at audit start): Bilibili, Douyin, Kuaishou, Youku, iQIYI, Tencent, YouTube (restricted), AcFun, Haokan Video, Quanmin K Ge, Huya, Pear Video, Zhihu, Pipixia, CCTV, Weibo, Liujianfang, Weishi. <strong>5 engine capabilities</strong>: HLS/segment downloading (home-grown <code>Hls.java</code>), parallel Range resume downloading, local anti-hotlink proxy + self-built playlists, WebView sniffing (DOM + network layer), player (hls.js + adaptive landscape + auto-next + seamless source switching). <strong>What we have that the repository does not</strong>: Apple CMS collection-source aggregation (9 sources + search/categories/details), Douban ratings, videodl daily-report consumption, the phone APK itself and its signing/packaging chain.</p>
+<p>Updated unimplemented list (round 28, 36 remaining). Chinese platforms (10, round 3.3 filled 5): C56 (API works but returns only a Sohu play-page address, needs one more hop; site half-dead), CCTV News (known approach: item_id → base64 → JSON; doable, medium effort), Leshi (tkey(ror32) and playJson verified locally with three dispatch tiers, but CDN <code>g3.letv.com</code> cuts connections locally and <code>bplay.g3proxy.letv.com</code> returns <strong>421</strong> → no final address, not listed), Meipai (custom sig, md5 pairwise-swapped; doable, low value), M1905 (site 403), Mingpao (local DNS unreachable, unverifiable), Rednote/Xiaohongshu (upstream daily report itself dead), Xigua (upstream dead), Xinpianchang (site 403 + upstream uses browser automation), Dongchedi (needs a_bogus signature; upstream dead). Overseas platforms (21) — local network unreachable, unverifiable even if written: ArteTV, ABC, BeaconTV, CCC, DailyMotion, FoxNews, Genius, IYF, KakaoTV, MYVIDEO.GE, NuVid, NewsPicks, Oriental Daily Malaysia, Player.pl, Reddit, Rutube, TBNUK, TED, Unity, WWE, Witty TV; Player.pl and Witty TV additionally need <strong>Widevine DRM decryption</strong> (another tier of effort). Why the "doable" ones were not done that round: CCTVNews / Leshi / Meipai / C56 are "doable but site half-dead or extremely low value"; the round's trade-off was to solidify <strong>9 mainstream sites + 7 generic-sniffing sites</strong> first (all device-verified playable) and leave medium-effort remainders for later, avoiding a pile of unverified additions at once.</p>
+<p>Round 29 update: site clients added CCTV News (EMAS signature) / Meipai (custom sig) / C56 → 30 dedicated + 7 generic = <strong>37/70</strong>, 33 remaining; C56's API returns only a Sohu play page and the real address finally came via <strong>aggregator fallback</strong> (aggregator/vget, plays at 960px) — incidentally proving the fallback chain works. Aggregator parsing: all 37 registered into CommonParsers, 6 usable locally, the rest 403/405/needing signature keys/needing a browser/dead. Watch history: continue-watching horizontal cards + progress bar + finished checkmark + auto-resume positioning. Skip intro/outro: per-show or default; intro auto-skips, outro counts as finished (with auto-next, goes straight to the next episode).</p>
+<h3 id="55-priority-suggestions-from-the-audit">5.5 Priority suggestions from the audit</h3>
+<table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Item</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td><strong>DASH audio/video merging</strong> (#5)</td>
+<td>Directly decides Bilibili 1080P+/4K and every DASH-only source</td>
+</tr>
+<tr>
+<td>P0</td>
+<td><strong>ffmpeg-style remux/merge</strong> (#4)</td>
+<td>Turns output from.ts into.mp4; can also do DASH merging (steadier than a hand-written fMP4 muxer)</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>Fill in 4 algorithm-known sites (Zuiyou, NetEase Open Courses, Yinyuetai, Mango TV)</td>
+<td>Algorithms ready, low cost</td>
+</tr>
+<tr>
+<td>P1</td>
+<td><strong>Three cookie sets + configurability</strong> (#8/#9)</td>
+<td>Hard need for membership/multi-account scenarios</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Widevine DRM (#1)</td>
+<td>Only 2 sites need it, and it is a sensitive capability; touch last</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>Browser automation (#2)</td>
+<td>WebView already covers half; diminishing returns</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>22 overseas sites</td>
+<td>Local network unreachable, unverifiable</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>37 aggregator parsers</td>
+<td>All third-party services, stability out of our control; if done, pick only the 3–5 steadiest</td>
+</tr>
+</tbody>
+</table>
+<p>(Both P0 items were subsequently completed in round 3.3, as recorded in §5.3.)</p>
+<h3 id="56-what-the-rest-of-auditmd-contains-round-log-summarized">5.6 What the rest of AUDIT.md contains (round log, summarized)</h3>
+<p>Rounds 30–121 of the audit are a per-round changelog rather than new capability analysis; in brief: minimum system lowered to Android 3.2 (API 13) with dex framework references checked against the official API 13 platform package (405 usable / 0 unregistered overreach) and a legacy-CSS generator for old kernels; an Android 7.1 "tap play, nothing happens" root-caused to <code>inset:0</code>; 10 VIP parse lines integrated, then lines becoming "sources" (TXNQ + platform-page auto-parsing); collection APIs measured and 6 sources added; player redesign + in-app updates via Gitee; repeated UI/text trims and releases 1.2–1.10; live TV made truly watchable (multi-source merge + on-device probing + deep probing, 1.15), CCTV channels via the CCTV official site, aggregator live-source collection pages, gesture fixes, live line memory and invalid-line cleanup, TVBoxOS-inspired live/player options; download feature set deleted wholesale (1.24) and later restored (3.3, with 5 more sites and pure-Java mux comparison); ijkplayer integrated then removed (3.5); source management replacing decryption plus a fresh UI (3.6.0/176) and TVBox spider integration (3.6.2/178). The detailed per-round entries, including the still-open items noted at round 120 (three cookie sets, overseas sites unreachable from the local network), remain in the source <code>AUDIT.md</code>.</p>
+</div></article><nav class="prevnext"><a href="/posts/p-28-zy-md-engineering.html"><span class="lbl">← PREV</span>ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle</a><a href="/posts/p-26-zhouyi-apps-unpacking.html" style="text-align:right"><span class="lbl">NEXT →</span>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-27-zy-video-engineering-notes.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

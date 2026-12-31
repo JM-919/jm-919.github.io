@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain · Nothing</title><meta name="description" content="Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-29-regservice-audit-supplement.html</p><span class="cat">Reverse Engineering</span><h1>RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain</h1><p class="meta">nothing · 2026-12-31 · 2,308 words · 12 min read · #Android #Privacy #Honor #ADB</p><div class="prose"><p>This post collects two supplementary audits that followed the main RegService privacy over-collection report: first, an audit of which system packages on the same device can safely be disabled over ADB; second, an inventory of the anti-fraud and anti-spam components that remained enabled after the disabling rounds and a reboot. The main report itself is published separately and is not repeated here.</p>
+<h2 id="part-1-system-package-disable-audit-ptp-an70--android-17">Part 1: System-package disable audit (PTP-AN70 / Android 17)</h2>
+<blockquote>
+<p>Audit time: 2026-12-30 02:05 +08:00
+Connection: <code>adb -s &lt;device-address&gt;</code> (address redacted)
+Data sources: the full <code>dumpsys package</code> output (127,287 lines) plus <code>pm list packages</code> and <code>ps -A</code>
+Current state: 410 packages in total = 300 system packages + 110 user packages; <strong>40 disabled (all system packages)</strong>, 0 user packages disabled
+This pass was static auditing and classification only; <strong>no package state was changed</strong>. Execution waits for a decision.</p>
+</blockquote>
+<h3 id="classification-criteria">Classification criteria</h3>
+<ul>
+<li><strong>Safe to disable</strong>: not a framework / provider / APEX module, no <code>PERSISTENT</code> flag, not required for boot, telephony, unlocking, or security, and no high-privilege shared UID such as <code>android.uid.system</code> — or, if it is a system app, purely an optional value-added service. Disabling loses only the corresponding extra feature (themes, quick apps, cloud drive, AI voice, and so on).</li>
+<li><strong>Do not disable</strong>: AOSP core framework / providers / APEX modules, modem / IMS / telephony stack, security / lock screen / payment / account systems, System UI / launcher / Settings, the input-method framework, Google Play services and WebView, and the push / caller-ID / weather components that are deliberately kept.</li>
+<li>All operations use the reversible <code>pm disable-user --user 0 &lt;package&gt;</code>, restored with <code>pm enable --user 0 &lt;package&gt;</code>. This affects only user 0 and does not touch the system partition.</li>
+</ul>
+<h3 id="a-can-be-disabled-further-recommended-in-batches-low-risk-28-packages">A. Can be disabled further (recommended in batches, low risk, 28 packages)</h3>
+<h4 id="a1-disable-first-resident-in-the-background-but-not-essential-10">A1. Disable first: resident in the background but not essential (10)</h4>
+<p>These packages currently have running processes; disabling them directly reduces background residency and privacy surface without affecting boot or calls:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Running state</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.aipluginengine</code></td>
+<td><code>/product_h/region_comm/china/app/AiPluginEngine</code></td>
+<td>RUN</td>
+<td>AI plug-in engine; voice / smart screen-recognition and other AI extras stop working</td>
+</tr>
+<tr>
+<td><code>com.hihonor.assistant</code></td>
+<td><code>/system/app/HihonorAssistant</code></td>
+<td>---</td>
+<td>Honor Assistant / smart suggestions on the minus-one screen</td>
+</tr>
+<tr>
+<td><code>com.hihonor.magicvoice</code></td>
+<td><code>/system/priv-app/MagicVoice</code></td>
+<td>RUN + BOOT</td>
+<td>Voice assistant / wake word (not basic telephony)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.voiceengine</code></td>
+<td><code>/product_h/region_comm/china/app/VoiceEngine</code></td>
+<td>RUN</td>
+<td>Speech-recognition engine, paired with magicvoice</td>
+</tr>
+<tr>
+<td><code>com.hihonor.health</code></td>
+<td><code>/product_h/region_comm/china/app/HnHealthApp</code></td>
+<td>RUN + BOOT</td>
+<td>Health app, with sports/health cloud sync</td>
+</tr>
+<tr>
+<td><code>com.hihonor.fitness.healthservice</code></td>
+<td><code>/system/priv-app/HealthService</code></td>
+<td>BOOT</td>
+<td>Health-data service</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hncloud</code></td>
+<td><code>/system/priv-app/HnCloud</code></td>
+<td>RUN + BOOT</td>
+<td>Honor cloud sync (cloud services / cloud backup); no more syncing once disabled</td>
+</tr>
+<tr>
+<td><code>com.hihonor.searchservice</code></td>
+<td><code>/system/priv-app/SearchService</code> (<code>android.uid.system</code>)</td>
+<td>RUN</td>
+<td>Desktop search / content-recommendation service; local and online search get weaker</td>
+</tr>
+<tr>
+<td><code>com.hihonor.search</code></td>
+<td><code>/system/priv-app/HonorSearch</code></td>
+<td>RUN</td>
+<td>Search entry point, paired with the above</td>
+</tr>
+<tr>
+<td><code>com.hihonor.quickengine</code></td>
+<td><code>/system/priv-app/QuickAppEngine</code></td>
+<td>RUN + BOOT</td>
+<td>Quick-app engine (some minus-one-screen / service cards depend on quick apps)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="a2-optional-value-added-services--recommendations-and-guides-12">A2. Optional value-added services / recommendations and guides (12)</h4>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.appmarket</code></td>
+<td><code>/system/priv-app/AppMarket</code></td>
+<td>App market no longer auto-updates / pushes (F-Droid / MT etc. already available)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.thememanager</code></td>
+<td><code>/system/priv-app/HnThemeManager</code></td>
+<td>Theme / wallpaper store; has <code>ACCESS_ADSERVICES_AD_ID</code> (advertising ID) enabled</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.upgradeguide</code></td>
+<td><code>/system/priv-app/HnUpgradeGuide</code></td>
+<td>System-upgrade guide / recommendation popups (<strong>does not affect OTA itself</strong>)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnstartupguide</code></td>
+<td><code>/system/priv-app/HnStartupGuide</code></td>
+<td>Boot guide / new-user tutorial</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnstandby</code></td>
+<td><code>/product_h/region_comm/china/app/HnStandby</code></td>
+<td>Standby suggestions / sleep-optimisation recommendations</td>
+</tr>
+<tr>
+<td><code>com.hihonor.gameassistant</code></td>
+<td><code>/system/priv-app/GameAssistant</code></td>
+<td>Game assistant / esports-mode overlay</td>
+</tr>
+<tr>
+<td><code>com.hihonor.game.kitserver</code></td>
+<td><code>/system/app/GameKit</code></td>
+<td>Game services framework</td>
+</tr>
+<tr>
+<td><code>com.hihonor.quickgame</code></td>
+<td><code>/system/app/QuickGame</code></td>
+<td>Quick-game mini-game entry point</td>
+</tr>
+<tr>
+<td><code>com.hihonor.aod</code></td>
+<td><code>/product_h/region_comm/china/app/HnAOD</code></td>
+<td>Always-on display (AOD); disable to save power</td>
+</tr>
+<tr>
+<td><code>com.hihonor.intelligentmessage</code></td>
+<td><code>/system/app/HnIntelligentMessage</code></td>
+<td>Smart SMS recognition / marketing cards</td>
+</tr>
+<tr>
+<td><code>com.hihonor.calendar</code></td>
+<td><code>/system/priv-app/Calendar</code></td>
+<td>System calendar app (the provider stays; a third-party calendar can replace it)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.instantonline</code></td>
+<td><code>/system/app/HnInstantOnline</code></td>
+<td>Tap-to-use / instant-launch service recommendations</td>
+</tr>
+</tbody>
+</table>
+<h4 id="a3-multi-device-collaboration--cross-device--iot-4-disable-if-the-ecosystem-is-unused">A3. Multi-device collaboration / cross-device / IoT (4, disable if the ecosystem is unused)</h4>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.synergy</code></td>
+<td><code>/system/app/Synergy</code> (<code>android.uid.system</code>)</td>
+<td>Multi-screen collaboration / super terminal; currently RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.nearby</code></td>
+<td><code>/system/app/HnNearby</code></td>
+<td>Nearby share / find-device proximity discovery; currently RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.smartiot</code></td>
+<td><code>/system/priv-app/SmartIot</code></td>
+<td>Smart-home / IoT device control</td>
+</tr>
+<tr>
+<td><code>com.hihonor.airlink</code></td>
+<td><code>/system/app/HnAirlink</code></td>
+<td>Honor AirLink cross-device connection</td>
+</tr>
+</tbody>
+</table>
+<h4 id="a4-built-in-entertainment--office-apps-2">A4. Built-in entertainment / office apps (2)</h4>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.honor.reader</code></td>
+<td><code>/product_h/region_comm/china/app/HonorReader</code></td>
+<td>Honor Reader</td>
+</tr>
+<tr>
+<td><code>com.honor.yoyocards</code></td>
+<td><code>/system/priv-app/HnYOYOCards</code></td>
+<td>YOYO suggestion cards</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>There are also 2 AI-model resident-process packages: <code>com.honor.aimm</code> (<code>PERSISTENT</code>, relatively large memory footprint) and <code>com.hihonor.brain</code> (already disabled). Because <code>com.honor.aimm</code> carries the <code>PERSISTENT</code> flag and is the model-management base, it goes into "evaluate carefully" below and is not recommended for the first round.</p>
+</blockquote>
+<h3 id="b-evaluate-carefully-benefit-and-risk-together-a-judgement-call-12-packages">B. Evaluate carefully (benefit and risk together; a judgement call, 12 packages)</h3>
+<p>These packages are coupled fairly deeply to specific features, or carry <code>PERSISTENT</code> / <code>BOOT_COMPLETED</code> / <code>android.uid.system</code>. <strong>They are not absolutely undisableable, but batch-disabling them in the first round is not recommended:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Risk point</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.honor.aimm</code></td>
+<td><code>PERSISTENT</code> + BOOT</td>
+<td>On-device AI model management (a <code>model_proc_0</code> process already exists); disabling may affect voice / screen recognition / Camera AI and may trigger system self-recovery</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hiview</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>System crash-log / diagnostics base (note: different from the already-disabled <code>hiviewpush</code>); disabling stops crash-log collection and some OEM services depend on it</td>
+</tr>
+<tr>
+<td><code>com.hihonor.msdp</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>Multi-sensor fusion service (motion / steps / posture); disabling may affect step counting / auto-rotate / raise-to-wake</td>
+</tr>
+<tr>
+<td><code>com.hihonor.dms</code></td>
+<td><code>/system/priv-app/dms</code> + RUN</td>
+<td>Device-management service, related to OTA / device attestation; disabling may affect system updates</td>
+</tr>
+<tr>
+<td><code>com.hihonor.dmsdp</code></td>
+<td><code>/system/app/HnDMSDP</code></td>
+<td>Device-management service extension; keep together with dms</td>
+</tr>
+<tr>
+<td><code>com.hihonor.detectrepair</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>Fault detection / self-repair, involved in system-stability maintenance</td>
+</tr>
+<tr>
+<td><code>com.hihonor.systemappsupdater</code></td>
+<td><code>/system/priv-app/SystemAppsUpdater</code></td>
+<td>Independent update channel for system apps; disabling stops some system apps updating from the server (OTA still goes through system update)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnpanpayservice</code></td>
+<td><code>/product_h/app/HnPanPayService</code></td>
+<td>Wallet / payment service; disabling affects NFC transit cards / access cards / payments</td>
+</tr>
+<tr>
+<td><code>com.hihonor.findmydevice</code></td>
+<td>BOOT + location permission</td>
+<td>Find-my-device (anti-theft); disabling means a lost device cannot be located</td>
+</tr>
+<tr>
+<td><code>com.hihonor.parentcontrol</code></td>
+<td>BOOT + location permission</td>
+<td>Parental controls / healthy phone use; related settings stop working</td>
+</tr>
+<tr>
+<td><code>com.hihonor.newcall</code></td>
+<td><code>/product_h/region_comm/china/app/NewCallSdk</code></td>
+<td>New-call / video-call SDK, related to VoLTE/VoNR value-added calling</td>
+</tr>
+<tr>
+<td><code>com.baidu.input_hihonor</code></td>
+<td>System input method (already disabled)</td>
+<td>Already disabled via <code>pm disable-user</code> plus the input-method whitelist; may revive after reboot and needs re-checking</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c-absolutely-do-not-disable-system-stability--security-floor-14-categories">C. Absolutely do not disable (system-stability / security floor, 14 categories)</h3>
+<p>Disabling any of the following may cause <strong>failure to boot, stuck boot animation, no signal, no calls, no networking, inability to unlock, inability to install apps, or broken system settings</strong>:</p>
+<ol>
+<li><strong>AOSP framework and core providers</strong>: <code>android</code>, <code>android.ext.services</code>, <code>com.android.providers.settings</code>, <code>com.android.providers.telephony</code>, <code>com.android.providers.contacts</code>, <code>com.android.providers.media.module</code>, <code>com.android.providers.downloads</code>, <code>com.android.externalstorage</code>, <code>com.android.documentsui</code>, <code>com.android.permissioncontroller</code>, <code>com.android.packageinstaller</code>, <code>com.android.intentresolver</code>, <code>com.android.credentialmanager</code>, <code>com.android.keychain</code>, <code>com.android.vending</code>, <code>com.android.shell</code></li>
+<li><strong>System UI / launcher / Settings / input-method framework</strong>: <code>com.android.systemui</code>, <code>com.hihonor.android.launcher</code>, <code>com.android.settings</code>, <code>com.hihonor.systemmanager</code>, <code>com.hihonor.systemserver</code>, <code>com.hihonor.controlcenter</code>, <code>com.hihonor.desktop.systemui</code>, <code>com.yuyan.pinyin.offline.release</code> (the input method in use)</li>
+<li><strong>Telephony / network stack</strong>: <code>com.android.phone</code>, <code>com.android.incallui</code>, <code>com.android.server.telecom</code>, <code>com.android.networkstack</code>, <code>com.android.networkstack.tethering</code>, <code>com.android.carrierconfig</code>, <code>com.android.cellbroadcastservice</code>, <code>com.android.cellbroadcastreceiver.module</code>, <code>com.android.mms.service</code>, <code>com.hihonor.mms</code>, <code>com.hihonor.id</code>, <code>com.qualcomm.qti.telephonyservice</code>, <code>com.qualcomm.qcrilmsgtunnel</code>, <code>org.codeaurora.ims</code>, <code>vendor.qti.imsdatachannel</code>, <code>com.qti.dpmserviceapp</code>, <code>vendor.qti.iwlan</code></li>
+<li><strong>Bluetooth / NFC / Wi-Fi / location</strong>: <code>com.android.bluetooth</code>, <code>com.android.nfc</code>, <code>com.android.location.fused</code>, <code>com.hihonor.lbs</code> (<code>android.uid.system</code>), <code>com.hihonor.bluetooth</code>, <code>com.android.wifi.dialog</code></li>
+<li><strong>Security / lock screen / biometrics / accounts</strong>: <code>com.hihonor.securityserver</code>, <code>com.hihonor.securitypluginbase</code>, <code>com.hihonor.deviceauth</code>, <code>com.hihonor.behaviorauth</code>, <code>com.hihonor.coauthservice</code>, <code>com.hihonor.secureime</code>, <code>com.hihonor.trustspace</code>, <code>com.hihonor.trustagent</code>, <code>com.hihonor.privatespace</code>, <code>com.hihonor.hncardcenter</code>, <code>com.hihonor.fido.uafclient</code>, <code>com.hihonor.hnasm</code>, <code>com.hihonor.google...</code>, etc.</li>
+<li><strong>Google base services</strong>: <code>com.google.android.gms</code>, <code>com.google.android.gsf</code>, <code>com.google.android.webview</code>, <code>com.google.android.configupdater</code>, <code>com.android.rkpdapp</code> (key attestation)</li>
+<li><strong>APEX modules and framework resources/overlays</strong>: every package under <code>/apex/...</code>, <code>/system/framework/...</code>, <code>/system/magic/...</code> overlays, <code>com.android.cts.*</code>, <code>com.android.modulemetadata</code>, <code>com.android.safetycenter.resources</code></li>
+<li><strong>Explicitly kept</strong>: <code>com.hihonor.android.pushagent</code> (the sole push channel), <code>com.hihonor.numberidentity</code> (caller identification), <code>com.hihonor.android.totemweather</code> (weather widget)</li>
+<li><strong>Already disabled privacy/telemetry core that must stay disabled</strong>: <code>com.hihonor.regservice</code>, <code>com.hihonor.autoinstallapkfrommcc</code>, <code>com.hihonor.android.AutoRegSms</code>, <code>com.hihonor.android.UEInfoCheck</code>, <code>com.hihonor.collect</code>, <code>com.hihonor.collectcenter</code>, <code>com.honor.datapulse</code>, <code>com.hihonor.awareness</code>, <code>com.hihonor.brain</code>, the <code>hiviewpush</code> other than <code>com.hihonor.android.pushagent</code>, <code>com.baidu.swan</code>, <code>com.hihonor.baidu.browser</code>, <code>com.baidu.input_hihonor</code></li>
+</ol>
+<h3 id="d-suggested-execution-order">D. Suggested execution order</h3>
+<p>To keep trimming while staying stable, run only the first 10 in A1, reboot, and observe for a day; if nothing breaks, run the 18 in A2+A3+A4 and reboot and observe again. Command template:</p>
+<pre><code class="language-bash">D=&lt;device-address&gt;
+for p in \
+  com.hihonor.aipluginengine com.hihonor.assistant com.hihonor.magicvoice \
+  com.hihonor.voiceengine com.hihonor.health com.hihonor.fitness.healthservice \
+  com.hihonor.hncloud com.hihonor.searchservice com.hihonor.search com.hihonor.quickengine; do
+  adb -s $D shell pm disable-user --user 0 "$p"
+done
+</code></pre>
+<p>Restore template:</p>
+<pre><code class="language-bash">adb -s $D shell pm enable --user 0 &lt;package&gt;
+</code></pre>
+<h2 id="part-2-remaining-anti-fraud--anti-spam-components-ptp-an70--android-17">Part 2: Remaining anti-fraud / anti-spam components (PTP-AN70 / Android 17)</h2>
+<blockquote>
+<p>Re-check time: 2026-12-30 03:30 +08:00
+Connection: <code>adb -s &lt;device-address&gt;</code> (address redacted; auto-scanned ports, one connected successfully)
+Disabled state after reboot: <strong>75</strong> packages (versus 76 before the reboot; only <code>com.baidu.input_hihonor</code> was pulled back up by the system input-method framework, and it has been disabled again → 76)
+The other 75 all stayed at <code>enabled=3</code>; the advertising / AI / upload switches all stayed at 0 (<code>TRANSPARENCY_MAIN_SWITCH</code> was reset to 1 by the system and has been set back to 0)
+System health: <code>sys.boot_completed=1</code>, network state <code>101</code>, carrier <code>IN_SERVICE</code>, all core and kept items online, no FATAL/ANR in logcat</p>
+</blockquote>
+<h3 id="a-remaining-anti-fraud-related-switches-settings-security-side-feature-switches">A. Remaining anti-fraud-related switches (settings; security-side feature switches)</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Current value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secure call_remote_anti_fraud_opened</code></td>
+<td><strong>1</strong></td>
+<td>Remote anti-fraud / cloud fraud-recognition master switch (the main remaining item)</td>
+</tr>
+<tr>
+<td><code>secure anti_peeping_main_space_switch</code></td>
+<td><strong>1</strong></td>
+<td>Anti-peeping (blocks designated sensitive apps' screens while another app is in the foreground)</td>
+</tr>
+<tr>
+<td><code>secure first_open_anti_peeping_switch</code></td>
+<td><strong>1</strong></td>
+<td>Anti-peeping first-run guide switch</td>
+</tr>
+<tr>
+<td><code>secure meeting_live_fake_detect_state</code></td>
+<td><strong>1</strong></td>
+<td>Meeting / livestream AI face-swap forgery detection</td>
+</tr>
+<tr>
+<td><code>global app_check_risk</code></td>
+<td><strong>1</strong></td>
+<td>App risk detection</td>
+</tr>
+<tr>
+<td><code>global mobile_signal_detector</code></td>
+<td><strong>1</strong></td>
+<td>Fake-base-station / signal-anomaly detection</td>
+</tr>
+<tr>
+<td><code>secure anti_fraud_safe_mode_strategy</code></td>
+<td>1</td>
+<td>Anti-fraud safe-mode strategy (a strategy value, not a switch)</td>
+</tr>
+<tr>
+<td><code>secure ai_*detect*</code> / <code>ai_scam_*</code> / <code>ai_human_transfer_switch</code></td>
+<td>0</td>
+<td>All turned off in the previous round; still 0</td>
+</tr>
+<tr>
+<td><code>secure anti_fraud_status</code> / <code>anti_fraud_super_protect_status</code></td>
+<td>0</td>
+<td>Were already 0</td>
+</tr>
+<tr>
+<td><code>global antifraud_remind</code> / <code>fraud_cloud_security_check</code> / <code>wifi_cloud_security_check</code></td>
+<td>0</td>
+<td>Were already 0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-enabled-anti-fraud--security-related-system-packages-23-matches-by-role">B. Enabled anti-fraud / security-related system packages (23 matches, by role)</h3>
+<h4 id="b1-directly-anti-fraud-related-could-be-turned-off-weigh-against-the-protection">B1. Directly anti-fraud-related; could be turned off (weigh against the protection)</h4>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.numberidentity</code></td>
+<td><code>/system/priv-app/NumberIdentity</code></td>
+<td><strong>The caller identification that is deliberately kept</strong> (includes <code>ONLINE_NUMBER_IDENTIFICATION</code> online number identification / yellow-pages updates; anti-fraud call marking depends on it)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.securityserver</code></td>
+<td><code>/system_ext/app/HnSecurityServer</code></td>
+<td>Security-centre service, including <code>HnFaceRecognizeService</code>, terms/privacy pages, and anti-fraud / security policy delivery; RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.securitypluginbase</code></td>
+<td><code>/system/app/HnSecurityPluginBase</code></td>
+<td>Security plug-in base; BOOT autostart</td>
+</tr>
+<tr>
+<td><code>com.hihonor.behaviorauth</code></td>
+<td><code>/system/app/HnBehaviorAuth</code></td>
+<td>Behavioural authentication / security checks</td>
+</tr>
+<tr>
+<td><code>com.hihonor.newcall</code></td>
+<td><code>/product_h/region_comm/china/app/NewCallSdk</code></td>
+<td>New-call SDK (<code>com.newcall</code>), includes call-content detection / AI call capabilities</td>
+</tr>
+<tr>
+<td><code>com.hihonor.detectrepair</code></td>
+<td><code>/system/priv-app/HnDetectRepair</code></td>
+<td>Fault detection / self-repair; <code>android.uid.system</code>, RUN</td>
+</tr>
+</tbody>
+</table>
+<h4 id="b2-account--lock-screen--device-security--do-not-disable-affects-lock-screen-payments-account-security">B2. Account / lock-screen / device security — <strong>do not disable</strong> (affects lock screen, payments, account security)</h4>
+<p><code>com.hihonor.deviceauth</code>, <code>com.hihonor.coauthservice</code>, <code>com.hihonor.trustagent</code>, <code>com.hihonor.trustcircle</code>, <code>com.hihonor.trustspace</code>, <code>com.android.safetycenter.resources</code>, <code>com.android.providers.blockednumber</code> (the blocked-number database)</p>
+<h4 id="b3-telephony--sms--communications-base--must-not-disable-disabling-directly-breaks-calls--sms--networking">B3. Telephony / SMS / communications base — <strong>must not disable</strong> (disabling directly breaks calls / SMS / networking)</h4>
+<p><code>com.android.incallui</code>, <code>com.android.mms.service</code>, <code>com.hihonor.mms</code>, <code>com.android.carrierconfig</code>, <code>org.codeaurora.ims</code>, <code>vendor.qti.imsdatachannel</code>, <code>com.os.callservice</code>, <code>com.android.calllogbackup</code>, <code>com.hihonor.newcall.overlay</code></p>
+<h4 id="b4-already-disabled-nothing-to-do">B4. Already disabled (nothing to do)</h4>
+<p><code>com.hihonor.android.AutoRegSms</code> (carrier auto-registration SMS)</p>
+<h3 id="c-notes">C. Notes</h3>
+<ul>
+<li>Caller identification (<code>com.hihonor.numberidentity</code>) is explicitly kept, and online anti-fraud call marking is part of that very package; turning cloud anti-fraud call recognition off completely means disabling that package too, or trading it against keeping caller identification.</li>
+<li><code>call_remote_anti_fraud_opened=1</code> is a pure switch: turning it off stops cloud remote anti-fraud recognition without affecting basic calls or local number marking.</li>
+<li>No new disabling was performed on any package above; the list is for a decision.</li>
+</ul>
+</div></article><nav class="prevnext"><a href="/posts/p-30-zy-projects-notes.html"><span class="lbl">← PREV</span>Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built</a><a href="/posts/p-28-zy-md-engineering.html" style="text-align:right"><span class="lbl">NEXT →</span>ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-29-regservice-audit-supplement.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>
