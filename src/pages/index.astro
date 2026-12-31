@@ -5,14 +5,27 @@ const posts = (await getCollection('posts')).sort((a,b)=>a.data.order-b.data.ord
 const cats = ['All', ...new Set(posts.map(p=>p.data.category))];
 const totalWords = posts.reduce((s,p)=>s+p.data.words,0);
 const fmt = (d:Date)=>d.toISOString().slice(0,10);
-const banner = [
-'███╗   ██╗ ██████╗ ████████╗██╗  ██╗██╗███╗   ██╗ ██████╗',
-'████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║██║████╗  ██║██╔════╝',
-'██╔██╗ ██║██║   ██║   ██║   ███████║██║██╔██╗ ██║██║  ███╗',
-'██║╚██╗██║██║   ██║   ██║   ██╔══██║██║██║╚██╗██║██║   ██║',
-'██║ ╚████║╚██████╔╝   ██║   ██║  ██║██║██║ ╚████║╚██████╔╝',
-'╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝',
-].join('\n');
+// Pixel-block banner: drawn as SVG rects (no font / SVG-text dependency, theme-colored via CSS fill)
+const GLYPHS = {
+  N:['10001','11001','10101','10011','10001','10001','10001'],
+  O:['01110','10001','10001','10001','10001','10001','01110'],
+  T:['11111','00100','00100','00100','00100','00100','00100'],
+  H:['10001','10001','10001','11111','10001','10001','10001'],
+  I:['11111','00100','00100','00100','00100','00100','11111'],
+  G:['01110','10001','10000','10111','10001','10001','01111'],
+};
+const word='NOTHING', cell=10, gap=6, lw=5*cell;
+let bannerPath='';
+[...word].forEach((ch,li)=>{
+  GLYPHS[ch].forEach((row,y)=>{
+    let run=0;
+    [...row+'0'].forEach((b,x)=>{
+      if(b==='1') run++;
+      else if(run){ const rx=li*(lw+gap)+(x-run)*cell; bannerPath+=`M${rx} ${y*cell}h${run*cell}v${cell}h${-run*cell}Z`; run=0; }
+    });
+  });
+});
+const bannerW=word.length*lw+(word.length-1)*gap, bannerH=7*cell;
 ---
 <Base active="home" statusFile="~/blog — index">
   <div class="boot">
@@ -22,7 +35,7 @@ const banner = [
   </div>
 
   <div class="welcome">
-    <svg class="banner-svg" viewBox="0 0 580 92" role="img" aria-label="NOTHING" preserveAspectRatio="xMidYMid meet">{banner.split('\n').map((line,i)=>(<text x="290" y={14+i*15} text-anchor="middle" textLength="570" lengthAdjust="spacingAndGlyphs">{line}</text>))}</svg>
+    <svg class="banner-svg" viewBox={`0 0 ${bannerW} ${bannerH}`} role="img" aria-label="NOTHING" preserveAspectRatio="xMidYMid meet"><path d={bannerPath}/></svg>
     <p class="ver"><b>NOTHING BLOG v2.0</b> — reverse engineering notes · felixdsh2.eu.cc</p>
     <p class="hint">welcome. type <code>help</code> in the command line below, or press <code>/</code> to focus it.</p>
   </div>
