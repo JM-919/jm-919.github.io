@@ -17,7 +17,7 @@ const personSchema = JSON.stringify({
   name: 'nothing',
   jobTitle: 'Reverse Engineer',
   url: SITE_URL,
-  sameAs: [GITHUB_URL, LINKEDIN_URL],
+  sameAs: [GITHUB_URL, LINKEDIN_URL].filter(Boolean),
   // Escape < so no value can ever close the inline <script> tag.
 }).replace(/</g, '\\u003c');
 ---

@@ -47,9 +47,11 @@ const navLinks = [
       <button class="nav-icon-link" type="button" id="search-open" aria-label="Search (Ctrl+K)">
         <SearchIcon />
       </button>
-      <a class="nav-icon-link" href={GITHUB_URL} aria-label="GitHub" target="_blank" rel="noopener">
-        <GitHubIcon />
-      </a>
+      {GITHUB_URL && (
+        <a class="nav-icon-link" href={GITHUB_URL} aria-label="GitHub" target="_blank" rel="noopener">
+          <GitHubIcon />
+        </a>
+      )}
       <a class="nav-icon-link" href="/rss.xml" aria-label="RSS feed">
         <RssIcon />
       </a>
