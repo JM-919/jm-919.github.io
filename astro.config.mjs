@@ -41,6 +41,12 @@ export default defineConfig({
   // v7 default ('jsx') strips spaces between inline elements, which corrupts
   // Pagefind's text extraction of adjacent spans (e.g. job titles + dates).
   compressHTML: true,
+  build: {
+    // Inline all component CSS into each page. The deploy syncs dist to the
+    // repo root as text files and previously missed _astro/*.css, which
+    // left the live header unstyled and its SVG icons unconstrained.
+    inlineStylesheets: 'always',
+  },
   markdown: {
     // Emit --astro-code-* variables instead of fixed hex colors, so code
     // blocks follow the active palette (defined in public/css/style.css).
