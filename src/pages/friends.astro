@@ -1,14 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import Layout from '../components/Layout.astro';
+import { formatPostDate, postSlug } from '../lib/posts';
+const posts=(await getCollection('blog')).filter(p=>!p.data.draft).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
 ---
-<Base title="Friends · Nothing" active="contact" statusFile="~/blog/friends">
-  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> cat ~/friends</div>
-  <section class="panel" style="max-width:680px">
-    <div class="panel-h"><span class="t">┤ FRIENDS ├</span><span class="r">neighbours on the same road</span></div>
-    <div class="panel-b kv">
-      <div><span class="k">GITHUB</span><a href="https://github.com/JM-919" target="_blank" rel="noopener">github.com/JM-919 ↗</a></div>
-      <div><span class="k">THIS SITE</span><a href="/">Nothing · felixdsh2.eu.cc</a></div>
-      <div><span class="k">SWAP LINKS</span>ping me via GitHub</div>
-    </div>
-  </section>
-</Base>
+<Layout title="Friends — Nothing" description="Code · Reverse Engineering · Always on the road" canonicalPath="/friends/">
+<main class="content-shell" data-pagefind-body><div class="section" style="max-width:var(--max);padding-inline:1.25rem;">
+<h1>Friends</h1><p><a href="https://github.com/JM-919">github.com/JM-919</a></p><p><a href="/">Nothing · felixdsh2.eu.cc</a></p><p>Swap links: ping me via GitHub.</p></div></main></Layout>

@@ -1,11 +1,24 @@
 import rss from '@astrojs/rss';
-import { getPosts } from '../lib/posts';
-export async function GET(context:any) {
-  const posts = await getPosts();
+import { getCollection } from 'astro:content';
+import type { APIContext } from 'astro';
+import { postSlug } from '../lib/posts';
+
+export async function GET(context: APIContext) {
+  const posts = (await getCollection('blog'))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
   return rss({
-    title: 'Nothing — Reverse Engineering Notes',
-    description: 'Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering.',
-    site: context.site,
-    items: posts.map(p => ({ title: p.data.title, description: p.data.desc, pubDate: p.data.date, link: `/posts/${p.data.slug}.html`, categories: [p.data.category, ...p.data.tags] })),
+    title: 'Nothing',
+    description:
+      'Code · Reverse Engineering · Always on the road',
+    site: context.site!,
+    items: posts.map((post) => ({
+      title: post.data.title,
+      description: post.data.description,
+      pubDate: post.data.date,
+      link: `/blog/${postSlug(post)}/`,
+    })),
+    customData: '<language>en-us</language>',
   });
 }

@@ -1,29 +1,17 @@
 ---
-import Base from '../layouts/Base.astro';
+import Layout from '../components/Layout.astro';
+import TypedLede from '../components/TypedLede.astro';
+import SkillsMarquee from '../components/SkillsMarquee.astro';
 ---
-<Base title="About · Nothing" active="about" statusFile="~/blog/about">
-  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> whoami</div>
-  <div class="grid2">
-    <section class="panel">
-      <div class="panel-h"><span class="t">┤ PROFILE ├</span><span class="r">whoami</span></div>
-      <div class="panel-b">
-        <div class="profile-name">nothing<span class="cursor"></span></div>
-        <div class="profile-role">Code · Reverse Engineering · Always on the road</div>
-        <p class="profile-bio">Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering. Ten long-form lab notebooks, 50,638 words, hashes and offsets included.</p>
-        <div class="kv" style="margin-top:8px">
-          <div><span class="k">POSTS</span><a href="/#posts">ls ~/posts →</a></div>
-          <div><span class="k">CONTACT</span><a href="/contact.html">ping →</a></div>
-        </div>
-      </div>
-    </section>
-    <section class="panel">
-      <div class="panel-h"><span class="t">┤ TOOLCHAIN ├</span><span class="r">~/tools</span></div>
-      <div class="panel-b kv">
-        <div><span class="k">DESKTOP</span>IDA Pro · Ghidra · x64dbg · WinDbg</div>
-        <div><span class="k">MOBILE</span>JADX · Frida · Smali · APKTool</div>
-        <div><span class="k">CRYPTO</span>RSA · ECDSA · AES-GCM · Keystore</div>
-        <div><span class="k">ENGINEERING</span>Python · C/C++ · PowerShell · WSL2</div>
-      </div>
-    </section>
-  </div>
-</Base>
+<Layout title="About — Nothing" description="Code · Reverse Engineering · Always on the road" canonicalPath="/about/">
+  <main class="content-shell" data-pagefind-body>
+    <div class="page-hero"><h1 class="visually-hidden">About</h1><TypedLede text="nothing@felixdsh2:~$ whoami — nothing, reverse engineer" /></div>
+    <div class="section" style="max-width: var(--max); padding-inline:1.25rem;">
+      <p>I'm <strong>nothing</strong>. I study how software behaves beneath the surface — from license checks and activation flows to the protection layers that obscure them.</p>
+      <p>My work spans Android apps, Windows installers and the occasional macOS binary. I recover program logic, follow runtime transformations, and separate useful semantics from obfuscation — then turn the findings into reproducible notes, algorithm prototypes and reversible patches.</p>
+      <p>Every post here is a lab notebook: targets, hashes, offsets and dead ends included. 10 posts · 50,638 words.</p>
+      <p>GitHub: <a href="https://github.com/JM-919">github.com/JM-919</a></p>
+    </div>
+    <SkillsMarquee />
+  </main>
+</Layout>

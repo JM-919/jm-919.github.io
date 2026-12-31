@@ -1,15 +1,30 @@
 {
-  "name": "nothing-blog",
+  "name": "astro-palette",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "A minimal Astro theme for personal sites and blogs",
+  "keywords": [
+    "astro",
+    "withastro",
+    "astro-theme",
+    "astro-template",
+    "blog"
+  ],
   "type": "module",
-  "version": "2.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "new": "node scripts/new-post.mjs"
+    "check": "astro check"
   },
   "dependencies": {
-    "astro": "^5.0.0",
-    "@astrojs/rss": "^4.0.0"
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "pagefind": "^1.5.2",
+    "typescript": "^6.0.3"
   }
 }

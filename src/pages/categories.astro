@@ -1,26 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-const posts=(await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
-const fmt=(d:Date)=>d.toISOString().slice(0,10);
-const cats=[...posts.reduce((m,p)=>m.set(p.data.category,(m.get(p.data.category)||0)+1),new Map())];
+import Layout from '../components/Layout.astro';
+import { formatPostDate, postSlug } from '../lib/posts';
+const posts=(await getCollection('blog')).filter(p=>!p.data.draft).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
 ---
-<Base title="Categories · Nothing" active="posts" statusFile="~/blog/categories">
-  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> ls ~/posts --group-by=category</div>
-  {cats.map(([c,n])=>(
-  <section class="panel">
-    <div class="panel-h"><span class="t">┤ {c} ├</span><span class="r">{n} posts</span></div>
-    <div class="tui-table">
-      {posts.filter(p=>p.data.category===c).map(p=>(
-        <a class="trow" href={`/posts/${p.data.slug}.html`}>
-          <span class="idx">[{String(posts.indexOf(p)+1).padStart(2,'0')}]</span>
-          <span class="date">{fmt(p.data.date)}</span>
-          <span class="title">{p.data.title}</span>
-          <span class="cat">{p.data.category}</span>
-          <span class="num">{p.data.words.toLocaleString()}</span>
-          <span class="num mins">{p.data.readMins}m</span>
-        </a>
-      ))}
-    </div>
-  </section>))}
-</Base>
+<Layout title="Categories — Nothing" description="Code · Reverse Engineering · Always on the road" canonicalPath="/categories/">
+<main class="content-shell" data-pagefind-body><div class="section" style="max-width:var(--max);padding-inline:1.25rem;">
+<h1>Categories</h1>{[...new Set(posts.flatMap(p=>p.data.tags))].map(t=><p><a href={`/tags/${t.toLowerCase().replace(/[^a-z0-9]+/g,"-")}/`}>#{t}</a></p>)}</div></main></Layout>
