@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ZY Music — A Standalone Kuwo Player Built with AIDE Pro · Nothing</title><meta name="description" content="A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-15-zy-music.html</p><span class="cat">Tech Notes</span><h1>ZY Music — A Standalone Kuwo Player Built with AIDE Pro</h1><p class="meta">nothing · 2026-12-31 · 2,322 words · 12 min read · #Android #Kuwo #Music Player #AIDE #ijkplayer</p><div class="prose"><h1 id="zy-music--an-aide-pro-buildable-project-v20">ZY Music — an AIDE Pro-buildable project (v2.0)</h1>
+<h2 id="features">Features</h2>
+<ul>
+<li>Search: songs (title/artist), audiobooks (book title/author)</li>
+<li>Playlist: add a single track or a whole page with "Add all"; play from the list, long-press to remove, previous/next, automatic continuation</li>
+<li>Quality: Standard 128k / High 320k / Lossless FLAC / Smooth AAC</li>
+<li>Batch download: choose the quality once for search results or the playlist, then download track by track with progress shown</li>
+<li>Lyrics: fetched automatically during playback, line-by-line highlighting with auto-scroll centering, toggled with "Lyrics/Collapse"</li>
+<li>Player: system <code>MediaPlayer</code> first, automatically falling back to ijkplayer (arm64 + armv7) on failure</li>
+<li>Covers: asynchronous loading + LRU cache</li>
+<li>Download location: on Android 10+, written via MediaStore to <code>Music/ZYMusic/</code> (no permission needed, visible system-wide)</li>
+</ul>
+<h2 id="directory-structure-eclipseant-style-natively-supported-by-aide">Directory structure (Eclipse/Ant style, natively supported by AIDE)</h2>
+<pre><code>AndroidManifest.xml         label=@string/app_name (ZY音悦)
+project.properties          target=android-33
+src/com/kw/music/
+    MainActivity.java       UI: search page / playlist page / lyric layer / playback bar
+    KuwoApi.java            APIs: song search, encrypted URL resolution, audiobook search, chapters, lyrics
+    KuwoCrypto.java         Kuwo mobi.s encryption (DES variant, key ylzsxkwm)
+    Player.java             Dual engine (MediaPlayer -&gt; ijkplayer fallback)
+    ImageLoader.java        Asynchronous cover loading
+res/layout/main2.xml        Main UI
+res/layout/item_song.xml    List item
+libs/x/ijkplayer.jar        ijk Java layer
+libs/x/arm64|armv7/*.so     ijk native libraries
+</code></pre>
+<h2 id="apis">APIs</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Song search</td>
+<td><code>http://search.kuwo.cn/r.s?all=&lt;kw&gt;&amp;ft=music&amp;itemset=web_2013&amp;client=kt&amp;pn=&lt;page&gt;&amp;rn=20&amp;rformat=json&amp;encoding=utf8</code></td>
+</tr>
+<tr>
+<td>Playback URL</td>
+<td><code>http://mobi.kuwo.cn/mobi.s?f=kuwo&amp;q=&lt;base64(DES(query))&gt;</code>, where <code>query=user=0&amp;corp=kuwo&amp;p2p=1&amp;type=convert_url_with_sign&amp;sig=0&amp;format=&lt;fmt&gt;&amp;br=&lt;br&gt;&amp;rid=&lt;rid&gt;</code></td>
+</tr>
+<tr>
+<td>Audiobook search</td>
+<td><code>http://tingshu.kuwo.cn/tingshu/api/search/Search?rn=10&amp;type=album&amp;version=8.5.6.1&amp;wd=&lt;kw&gt;&amp;pn=&lt;page&gt;&amp;kweexVersion=1.0.2</code></td>
+</tr>
+<tr>
+<td>Audiobook chapters</td>
+<td><code>https://search.kuwo.cn/r.s?stype=albuminfo&amp;...&amp;albumid=&lt;id&gt;&amp;pn=0&amp;rn=200</code></td>
+</tr>
+<tr>
+<td>Album search</td>
+<td><code>http://search.kuwo.cn/r.s?all=&lt;kw&gt;&amp;ft=album&amp;pn=&lt;page&gt;&amp;rn=20&amp;rformat=json&amp;encoding=utf8&amp;client=kt</code> (entries begin with <code>{'DC_TARGETID':</code>; after splitting, the leading quote must be restored)</td>
+</tr>
+<tr>
+<td>Album tracks</td>
+<td><code>http://search.kuwo.cn/r.s?stype=albuminfo&amp;albumid=&lt;id&gt;&amp;pn=0&amp;rn=200&amp;rformat=json&amp;encoding=utf8&amp;vipver=MUSIC_8.0.4.0&amp;client=kt</code> (parse <code>musiclist</code>; <code>musicrid</code> is the rid)</td>
+</tr>
+<tr>
+<td>URL fallback</td>
+<td><code>http://antiserver.kuwo.cn/anti.s?type=convert_url&amp;rid=&lt;rid&gt;&amp;format=mp3&amp;response=url</code> (fallback when the encrypted mobi channel fails; returns a plain-text direct link)</td>
+</tr>
+<tr>
+<td>Lyrics</td>
+<td><code>https://www.kuwo.cn/openapi/v1/www/lyric/getlyric?musicId=&lt;rid&gt;&amp;httpsStatus=1&amp;plat=web_www&amp;from=lrc</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="verified">Verified</h2>
+<ul>
+<li><code>KuwoCrypto</code> (Java) and the reference implementation (Python <code>kuwoutils</code>) produce byte-identical output for the same query</li>
+<li>Encrypted URL resolution tested live: "晴天" mp3 320; an audiobook mp3 256 / 1485s full chapter; a VIP-exclusive track aac 100 / 312s (the plaintext API only gives an 11s preview)</li>
+<li>The lyric API returns a line-by-line timeline (<code>lineLyric</code> + <code>time</code> in seconds)</li>
+<li>For FLAC, the server usually downgrades to aac, so the file extension is saved according to the actual returned <code>data.format</code></li>
+</ul>
+<h2 id="build">Build</h2>
+<pre><code class="language-bash">bash build.sh                 # output ZY音悦_v5.301.apk (versionCode 65 / 5.301)
+bash build.sh 自定义名.apk    # custom output filename
+</code></pre>
+<p>Pipeline: aapt2 compile/link → javac → typecheck/idcheck → d8 → pack zip (ijk native libraries) → zipalign → apksigner.
+Toolchain: <code>$HOME/opt/android-sdk</code> (build-tools 35.0.0 / platforms/android-35) and <code>$HOME/opt/jdk</code>;
+signing: <code>keys/kuwo.keystore</code> (alias <code>kuwo</code>).</p>
+<hr>
+<h1 id="zy-music--review-reference-protocol-and-conclusions">ZY Music — Review Reference (Protocol and Conclusions)</h1>
+<p>The project source is in the same directory: <code>src/</code>, <code>res/</code>, <code>libs/</code>, <code>AndroidManifest.xml</code>.
+This document records only <strong>protocol details and measured conclusions that cannot be read directly from the code</strong>, for review purposes.</p>
+<h2 id="1-the-original-target-apk-material-unmodified">1. The original target APK (material, unmodified)</h2>
+<p><code>../kwplayer_ar_kwmusic_m1.apk</code></p>
+<ul>
+<li>Package <code>cn.kuwo.player</code>, version 12.2.2.4 (versionCode 12224), targetSdk 33, armeabi (32-bit)</li>
+<li>15 dex files, 144 <code>.so</code> files, 225,536,015 bytes, original signature <code>CN=Kuwo</code>, md5 <code>8b0752ce130a2641bf9e517851ff9552</code></li>
+</ul>
+<p>Conclusion (already tested — do not repeat): after changing <code>PAY_MODE</code>/tier on the client side, the playback URL is still an 11.66-second placeholder; the real full audio goes through a signed anti-hotlink API that the client cannot obtain. <strong>So modifying the APK is a dead end</strong>, which is why the project switched to a standalone player.</p>
+<h2 id="2-usable-kuwo-apis-all-tested-live">2. Usable Kuwo APIs (all tested live)</h2>
+<h3 id="1-song-search-no-auth">1) Song search (no auth)</h3>
+<pre><code>http://search.kuwo.cn/r.s?all=&lt;kw&gt;&amp;ft=music&amp;itemset=web_2013&amp;client=kt&amp;pn=&lt;page&gt;&amp;rn=20&amp;rformat=json&amp;encoding=utf8
+</code></pre>
+<p>The response is in <strong>single-quoted dictionary style</strong> (not strict JSON), with fields <code>DC_TARGETID/NAME/ARTIST/ALBUM/DURATION/MINFO</code>.
+Note: <code>web_albumpic_short</code> / <code>web_artistpic_short</code> tested <strong>completely empty</strong>; covers cannot be taken from here.</p>
+<h3 id="2-playback-url-encryption-required-the-key-part">2) Playback URL (encryption required, the key part)</h3>
+<pre><code>http://mobi.kuwo.cn/mobi.s?f=kuwo&amp;q=&lt;base64(DES(query))&gt;
+query = user=0&amp;corp=kuwo&amp;source=kwplayer_ar_6.4.1.1_B_jiakong_vh.apk&amp;p2p=1
+        &amp;type=convert_url_with_sign&amp;sig=0&amp;format=mp3|aac&amp;br=128kmp3&amp;rid=&lt;rid&gt;
+</code></pre>
+<ul>
+<li><code>sig=0</code> is <strong>not verified</strong> by the server; anonymous access works</li>
+<li>Returns strict JSON: <code>{"code":200,"data":{"url","format","bitrate","duration","sig"}}</code></li>
+<li><code>duration&lt;=30</code> means a preview (common for VIP-exclusive tracks)</li>
+<li>Encryption implementation: <code>src/com/kw/music/KuwoCrypto.java</code> (DES variant, key <code>ylzsxkwm</code>); reference source at <code>../repos/musicapi-main/kuwoutils.py</code>; the Java and Python versions are <strong>byte-identical</strong> for the same query</li>
+</ul>
+<p>Measured quality:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format=mp3|aac&amp;br=128kmp3</code></td>
+<td>mp3 128</td>
+</tr>
+<tr>
+<td><code>format=mp3|aac&amp;br=320kmp3</code></td>
+<td>mp3 320</td>
+</tr>
+<tr>
+<td><code>format=mp3|aac&amp;br=192kmp3</code></td>
+<td>downgraded to mp3 128</td>
+</tr>
+<tr>
+<td><code>format=flac&amp;br=2000kflac</code></td>
+<td>real flac 2000 where licensed; otherwise downgraded to aac 48</td>
+</tr>
+<tr>
+<td><code>format=aac&amp;br=192kaac</code></td>
+<td>downgraded to aac 48</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-lyrics-no-auth">3) Lyrics (no auth)</h3>
+<pre><code>https://www.kuwo.cn/openapi/v1/www/lyric/getlyric?musicId=&lt;rid&gt;&amp;httpsStatus=1&amp;plat=web_www&amp;from=lrc
+</code></pre>
+<p>Returns a line-by-line timeline <code>data.lrclist[{lineLyric,time}]</code>, with <code>time</code> in seconds.</p>
+<h3 id="4-audiobooks-no-auth">4) Audiobooks (no auth)</h3>
+<pre><code>Search   http://tingshu.kuwo.cn/tingshu/api/search/Search?rn=10&amp;type=album&amp;version=8.5.6.1&amp;wd=&lt;kw&gt;&amp;pn=&lt;page&gt;&amp;kweexVersion=1.0.2
+Chapters https://search.kuwo.cn/r.s?stype=albuminfo&amp;loginUid=0&amp;loginSid=null&amp;prod=kwplayer_ar_9.1.7.0
+     &amp;bkprod=kwbook_ar_9.1.7.0&amp;corp=kuwo&amp;show_copyright_off=1&amp;mobi=1&amp;sortby=3&amp;iskwbook=1
+     &amp;albumid=&lt;albumId&gt;&amp;pn=0&amp;rn=200
+</code></pre>
+<p>Chapter fields: <code>musiclist[].{name,musicrid,duration}</code>, where <code>musicrid</code> is purely numeric.
+Playback still goes through item 2 above (using that numeric rid).</p>
+<h3 id="5-web-signed-apis-playlistscharts">5) Web signed APIs (playlists/charts)</h3>
+<p>Three things are required: the cookie <code>Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324</code> (issued by a GET to <code>https://bd.kuwo.cn/</code>), <code>Secret</code> (algorithm in <code>get_Secret</code> in <code>../repos/musicapi-main/node/kuwo.js</code>; Java implementation in <code>KuwoWeb.calcSecret</code>), and <code>csrf</code> (same value as the cookie).</p>
+<ul>
+<li>Recommended playlists <code>/api/www/rcm/index/playlist?id=rcm&amp;pn=1&amp;rn=20</code></li>
+<li>Playlist details <code>/api/www/playlist/playListInfo?pid=&lt;id&gt;&amp;pn=1&amp;rn=100</code></li>
+<li>Chart songs <code>/api/www/bang/bang/musicList?bangId=&lt;id&gt;&amp;pn=1&amp;rn=100</code></li>
+</ul>
+<p>(The chart-list API returns 404; the bangIds were probed: Hot 16, Rising 93, New 17, Classic 26, Western 22, Japanese/Korean 23, Pioneer 104, Bestselling 116, New Voices Recommended 103.)</p>
+<p><strong>Unsigned fallback</strong> (charts):</p>
+<pre><code>http://kbangserver.kuwo.cn/ksong.s?from=pc&amp;fmt=json&amp;pn=&lt;page-1&gt;&amp;rn=100&amp;type=bang&amp;data=content&amp;id=&lt;bangId&gt;&amp;isbang=1
+</code></pre>
+<p>Field names differ from the web version: it uses <code>id</code> instead of <code>rid</code>.</p>
+<h3 id="6-covers">6) Covers</h3>
+<p><code>music/musicInfo?mid=&lt;rid&gt;</code> → <code>albumpic</code> / <code>pic</code> / <code>albumid</code>.</p>
+<ul>
+<li><code>albumcover</code> domain = real album cover</li>
+<li><code>starheads</code> domain = artist avatar (for songs with <code>albumid=0</code>, Kuwo itself has no album)</li>
+<li>When <code>albumid&gt;0</code>, use <code>album/albumInfo?albumId=</code> to get the real album cover</li>
+</ul>
+<h2 id="3-the-pitfall-in-the-signing-algorithm-important">3. The pitfall in the signing algorithm (important)</h2>
+<p><code>f(t,e)</code> in <code>kuwo.js</code> makes <code>parseInt</code> degrade into scientific notation on very long digit strings.
+Java's direct <code>Long.parseLong</code> throws <code>NumberFormatException</code>.
+It must be implemented with JS semantics as <code>jsParseInt</code> / <code>jsToString</code> (see <code>KuwoWeb</code>), and verified against node with a fixed <code>Math.random</code>:</p>
+<pre><code>token=&lt;redacted&gt;
+JAVA=5414f8d2…fdd0165ec15
+JS  =5414f8d2…fdd0165ec15   ← byte-identical
+</code></pre>
+<h2 id="4-in-app-conventions">4. In-app conventions</h2>
+<ul>
+<li>Download directories: music <code>Music/ZYMusic</code>, audiobooks <code>Audiobooks/ZYAudio</code> (routed by <code>Song.audioBook</code>)</li>
+<li>Playback memory: <code>prefs pos: p_&lt;rid&gt;</code> (milliseconds); audiobook memory: <code>prefs book: i_&lt;albumId&gt;</code> (episode index)</li>
+<li>Separate lists: <code>prefs queue_song</code> / <code>queue_book</code>; <code>plTab</code> remembers the current tab</li>
+<li>Crash dump: <code>/sdcard/Android/data/com.kw.music/files/crash.txt</code></li>
+<li>Playback events: <code>/sdcard/Android/data/com.kw.music/files/play.log</code></li>
+</ul>
+<hr>
+<h1 id="changelog">Changelog</h1>
+<h2 id="v5302--2026-11-08">v5.302 — 2026-11-08</h2>
+<p>All changes relative to the previous repository version (5.301):</p>
+<ul>
+<li><strong>Notification/lock-screen pause did nothing</strong>: the media notification was attached to a MediaSession but lacked a <code>MediaSession.Callback</code>; <code>onPlay/onPause/onSkipToNext/onSkipToPrevious/onStop/onSeekTo</code> have been added and wired into playback control; media keys tested working both ways, PLAYING → PAUSED → PLAYING</li>
+<li><strong>Search fix</strong>: first-page results were not written into the list after parsing, so it forever showed "Loaded 0 items"</li>
+<li><strong>Search optimization</strong>: when the keyword exactly matches an artist, only that artist's own works are returned (including duets), with no covers mixed in; no match falls back to normal search</li>
+<li><strong>Album search</strong>: an "Album" tab next to Songs, <code>ft=album</code> search (fixing the segmented parse dropping the first field); tapping an album opens its track list</li>
+<li><strong>Lyric stability</strong>: local cache → Kuwo openapi → LRCLIB (best chosen by duration) → search to determine rid; placeholder shown when there are no lyrics</li>
+<li><strong>Overlapping-audio fix</strong>: <code>Player.release</code> split into independently fault-tolerant stop/reset/release + a global single instance + stopping the old track as soon as a new one starts</li>
+<li><strong>URL fallback</strong>: when mobi fails, automatically goes through antiserver</li>
+<li><strong>Slimming</strong>: removed the LX music-source runtime (QuickJS/pump) and the custom book-source module; package size 5.11MB → 3.67MB</li>
+</ul>
+<h2 id="v5301-notification-control-fix--2026-11-08-round-three">v5.301 notification-control fix — 2026-11-08 (round three)</h2>
+<ul>
+<li><strong>Notification/lock-screen pause did nothing</strong>: the media notification was attached to a MediaSession, but <code>MediaSession.Callback</code> was never set, and on Android 13+ the notification card and lock-screen buttons go through the session callback, so taps had no effect. The <code>onPlay/onPause/onSkipToNext/onSkipToPrevious/onStop/onSeekTo</code> callbacks have been added and wired into the main UI's playback control; media keys tested working both ways, PLAYING → PAUSED → PLAYING.</li>
+</ul>
+<h2 id="v5301-remake--2026-11-08-round-two">v5.301 remake — 2026-11-08 (round two)</h2>
+<ul>
+<li><strong>Search fix</strong>: first-page results were not written into the list after parsing, leaving it forever at "Loaded 0 items"; fixed</li>
+<li><strong>Search optimization</strong>: when the keyword exactly matches an artist (Chinese/English name fully identical), only that artist's own works are returned (including duets), no longer mixing in covers/other people's versions; words that match no artist fall back to normal search</li>
+<li><strong>Album search</strong>: new "Album" tab next to Songs; <code>ft=album</code> search (fixing the parse bug where segmentation dropped the first field); tapping an album opens its track list (the <code>musiclist</code> from <code>stype=albuminfo</code>, with all tracks)</li>
+<li><strong>Lyric stability</strong>: local cache (<code>files/lyrics/&lt;rid&gt;.lrc</code>) → Kuwo openapi → LRCLIB (<code>syncedLyrics</code>, best chosen by duration) → Kuwo search to determine rid; shows "No lyrics yet" when none can be obtained</li>
+<li><strong>Overlapping playback fix</strong>: <code>Player.release()</code> split into independently fault-tolerant stop/reset/release; added a global single-instance constraint; starting URL resolution for a new song/chapter immediately releases the old player, so switching songs/books no longer sounds simultaneously</li>
+<li><strong>URL fallback</strong>: when the encrypted mobi channel fails, automatically goes through antiserver, which returns a plain-text direct link</li>
+<li><strong>Slimming</strong>: removed the LX custom music-source runtime (QuickJS + <code>libqjspump</code>) and the custom book-source module, cleaning out the native libraries/resources; package size 5.11MB → 3.67MB</li>
+</ul>
+<h2 id="v5301--2026-11-08">v5.301 — 2026-11-08</h2>
+<p>All updates since v5.3:</p>
+<h3 id="local-music">Local music</h3>
+<ul>
+<li>New "Local" mode: scans the system media library; tap to play directly</li>
+<li>When playing local songs, embedded tags are read automatically: cover (<code>MediaMetadataRetriever</code>, covering MP3/M4A/FLAC), embedded lyrics (ID3 USLT / FLAC LYRICS / MP4 ©lyr, parsed as LRC and shown scrolling)</li>
+<li>Missing title/artist/album are filled from embedded tags; with no embedded lyrics, falls back to an online lyric search by "artist title"</li>
+</ul>
+<h3 id="sleep-timer">Sleep timer</h3>
+<ul>
+<li>"Timer" on the playback page: 15 / 30 / 60 / 90 minutes or a custom 1–720 minutes, with a live countdown that pauses at zero</li>
+</ul>
+<h3 id="audiobook-sources">Audiobook sources</h3>
+<ul>
+<li>Book-source management: add (<code>{kw}</code>/<code>{page}</code>/<code>{albumId}</code> templates), switch, delete, restore built-in, two-level dialogs</li>
+<li>"Check for built-in source updates" re-fetches endpoints from the repository's <code>booksrc.json</code>, so a dead built-in source can be repaired remotely</li>
+<li>"Test current source" actually runs one search and reports three kinds of failure (empty response / format mismatch / parsed as 0 items)</li>
+</ul>
+<h3 id="music-sources-lx-custom-source-runtime">Music sources (LX custom-source runtime)</h3>
+<ul>
+<li>Introduced the QuickJS engine + a self-compiled thin shell <code>libqjspump.so</code> (<code>JS_ExecutePendingJob</code> resolved from the engine library, so async/await lands reliably)</li>
+<li>Implemented the <code>lx</code> bridge per the lx-music-mobile contract (<code>EVENT_NAMES</code>/<code>on</code>/<code>send</code>/<code>request</code>/<code>utils</code>)</li>
+<li>16 built-in LX music sources (assets/lx), with support for importing new sources, switching, deleting, restoring built-ins, and checking all for updates (GitHub via an accelerator prefix chain)</li>
+<li><strong>Wired into playback URL resolution</strong>: the current source takes priority, and on success the subtitle shows "· Music source"; any failure automatically falls back to built-in Kuwo without affecting playback</li>
+<li>Full-chain observability: source loading, success/failure of every URL resolution, cover source, and lyric line count are all written to <code>lx.log</code>; the card shows the last resolution result</li>
+</ul>
+<h3 id="other">Other</h3>
+<ul>
+<li>URL resolution/download progress is now shown in a global status bar (visible on any page)</li>
+<li>Multiple out-of-bounds guards: book sources/music sources/playback queue/chapter list access all get empty-list and bounds checks</li>
+</ul>
+<hr>
+<p>The following is the historical version record:</p>
+<h2 id="v53--2026-11-06">v5.3 — 2026-11-06</h2>
+<ul>
+<li>The fourth top tab changed from "Mine" back to "Downloads"</li>
+<li>Download progress visible: <code>stream</code> gained a byte-level callback, refreshing the percentage in real time from <code>Content-Length</code></li>
+<li>New top global status bar; download/batch-download progress is visible on any page (auto-collapses after 6 seconds)</li>
+</ul>
+<h2 id="v52--2026-11-06">v5.2 — 2026-11-06</h2>
+<ul>
+<li>Removed the "Play" button from the Favorites page, keeping "Add all" and "Download all"</li>
+</ul>
+<h2 id="v51--2026-11-06">v5.1 — 2026-11-06</h2>
+<ul>
+<li>Removed the duplicate floating-window toggle on the "Mine" page, keeping only the one at the top of the playback page</li>
+<li>The floating-window button shows its state: Floating window / Floating window On / Floating window No permission</li>
+</ul>
+<h2 id="v50--2026-11-06">v5.0 — 2026-11-06</h2>
+<ul>
+<li>Fixed the white screen on startup: <code>ClassCastException</code> from casting <code>ImageButton</code> to <code>Button</code></li>
+<li>Also fixed two more type mismatches of the same kind, <code>btnNext</code> and <code>sb</code></li>
+<li>Added pre-build static checks <code>typecheck.py</code> (control-type consistency) and <code>idcheck.py</code> (id references/zombie controls)</li>
+</ul>
+<h2 id="v49--2026-11-06">v4.9 — 2026-11-06</h2>
+<ul>
+<li>Bottom playback bar slimmed down: only cover, song title, play, next, and a 3dp read-only progress bar; tapping the whole bar opens the playback page</li>
+<li>Play/next changed to 48dp vector icon buttons, meeting tappable-size requirements</li>
+<li>Previous, lyrics, list, and other operations all moved into the playback page</li>
+<li>Deleted the standalone lyric page that duplicated the playback page (lyrics are now shown only on the playback page)</li>
+<li>Floating-window toggle moved to the top of the playback page (the detail-page toggle was also removed)</li>
+</ul>
+<h2 id="v48--2026-11-06">v4.8 — 2026-11-06</h2>
+<ul>
+<li>Fixed the floating bar being undraggable: child icons were stealing touch events; changed to the parent container intercepting with <code>onInterceptTouchEvent</code></li>
+<li>Snapping changed to a 180ms animated transition: left quarter snaps left, right quarter snaps right, middle stays in place</li>
+</ul>
+<h2 id="v47--2026-11-06">v4.7 — 2026-11-06</h2>
+<ul>
+<li>Play/pause/previous/next/close all changed to vector icons, no longer depending on system font symbols</li>
+<li>No longer changes child View visibility while dragging, eliminating drag stutter</li>
+</ul>
+<h2 id="v46--2026-11-06">v4.6 — 2026-11-06</h2>
+<ul>
+<li>Floating bar half-hides at the edge (only 26dp showing); tap to slide out</li>
+<li>Dynamic-island style: collapsed by default, tap to expand, auto-retracts after 6 seconds</li>
+<li>Added media notification (<code>MediaSession</code> + <code>MediaStyle</code>): playback can be controlled from the lock screen and notification shade</li>
+</ul>
+<h2 id="v45--2026-11-06">v4.5 — 2026-11-06</h2>
+<ul>
+<li>Fixed the bottom playback bar still showing when the playback page was open, giving two sets of controls</li>
+<li>Added a background floating bar (<code>SYSTEM_ALERT_WINDOW</code>)</li>
+</ul>
+<h2 id="v44--2026-11-06">v4.4 — 2026-11-06</h2>
+<ul>
+<li>Added auto-update: reads this repository's <code>update.json</code>, downloads in-app, and installs via <code>PackageInstaller</code></li>
+<li>Added a Downloads page: download records (format/bitrate/size/time) and direct directory access</li>
+<li>Music and audiobook download directories separated: <code>Music/ZYMusic</code>, <code>Audiobooks/ZYAudio</code></li>
+<li>Fixed a concurrent-modification crash when backfilling chart data (<code>ConcurrentModificationException</code>)</li>
+<li>Chart API gained an unsigned fallback channel</li>
+</ul>
+</div></article><nav class="prevnext"><a href="/posts/p-14-zy-archive.html"><span class="lbl">← PREV</span>ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support</a><a href="/posts/p-16-xuanao-zhouyi-algorithms.html" style="text-align:right"><span class="lbl">NEXT →</span>Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-15-zy-music.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">18 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

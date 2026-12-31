@@ -1,0 +1,388 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes · Nothing</title><meta name="description" content="Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-11-tvbox-build.html</p><span class="cat">Tech Notes</span><h1>Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes</h1><p class="meta">nothing · 2026-12-31 · 2,731 words · 14 min read · #Android #TVBox #Termux #Gradle</p><div class="prose"><p>On this machine (aarch64 Android / Termux: JDK 21.0.1 + Gradle 8.14 + aarch64 build-tools 35.0.0), two installable, release-signed APKs were built from 1:1 clones of the upstream repositories. The upstream TVBoxOS <code>README.md</code> mainly documents the JSON subscription/config interface format with examples, so it is not reproduced here; this post merges the build delivery report with the detailed build-adaptation notes for the <code>termux-agp8-build</code> branch.</p>
+<h2 id="1-tvboxos-tv-version">1. TVBoxOS (TV version)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upstream</td>
+<td><a href="https://github.com/q215613905/TVBoxOS">https://github.com/q215613905/TVBoxOS</a> @ <code>ab11d289e09963a9daf65ca7f6b7a9a8cbe184e1</code> (main branch, full history + the dev/file_transfer/oldTv branches)</td>
+</tr>
+<tr>
+<td>Source</td>
+<td><code>TVBoxOS/</code>, adaptation branch <code>termux-agp8-build</code> (2 commits, 12 files, <strong>zero changes to business source code or resources</strong>)</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><code>TVBox_release-java64.apk</code> (20,527,573 bytes)</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td><code>6eaa40f03864fbacac51cc306685a0fcf274a1fc499411a3265f93107473a911</code></td>
+</tr>
+<tr>
+<td>Package / version</td>
+<td><code>com.github.tvbox.osc.jun</code> / versionCode 1 / versionName 1.0.0</td>
+</tr>
+<tr>
+<td>SDK</td>
+<td>compileSdk 33 (Android 13) / targetSdk 28 / minSdk 21 (java64)</td>
+</tr>
+<tr>
+<td>ABI</td>
+<td>arm64-v8a</td>
+</tr>
+<tr>
+<td>Entry point</td>
+<td><code>com.github.tvbox.osc.ui.activity.HomeActivity</code> (LAUNCHER + LEANBACK_LAUNCHER)</td>
+</tr>
+<tr>
+<td>Signing</td>
+<td>CN=TVBox Local Build, SHA-256 <code>ca6d47b9a37f84d23e0e37170f9c86dfef344e090c8521a30d182501c28ae52f</code></td>
+</tr>
+<tr>
+<td>Verification</td>
+<td><code>apksigner verify</code> passed; <code>zipalign -c 4</code> passed</td>
+</tr>
+<tr>
+<td>Device status</td>
+<td>Installed (<code>com.github.tvbox.osc.jun</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Build command: <code>gradle assembleJava64Release</code>
+Adaptation notes: <code>TVBoxOS/BUILD-ADAPTATIONS.md</code> (merged into §7 below)</p>
+<h3 id="key-build-adaptations-all-at-the-build-system-layer-no-business-code">Key build adaptations (all at the build-system layer, no business code)</h3>
+<ol>
+<li><strong>AGP 7.2.2 -&gt; 8.7.3</strong>: this machine runs JDK 21 + Gradle 8.14, and the old AGP cannot run on it. The DSL renames come with it: <code>compileSdkVersion</code>→<code>compileSdk</code>, <code>lintOptions</code>→<code>lint</code>, <code>packagingOptions</code>→<code>packaging</code>, plus a new <code>namespace</code>.</li>
+<li><strong>pyramid/Chaquopy removed</strong>: that module's <code>buildPython</code> points at a Windows path and cannot be built on this machine; the java-series variants never depended on it anyway.</li>
+<li><strong>loadsir coordinate fix</strong>: <code>com.kingja:loadsir:1.3.8</code> 404s on every Maven source (a legacy wrong coordinate from the JCenter era) → <code>com.kingja.loadsir:loadsir:1.3.8</code>.</li>
+<li><strong>Room 2.3.0 -&gt; 2.4.3 + an empty <code>org.sqlite</code> stub</strong>: Room's verifier <code>clinit</code> bare-calls <code>SQLiteJDBCLoader.initialize()</code>, while sqlite-jdbc bundles a glibc native library; on bionic, dlopen inevitably misses <code>libc.so.6</code> → the build crashes. Verified by decompilation (2.3.0/2.4.3/2.5.2/2.6.1 all behave this way), the fix is to exclude <code>org.xerial:sqlite-jdbc</code> and write a hand-made empty stub (<code>app/processor-libs/</code>), so Room takes its official <code>catch(Exception)</code> downgrade path (skipping SQL verification, which does not affect code generation).</li>
+<li><strong>Transitive R restored</strong>: AGP 8 defaults to <code>nonTransitiveRClass=true</code>, but the upstream code references exoplayer-ui library resources through the main project's R (<code>R.drawable.exo_icon_*</code>) → set <code>android.nonTransitiveRClass=false</code>.</li>
+<li><strong>xmlpull excluded</strong>: the kxml2/xpp3 jars bundle <code>org.xmlpull.v1</code> <strong>program classes</strong>, which conflict with the Android platform's built-in library classes; the new R8 rejects "library class implements program class" → exclude them (the platform ships its own implementation, behavior unchanged).</li>
+<li><strong>R8 missing_rules</strong>: missing-class warnings for xstream's optional parser family (dom4j/jdom/jettison/xom/cglib/joda/awt…); the <code>-dontwarn</code> list auto-generated by R8 itself is used.</li>
+<li><strong>Local toolchain</strong>: <code>android.aapt2FromMavenOverride</code> points at the aarch64 build of aapt2 (AGP downloads x86_64); <code>-Djdk.lang.Process.launchMechanism=FORK</code> (bionic's default spawn mechanism gives <code>error=13</code>); <code>-Duser.home</code> / <code>-Djava.io.tmpdir</code> / <code>ANDROID_USER_HOME</code> (bionic's <code>/data</code> and <code>/tmp</code> are not writable).</li>
+</ol>
+<hr>
+<h2 id="2-mobilebox-phone-version">2. MobileBox (phone version)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Upstream</td>
+<td><a href="https://github.com/Hululu007/MobileBox">https://github.com/Hululu007/MobileBox</a> @ <code>5717dea314738474c04ba3bb8b6e469b0f4560cd</code> (main, full history)</td>
+</tr>
+<tr>
+<td>Tech stack</td>
+<td>Kotlin + Jetpack Compose + Material 3 + Hilt + Media3 (ExoPlayer) + DataStore; 46 Kotlin files / 14.2k lines</td>
+</tr>
+<tr>
+<td>Source</td>
+<td><code>MobileBox/</code>, adaptation branch <code>termux-agp8-build</code> (2 commits, <strong>4 files</strong>, zero business-source changes)</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td><code>MobileBox-release.apk</code> (18,182,977 bytes)</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td><code>d57817c77dd277ce1c1222ee853255bd32e0992978681b928b21eb6374d45694</code></td>
+</tr>
+<tr>
+<td>Package / version</td>
+<td><code>com.damon.mobilebox</code> / versionCode 1 / versionName 1.0.0</td>
+</tr>
+<tr>
+<td>SDK</td>
+<td>compileSdk 34 / targetSdk 34 / minSdk 24</td>
+</tr>
+<tr>
+<td>ABI</td>
+<td>arm64-v8a, armeabi-v7a, x86, x86_64</td>
+</tr>
+<tr>
+<td>Entry point</td>
+<td><code>com.damon.mobilebox.ui.main.MainActivity</code> (LAUNCHER, <code>screenOrientation=portrait</code>, supportsPictureInPicture)</td>
+</tr>
+<tr>
+<td>Features</td>
+<td><code>android.hardware.touchscreen</code> (required), <code>android.hardware.screen.portrait</code></td>
+</tr>
+<tr>
+<td>Signing</td>
+<td>CN=MobileBox Local Build, SHA-256 <code>fe4562501275933342ce81ebefba0ad82b9cdef414c0f781e6fb68b75f8b3c62</code></td>
+</tr>
+<tr>
+<td>Verification</td>
+<td><code>apksigner verify</code> passed; <code>zipalign -c 4</code> passed</td>
+</tr>
+<tr>
+<td>Device status</td>
+<td>Installed (<code>com.damon.mobilebox</code>), launches without crashing (no FATAL/AndroidRuntime in logcat)</td>
+</tr>
+</tbody>
+</table>
+<p>Build command: <code>gradle assembleRelease</code> (5m38s, including lintVital)
+Adaptation notes: <code>MobileBox/BUILD-ADAPTATIONS.md</code></p>
+<h3 id="key-build-adaptations">Key build adaptations</h3>
+<ol>
+<li><strong>AGP 8.4.2 -&gt; 8.7.3</strong>: required by the JDK 21 + Gradle 8.14 combination. Kotlin / KSP / Compose compiler / Hilt / Media3 <strong>all stay at their upstream versions</strong>, and the version catalog is byte-for-byte identical to upstream (only the one AGP line differs).</li>
+<li><strong>Proper release signing config</strong>: a new <code>signingConfigs.release</code> (key outside the repo, in <code>keystore/</code>) replaces upstream's debug key; <code>isMinifyEnabled = false</code> keeps the upstream value (Compose/Hilt R8 rules are demanding, and there is no verification sample on this machine).</li>
+<li><strong>Local toolchain</strong>: same as the TVBoxOS build (aapt2 override / FORK mechanism / user.home / tmpdir / vfs.watch off).</li>
+<li><strong>SDK platform</strong>: the official <code>platform-34-ext7_r03.zip</code> was installed by hand (this machine's cmdline-tools has no sdkmanager).</li>
+<li><strong>Version catalog fix</strong>: compose-series artifacts must <strong>not</strong> carry a <code>version.ref</code> (they are constrained by compose-bom) — adding one by mistake requests nonexistent coordinates (e.g. <code>androidx.compose.ui:ui:2024.09.02</code> 404s on every source). This was a pitfall hit and fixed during this build, recorded in commit <code>1e2c7d4</code>.</li>
+</ol>
+<h3 id="on-device-verification-virtual-display-9602100">On-device verification (virtual display 960×2100)</h3>
+<ul>
+<li>Launches without crashing; the home screen renders completely: "Tap to configure subscription ▾" + search at the top; an empty-state guide "No TVBox subscription source configured yet" + a "Configure TVBox subscription" button; five tabs at the bottom (Home / Categories / Live / Settings / Mine).</li>
+<li>The subscription configuration page is fully functional: a subscription URL input (supporting single-warehouse / multi-warehouse urls / Base64 / AES), paste, one-tap fetch-and-sync, the site list, and Done.</li>
+<li>First launch is an empty-source guide state (1:1 upstream behavior: no subscription source is built into the code; the user must enter a subscription URL).</li>
+</ul>
+<hr>
+<h2 id="3-signing-keys">3. Signing keys</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Alias</th>
+<th>Password (store/key)</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keystore/tvbox-release.jks</code></td>
+<td>tvbox</td>
+<td><em>(redacted)</em></td>
+<td>TVBoxOS release</td>
+</tr>
+<tr>
+<td><code>keystore/mobilebox-release.jks</code></td>
+<td>mobilebox</td>
+<td><em>(redacted)</em></td>
+<td>MobileBox release</td>
+</tr>
+</tbody>
+</table>
+<p>RSA 2048 / SHA384withRSA / 10000-day validity. <strong>The keys live outside the repositories and are not under version control.</strong>
+Later upgrades must use the same key and the same applicationId, otherwise install-over is impossible.</p>
+<hr>
+<h2 id="4-deliverables">4. Deliverables</h2>
+<pre><code>/storage/emulated/0/KB/03_Android_APK/TvBox/
+├── TVBoxOS/                     # TV source (main = upstream 1:1; termux-agp8-build = local adaptations)
+│   ├── BUILD-ADAPTATIONS.md
+│   └── app/processor-libs/      # empty stub for the Room verifier (with source)
+├── MobileBox/                   # phone source (main = upstream 1:1; termux-agp8-build = local adaptations)
+│   └── BUILD-ADAPTATIONS.md
+├── keystore/
+│   ├── tvbox-release.jks
+│   └── mobilebox-release.jks
+├── TVBox_release-java64.apk     # TV version (installed)
+├── MobileBox-release.apk        # phone version (installed)
+└── BUILD-REPORT.md              # the original report
+</code></pre>
+<h2 id="5-reproducing-the-build">5. Reproducing the build</h2>
+<pre><code class="language-bash">cd TVBoxOS      &amp;&amp; JAVA_TOOL_OPTIONS='-Djdk.lang.Process.launchMechanism=FORK -Duser.home=$HOME -Djava.io.tmpdir=$HOME/tmp' ANDROID_USER_HOME=$HOME/.android gradle assembleJava64Release
+cd MobileBox    &amp;&amp; JAVA_TOOL_OPTIONS='-Djdk.lang.Process.launchMechanism=FORK -Duser.home=$HOME -Djava.io.tmpdir=$HOME/tmp' ANDROID_USER_HOME=$HOME/.android gradle assembleRelease
+</code></pre>
+<h2 id="6-licensing">6. Licensing</h2>
+<p>TVBoxOS is <strong>AGPL-3.0</strong> (the source and the adaptation branch are kept in full in the workspace; source is available).
+The MobileBox upstream repository declares no license file; the replica is for personal study only.</p>
+<hr>
+<h2 id="7-tvboxos-build-adaptations-in-detail-termux-agp8-build-branch">7. TVBoxOS build adaptations in detail (termux-agp8-build branch)</h2>
+<p>This branch builds on <strong>main (a 1:1 upstream mirror, ab11d289)</strong> and makes only build-system-level adaptations so TVBoxOS can be built locally on this machine (aarch64 Android / Termux: JDK 21.0.1 + Gradle 8.14 + aarch64 build-tools 35.0.0).
+<strong>Application source, resources, manifest, versionName, and applicationId are exactly as upstream</strong> (checkable with <code>git diff main</code>).</p>
+<h3 id="adaptation-list-each-marked-with-a-termux-build-comment">Adaptation list (each marked with a [termux-build] comment)</h3>
+<h4 id="71-settingsgradle">7.1 settings.gradle</h4>
+<ul>
+<li>Comment out <code>include ':pyramid'</code>: the pyramid module depends on Chaquopy 12.0.1, whose buildPython config points at a Windows path (D:/Programs/Python/Python38) and cannot be built here; the java-series variants (standard TVBox functionality) do not depend on pyramid in the first place.</li>
+</ul>
+<h4 id="72-root-buildgradle">7.2 Root build.gradle</h4>
+<ul>
+<li>AGP 7.2.2 -&gt; 8.7.3: AGP 7.2.2 needs Gradle 7.5 + JDK 11-17; this machine only has JDK 21 + Gradle 8.14 (the officially supported combination for AGP 8.7.3).</li>
+<li>Comment out the Chaquopy classpath: same as above, only the python variants need it.</li>
+<li><code>task clean(type: Delete)</code> becomes <code>tasks.register('clean', Delete)</code> (Gradle 8 removed the old syntax).</li>
+</ul>
+<h4 id="73-appbuildgradle">7.3 app/build.gradle</h4>
+<ul>
+<li>Add <code>namespace 'com.github.tvbox.osc'</code> (a hard AGP 8 requirement; equivalent to the old AndroidManifest package attribute, with applicationId staying com.github.tvbox.osc.jun).</li>
+<li><code>compileSdkVersion 33</code> -&gt; <code>compileSdk 33</code>, <code>lintOptions</code> -&gt; <code>lint</code>, <code>packagingOptions</code> -&gt; <code>packaging</code> (AGP 8 DSL renames, semantics unchanged).</li>
+<li>loadsir coordinate fix: <code>com.kingja:loadsir:1.3.8</code> 404s on google/mavenCentral/Aliyun/jitpack/4thline alike (a legacy wrong coordinate from the JCenter era); changed to the correct <code>com.kingja.loadsir:loadsir:1.3.8</code> (the same library, reachable from the Aliyun public repository, verified).</li>
+<li>Comment out the three <code>pythonImplementation project(":pyramid")</code> lines (pyramid no longer participates in the build).</li>
+<li>Add signingConfigs.release and attach it to the release buildType: upstream release has no signing config (the artifact is an unsigned APK); this branch produces a signed APK directly. The key is outside the repo at <code>../keystore/tvbox-release.jks</code> and does not enter version control.</li>
+</ul>
+<h4 id="74-playerquickjs-module-buildgradle-files">7.4 player/quickjs module build.gradle files</h4>
+<ul>
+<li>Each gains a namespace (<code>com.github.tvbox.osc.player</code> / <code>com.whl.quickjs.android</code>) and the <code>compileSdk 33</code> DSL rename; everything else is byte-for-byte identical.</li>
+</ul>
+<h4 id="75-gradleproperties">7.5 gradle.properties</h4>
+<ul>
+<li><code>org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 -Djdk.lang.Process.launchMechanism=FORK</code>: on bionic, the JVM's default posix_spawn subprocess launch fails; FORK is required.</li>
+<li><code>org.gradle.vfs.watch=false</code>: the workspace is on FUSE shared storage, so file watching is off.</li>
+<li><code>android.aapt2FromMavenOverride=.../build-tools/35.0.0/aapt2</code>: the aapt2 AGP downloads from google() is an x86_64 Linux binary, while this machine is aarch64; point it at the local build-tools 35.0.0 aapt2 (version 2.19, verified executable). This is the only native-tool override the whole build chain needs (d8/R8/zipflinger/apksig are all pure Java, running inside the JVM).</li>
+</ul>
+<h4 id="76-localproperties-not-committed">7.6 local.properties (not committed)</h4>
+<ul>
+<li><code>sdk.dir</code> points at the local SDK.</li>
+</ul>
+<h4 id="77-sdk-platform">7.7 SDK platform</h4>
+<ul>
+<li>compileSdk 33 needs platforms/android-33, but the local SDK originally only had android-35; platform-33_r02.zip was downloaded directly from dl.google.com and installed by hand into the SDK platforms directory (sdkmanager is not officially provided with the cmdline-tools here).</li>
+</ul>
+<h3 id="build-commands">Build commands</h3>
+<pre><code>gradle assembleJava64Release   # arm64-v8a, minSdk 21 (matches this device's ABI)
+gradle assembleJavaRelease     # dual ABI (armeabi-v7a + arm64-v8a), minSdk 19
+</code></pre>
+<h4 id="78-room-query-verifier-stub-appprocessor-libs">7.8 Room query-verifier stub (app/processor-libs/)</h4>
+<p>Room's DatabaseVerifier, in every version checked (2.3.0/2.4.3/2.5.2/2.6.1, verified by decompilation), loads the sqlite-jdbc native library during static initialization, and the bundled .so is a glibc build: on bionic, dlopen inevitably misses libc.so.6, and the clinit exception takes down the whole build.
+Countermeasure: exclude org.xerial:sqlite-jdbc from the annotation-processor classpath and substitute a hand-written empty org.sqlite stub (createConnection/connect throw SQLException), so Room's official catch(Exception) path downgrades query verification to a warning. <strong>Room's generated code is unaffected</strong> (verification only extra-checks the SQL).
+Companion changes: Room 2.3.0 -&gt; 2.4.3 (API-compatible); the JVM gets -Djava.io.tmpdir=$HOME/tmp (Room checks the tmp directory first).</p>
+<h3 id="about-the-python-variants">About the python variants</h3>
+<p>The python/python32/python64 variants (T4/PySpiders support) depend on Chaquopy and need a Python 3.8 at a Windows path on the build machine.
+To build a python variant, switch back to the main branch on a PC and build the original way. This branch keeps those flavor definitions (source 1:1); it just does not link the pyramid module.</p>
+<hr>
+<h2 id="8-subscription-source-parsing-and-crash-fixes-2026-11-09">8. Subscription-source parsing and crash fixes (2026-11-09)</h2>
+<p>Targeted fixes for three real defects found in testing. <strong>No UI/visual changes, and no changes to applicationId/versionName/signing.</strong></p>
+<h3 id="81-phone-version-crash-severe-reproduced-and-fixed-in-real-testing">8.1 Phone-version crash (severe; reproduced and fixed in real testing)</h3>
+<p><strong>Evidence</strong>: 13 instances of <code>FATAL EXCEPTION: main</code> in logcat, all of them</p>
+<pre><code>java.lang.OutOfMemoryError: Failed to allocate a 148246464 byte allocation
+  with 50315264 free bytes and 81MB until OOM, target footprint 367548480, growth limit 402653184
+</code></pre>
+<p><strong>Root-cause chain</strong> (<code>TvBoxRepository.kt</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Location</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live-source fetch</td>
+<td><code>syncLiveStreams</code> L303</td>
+<td>The tested subscription contains <strong>336028 channels</strong>, all resident in memory</td>
+</tr>
+<tr>
+<td>De-duplication</td>
+<td><code>deduplicateGroups</code> L601</td>
+<td>Builds another linkedMap copy</td>
+</tr>
+<tr>
+<td>Flattening</td>
+<td>L321 <code>flatMap</code></td>
+<td>A third copy</td>
+</tr>
+<tr>
+<td><strong>Serialization</strong></td>
+<td><strong>L324 <code>gson.toJson(finalGroups)</code></strong></td>
+<td><strong>A single 141MB allocation ← the OOM point</strong></td>
+</tr>
+<tr>
+<td>Cold start</td>
+<td>L895-898 <code>gson.fromJson</code></td>
+<td>A second large allocation, likewise OOM</td>
+</tr>
+</tbody>
+</table>
+<p>The key point: <code>OutOfMemoryError</code> is an <strong>Error, not an Exception</strong>, and the original code only did <code>catch (Exception)</code>, so it could not intercept it.</p>
+<p><strong>Fixes</strong>:</p>
+<ul>
+<li><code>MAX_LIVE_CHANNELS=20000</code> / <code>MAX_LIVE_GROUPS=500</code>, with incremental truncation while merging</li>
+<li>The cache moves to a file (<code>filesDir/tvbox_lives_cache.json</code>); DataStore keeps only a "group-count:channel-count" marker</li>
+<li>On cold start, check the file size first (&gt;8MB skips the cache and goes to the network)</li>
+<li>An explicit <code>catch (t: Throwable)</code> safety net, keeping the old data instead of crashing</li>
+</ul>
+<p><strong>Verification</strong>: clear data → enter <code>http://xhztv.top/dc</code> → <strong>5 consecutive cold starts</strong>, all processes alive, and <strong>0</strong> <code>com.damon.mobilebox</code> crash entries in the crash buffer.</p>
+<h3 id="82-the-phone-version-could-not-read-individual-warehouses-inside-a-multi-warehouse-source">8.2 The phone version could not read individual warehouses inside a multi-warehouse source</h3>
+<p><strong>Root cause</strong>: <code>loadSingleConfigFromWarehouse</code> recursed only one level and took only <code>firstOrNull()</code>; any single line failing meant overall failure.</p>
+<p><strong>Fix</strong>: recursive descent (depth 3 + cycle detection), iterate over all sub-lines, per-line fault tolerance with automatic fallback, only a line that actually succeeded becomes the current line, and partial success is usable.</p>
+<h3 id="83-single-warehouse-fault-tolerance-unified-across-both-versions">8.3 Single-warehouse fault tolerance unified across both versions</h3>
+<table>
+<thead>
+<tr>
+<th>Data shape</th>
+<th>Before the fix</th>
+<th>After the fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UTF-8 BOM</td>
+<td>Handled by both</td>
+<td>Handled by both</td>
+</tr>
+<tr>
+<td><code>//</code> line-leading/inline comments</td>
+<td>MobileBox ✅ / TVBoxOS relied on Gson leniency</td>
+<td>Explicit cleaning unified in both</td>
+</tr>
+<tr>
+<td><strong>Trailing comma</strong></td>
+<td>MobileBox ✅ / <strong>TVBoxOS ❌ parse failure</strong></td>
+<td><strong>Both ✅</strong></td>
+</tr>
+<tr>
+<td>The null empty element Gson inserts at a trailing comma</td>
+<td>Present in both</td>
+<td>Eliminated by the cleaning</td>
+</tr>
+</tbody>
+</table>
+<p>In detail (TVBoxOS side, commit 9adbed8): Gson's strict mode rejects trailing commas (measured: <code>MalformedJsonException: Expected name</code>), while live subscriptions (especially single warehouses inside a multi-warehouse source) use this form heavily, which would fail the whole config parse. The fix adds <code>cleanJsonString()</code> — strip the UTF-8 BOM, strip line-leading <code>//</code>, strip line-trailing <code>//</code>, strip trailing commas — wired into three parse points (<code>parseApiCollection</code> / <code>parseJson</code> / <code>parseLiveConfigContent</code>), and switches <code>gson</code> to <code>GsonBuilder().setLenient().create()</code>. An extra benefit: in lenient mode Gson inserts a <code>null</code> empty element at a trailing comma (measured: <code>[{...},]</code> parses into 2 sites, the second one null); after cleaning you get the correct 1.</p>
+<p><strong>Verification (real data + real Gson/org.json, on this machine's JVM)</strong>:</p>
+<pre><code>warehouse                      TV(old)        TV(new)        MB(new)
+xhztv.top/xhz                  54             54             54
+api.hgyx.vip/hgyx.json         10             10             10
+szyyds.cn/tv/x.json            62             62             62
+dxawi.github.io/0/0.json       48             48             48
+home.jundie.top/top98.json      24             24             24
+yingm.cc/dm/dm.json            27             27             27
+
+multi-warehouse /dc -&gt; urls=18 (TV new) / urls=18 (MB new)
+</code></pre>
+<p>That is: after the fix, the 6 real single warehouses parse to results <strong>completely identical</strong> to MobileBox (54/10/62/48/24/27 sites), and the multi-warehouse <code>http://xhztv.top/dc</code> yields <strong>18 lines</strong> in both versions.
+Trailing-comma sample: parse failure before the fix (-2) → success after (2 / 1 sites).</p>
+<h3 id="84-tv-version-multi-warehouse-identity-persistence">8.4 TV-version multi-warehouse identity persistence</h3>
+<p><strong>Root cause</strong>: <code>switchApiCollectionIfNeeded</code> overwrote <code>API_URL</code> with the first line; after a cold start, <code>clearApiLinesIfUnmatched</code> cleared the line list → <strong>a multi-warehouse source only took effect on first use</strong>.</p>
+<p>In the original code:</p>
+<pre><code>Hawk.put(HawkConfig.API_LINE_LIST, apiLines);
+Hawk.put(HawkConfig.API_URL, firstApi);      // ← the multi-warehouse URL is overwritten
+</code></pre>
+<p>On the next cold start <code>loadConfig</code> reads a single-warehouse URL, and <code>clearApiLinesIfUnmatched</code> then clears <code>API_LINE_LIST</code> → the multi-warehouse list disappears and lines can no longer be switched. <strong>Multi-warehouse only worked the first time.</strong></p>
+<p><strong>Fix</strong>: a new <code>HawkConfig.API_CURRENT_LINE</code>; <code>API_URL</code> keeps the multi-warehouse source URL and the current line is recorded separately; <code>loadConfig</code> uses <code>resolveFetchUrl()</code> to get the actual fetch URL (current line → first entry of the line list → API_URL); switching lines (ModelSettingFragment) writes <code>API_CURRENT_LINE</code> instead of overwriting <code>API_URL</code>; <code>clearApiLinesIfUnmatched</code> does not clear the line list under a multi-warehouse source URL.</p>
+<p><strong>Verification (bytecode level)</strong>: in the rebuilt APK's dex, the <code>api_current_line</code> key exists, and the bytecode sequence of <code>switchApiCollectionIfNeeded</code> is "validate the current line → read api_line_source → clear lines if necessary → <code>Hawk.put(api_current_line, firstApi)</code>", no longer writing <code>api_url</code>.</p>
+<h3 id="85-artifacts-from-this-round">8.5 Artifacts from this round</h3>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>SHA-256</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MobileBox-release.apk</code></td>
+<td><code>dd9d1f09d5bf92dd756977e0b6acb6e595a54db36ad40a2c0fa457ebc3b0a917</code></td>
+<td>18,199,361</td>
+</tr>
+<tr>
+<td><code>TVBox_release-java64.apk</code></td>
+<td><code>400011a5ad076566c226a87036f6011d7c7917a8a069156bc412d88a48a94b21</code></td>
+<td>20,527,893</td>
+</tr>
+</tbody>
+</table>
+<p>Commits: MobileBox <code>c806809</code>, TVBoxOS <code>9adbed8</code> (both on the <code>termux-agp8-build</code> branch).</p>
+</div></article><nav class="prevnext"><span></span><a href="/posts/p-12-dll-hijack-test-suite.html" style="text-align:right"><span class="lbl">NEXT →</span>The N&#39; Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-11-tvbox-build.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">18 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

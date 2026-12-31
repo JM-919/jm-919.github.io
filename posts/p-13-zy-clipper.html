@@ -1,0 +1,916 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies · Nothing</title><meta name="description" content="An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-13-zy-clipper.html</p><span class="cat">Tech Notes</span><h1>ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies</h1><p class="meta">nothing · 2026-12-31 · 8,383 words · 42 min read · #Android #Web Clipping #Markdown #EPUB #DOCX #Offline</p><div class="prose"><h1 id="zy-clipper">ZY Clipper</h1>
+<p>An Android app that clips a web article in one tap into <strong>Markdown / HTML / long image / PDF / ZIP / DOCX / EPUB / TXT / JSON</strong> (9 formats).
+The idea references the open-source browser extension <a href="https://github.com/webclipper/web-clipper">web-clipper</a> (GPL-2.0): body extraction + metadata + image handling + templated export; this project is an <strong>independent Android implementation</strong> and shares none of its code.</p>
+<ul>
+<li>Package name: <code>com.zy.clipper</code>, version 1.0 (versionCode 1)</li>
+<li><strong>Zero third-party dependencies</strong>: only the Android framework (WebView / <code>java.net</code> / <code>java.util.zip</code> / <code>org.json</code> / <code>PdfDocument</code> / <code>BitmapFactory</code>); the APK is about 140 KB</li>
+<li>minSdk 21 / targetSdk 34</li>
+</ul>
+<h2 id="1-installation-and-building">1. Installation and Building</h2>
+<ul>
+<li>
+<p>Install <code>ZY剪藏-1.0.apk</code> from the root directory directly (self-signed release certificate).</p>
+</li>
+<li>
+<p>Build from source (no Gradle, no network needed):</p>
+<pre><code>bash build.sh          # produces ZY剪藏-1.0.apk (about 208 KB)
+</code></pre>
+<p>It depends on aapt2 / javac / d8 / zipalign / apksigner / keytool; the Android SDK defaults to <code>~/opt/android-sdk</code> and can be overridden with the <code>ANDROID_SDK_ROOT</code> environment variable.
+Note: scripts on <code>/sdcard</code> cannot be executed directly; you must write <code>bash build.sh</code>.</p>
+</li>
+<li>
+<p><strong>AIDE Pro</strong>: use "Open folder" and select this directory (it contains <code>settings.gradle</code> / <code>app/build.gradle</code>). If AIDE Pro's bundled compileSdk is below 34, change <code>compileSdkVersion</code> in <code>app/build.gradle</code> to its bundled level — the code uses no high-version APIs.</p>
+</li>
+</ul>
+<h2 id="2-usage">2. Usage</h2>
+<ol>
+<li>Paste a link on the home screen → Start clipping; or from a browser/WeChat use <strong>Share → ZY Clipper</strong> (<code>ACTION_SEND</code> / <code>ACTION_VIEW</code> / selected-text <code>PROCESS_TEXT</code> are registered).
+Pasting multiple links at once into the input box automatically enters <strong>batch clipping</strong> (fetches each article and saves it in the default format, then reports success/failure counts); long-pressing "Start clipping" explicitly opens the batch input box.</li>
+<li>The reading page has the title and site at the top, the reflowed body preview in the middle, and a format picker bar at the bottom (long-press a format to make it the default).
+Tap the <strong>globe icon</strong> at the top to enter <strong>original web page mode</strong>: you can log in, turn pages, expand collapsed sections, and open comment pages, then tap "Clip this page" at the bottom to re-extract — sites that need permission or front-end rendering rely on this.</li>
+<li>Save writes into the app directory and leaves a history record; Copy puts the Markdown on the clipboard; Share at the top right uses the system share sheet.</li>
+<li>Select any text in the body → tap "Annotate" → pick a color / write down a thought, or tap "Make quote card" to lay that passage out as a 1080×1440 share image; with no selection, tapping "Annotate" opens the notes list, where you can jump, edit, delete, and generate quote cards.</li>
+<li>In the preview, <strong>tap any image</strong> to view it enlarged (pinch to zoom / double-tap / drag to pan).</li>
+<li>"+ Tags" below the title tags this clip; a tag filter bar appears on the home screen (sorted by usage count), and the clock icon at the top right expands the search box (title/link/summary/tags).</li>
+<li>After a successful save, actions pop up: <strong>Copy to Downloads</strong> (<code>Download/ZY剪藏</code>, directly usable by other apps), <strong>Save as…</strong> (system file picker), <strong>Share file</strong>, <strong>Open file</strong>. This can also be changed in Settings to "auto-enter Downloads + auto-share".</li>
+<li>In dark mode the UI and preview automatically switch to a night palette (exported files stay paper-white, for printing/sharing appearance).</li>
+<li>Tapping a body link in the preview opens it in the system browser; it will not navigate the clipping page away.</li>
+<li>Select a passage of text in another app → "Process selected text" → ZY Clipper, and it is built directly into an <strong>excerpt</strong> (auto-paragraphed, first line taken as the title), which can be exported and annotated as usual.</li>
+<li>Long-press a history item: share file / copy to Downloads / open local clip / <strong>re-fetch</strong> / mark read-unread / delete.</li>
+</ol>
+<h2 id="25-capabilities-common-in-similar-software-also-present-here">2.5 Capabilities Common in Similar Software, Also Present Here</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Local summary and keywords</td>
+<td>Extractive (word frequency + position + title hits); no network, no model calls; written into the Markdown front-matter <code>summary</code>/<code>keywords</code>, Obsidian's abstract callout, the TXT header, and JSON, and shown as a "summary card" at the top of the preview</td>
+</tr>
+<tr>
+<td>Read-later status</td>
+<td>Unread / reading / read; preview scrolling auto-reports progress (persisted every 6%, ≥97% counts as read), the home screen can filter by status, and items show "read to 45%"</td>
+</tr>
+<tr>
+<td>Read aloud</td>
+<td>Paragraph-by-paragraph TTS (system engine), current paragraph highlighted and auto-scrolled, resumes from the last progress, tap again to stop</td>
+</tr>
+<tr>
+<td>Review highlights</td>
+<td>Long-press the "Annotate" button → Review highlights: randomly draws 8 items (quote + your note), can jump to the original position</td>
+</tr>
+<tr>
+<td>Highlight summary export</td>
+<td>Single article: exports "Title-Highlight Notes.md"; global: Settings → Data → Export all highlights and notes</td>
+</tr>
+<tr>
+<td>Typesetting tweaks</td>
+<td>Body font (sans-serif/serif/Songti mix), line height (1.62/1.85/2.1), page margins (12/18/30px), preview font size (app only), PDF/long-image render scale</td>
+</tr>
+<tr>
+<td>De-duplication</td>
+<td>Re-clipping the same link prompts "Re-fetch / Open existing"</td>
+</tr>
+<tr>
+<td>Cover</td>
+<td><code>og:image</code> goes into front-matter <code>cover</code>, HTML <code>og:image</code>, EPUB <code>cover-image</code>, JSON <code>cover</code></td>
+</tr>
+<tr>
+<td>Auto-tagging</td>
+<td>By site (WeChat Official Accounts/Zhihu/tech/forums/code/SSPAI…) and keywords (AI, interviews, finance, travel, health, reading, tutorials, security), at most 4 tags, editable per item, can be turned off in Settings</td>
+</tr>
+<tr>
+<td>Full-text search</td>
+<td>The body (truncated at 200,000 characters) is stored with the clip; home-screen search hits body content, not just titles</td>
+</tr>
+<tr>
+<td>Clipping statistics</td>
+<td>Settings → Data shows image cache and clips directory usage</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Re-clipping the same link prompts "Re-fetch / Open existing" and does not pile up duplicate records.</li>
+<li>"Preview font size" only affects in-app reading and does not change exported files; PDF/long images have a separate "render scale".</li>
+</ul>
+<p>Storage location: <code>Android/data/com.zy.clipper/files/clips/&lt;Title&gt;-&lt;Date&gt;/</code>
+It contains the body file, an <code>assets/</code> image directory, <code>images.json</code> (image manifest), and <code>article.json</code> (structured original, which can be re-exported or shared by long-pressing the item in history).</p>
+<h2 id="26-feature-self-check-on-device">2.6 Feature Self-Check (On Device)</h2>
+<p>Settings → Data → <strong>Run feature self-check</strong> really executes 11 groups of checks on the device and reports ✓/✗/○:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage directory writable</td>
+<td>Actually writes to the clips and cache directories</td>
+</tr>
+<tr>
+<td>Database read/write and migration</td>
+<td>Insert item → add annotation → progress → tags → read back and verify → delete, validating the real schema after the v1→v4 migration</td>
+</tr>
+<tr>
+<td>Injected script integrity</td>
+<td>Size and key symbols of the three scripts in assets</td>
+</tr>
+<tr>
+<td>Local summary and keywords</td>
+<td>Sample text → summary sentences and keywords</td>
+</tr>
+<tr>
+<td>Auto-tag rules</td>
+<td>Site + keyword rule hits</td>
+</tr>
+<tr>
+<td>Hotlink ladder order</td>
+<td>The aggressive tier's 7-step order and proxy parameters</td>
+</tr>
+<tr>
+<td>Seven offline exports</td>
+<td>md/html/txt/json/zip/epub/docx really written to disk, magic numbers and content verified</td>
+</tr>
+<tr>
+<td>Real hotlink image fetch</td>
+<td>Measured against a 52pojie attachment: with Referer / without Referer (should be 403) / compatible Accept (should return png)</td>
+</tr>
+<tr>
+<td>System WebView available</td>
+<td>Gets the engine version (reflection; on failure, instantiates a probe)</td>
+</tr>
+<tr>
+<td>Speech engine (read aloud)</td>
+<td>TTS initialization; no engine counts as skipped</td>
+</tr>
+<tr>
+<td>File sharing channel</td>
+<td>ClipProvider write → <code>content://</code> → read back</td>
+</tr>
+</tbody>
+</table>
+<p>Results are also written to <code>Android/data/com.zy.clipper/files/debug/diag.json</code> (the dialog can copy the JSON in one tap).
+It can also be triggered headlessly: <code>am start -n com.zy.clipper/.MainActivity --ez zy_diag true</code>, then read that JSON.</p>
+<h2 id="27-wechat-official-account-risk-control-and-auto-retry">2.7 WeChat Official Account Risk Control and Auto-Retry</h2>
+<p>Measured: requesting <code>mp.weixin.qq.com</code> with cookies (or a non-browser UA) directly returns an "environment abnormal" risk-control page (18 KB, no <code>js_content</code>).
+The app handles such pages in two layers:</p>
+<ol>
+<li>When it recognizes wording such as "环境异常 / 当前环境 / 去验证 / 请在微信客户端打开" ("environment abnormal / current environment / go verify / please open in the WeChat client") and the body is thin, it automatically clears WebView cookies and reloads once (only one retry, to avoid loops);</li>
+<li>If that still fails, it falls back to whole-page archiving and suggests "open it in a browser, then share it over".</li>
+</ol>
+<p>Forums and discussion threads (from round 15): site rules collect <strong>all floors/comments</strong> rather than only the first floor —
+Tieba, Discuz (52pojie/HostLoc, etc.), V2EX, Hacker News, and Weibo/Douban-group style pages are clipped as whole threads;
+even if a comment container's class contains the word comment, as long as it has a lot of text and low link density it is recognized as body text and not deleted as a sidebar.</p>
+<h2 id="3-body-extraction-assetszy-extractjs">3. Body Extraction (<code>assets/zy-extract.js</code>)</h2>
+<ul>
+<li><strong>Site rules first</strong>: WeChat Official Accounts <code>#js_content</code>, Zhihu, CSDN <code>#content_views</code>, Juejin, Discuz forums (52pojie etc., <code>td.t_f</code>), Cnblogs, SegmentFault, Jianshu, GitHub/Gitee, Bilibili columns, Douban, Tieba, Weibo, Medium/Substack, SSPAI, 36Kr, InfoQ, OSChina, V2EX, Yuque, Notion, etc.</li>
+<li><strong>Fallback Readability scoring</strong>: tag weights + comma count/word count + class/id positive/negative words + link-density penalty + image bonus, then merge one level upward.</li>
+<li><strong>Metadata</strong>: <code>og:</code> / <code>twitter:</code> / <code>article:published_time</code> / JSON-LD (Article, BlogPosting, NewsArticle) / WeChat Official Account-specific fields.</li>
+<li><strong>Syntax coverage</strong>: multi-level headings, nested ordered and unordered lists, task lists (<code>- [x]</code>), blockquotes, tables (including links and code inside cells), horizontal rules, figure captions, definition lists, strikethrough and sub/superscripts, KaTeX/MathJax formulas restored to <code>$..$</code> and <code>$$..$$</code>, footnotes <code>[^1]</code>, <code>details</code> collapsibles auto-expanded, emoji images restored to text.</li>
+</ul>
+<h2 id="35-when-the-body-cannot-be-fetched">3.5 When the Body Cannot Be Fetched</h2>
+<p>If neither site rules nor scoring can get the body (login required, pure front-end rendering, weird structure), it automatically falls back to <strong>whole-page archiving</strong>: the current DOM is saved as-is as HTML with a <code>&lt;base href&gt;</code> (<code>Title-Web Archive.html</code>), with the reason shown; this can be turned off in Settings. That archive can likewise be shared or saved-as from history.</p>
+<h2 id="4-code-blocks-and-local-highlighting">4. Code Blocks and Local Highlighting</h2>
+<ul>
+<li><strong>Language determination chain</strong> (first hit wins): <code>language-x</code> / <code>lang-x</code> / <code>brush: x</code> (old CSDN, SyntaxHighlighter) / <code>highlight-source-x</code> (GitHub) / <code>highlight x</code> / <code>code-snippet__x</code> and <code>data-lang</code> (WeChat code plugin) / <code>codehilite</code> (Pygments) / <code>prettyprint lang-x</code> / <code>data-language</code> / <code>data-syntax</code> / <code>name="code"</code>, looking up 5 ancestor levels; if none, auto-recognize by signature (Python, Java, Go, Rust, JS, TS, C++, C#, SQL, Bash, JSON, YAML, HTML, CSS, Dockerfile, etc.).</li>
+<li><strong>Language id normalization</strong>: js→javascript, py→python, golang→go, c++→cpp, cs→csharp, yml→yaml, sh/zsh/console→bash, md→markdown, docker→dockerfile… ensuring Markdown fences color correctly in Typora/Obsidian/GitHub.</li>
+<li><strong>Forum code blocks</strong>: Discuz's <code>div.blockcode &gt; blockquote &gt; ol &gt; li</code> (one <code>li</code> per line) is stitched back into a whole code block; line-number columns such as <code>td.ln</code>, <code>.lineno</code>, <code>ol.linenos</code>, <code>.hljs-ln-numbers</code> and "copy code" buttons are stripped.</li>
+<li><strong>Highlighting engine</strong>: <code>assets/zy-highlight.js</code>, a purely hand-written tokenizer (keywords, declarations, types, strings, comments, numbers, functions, operators, punctuation, annotations, variables), <strong>fully offline, no CDN, no third-party libraries</strong>.</li>
+<li><strong>Themes</strong>: <code>assets/reader.css</code> has 6 built in (Paper White / Ink Black / Parchment / GitHub Light / GitHub Dark / Monokai), switched in "Settings → Code highlighting", with adjustable code font size, line numbers, long-line wrapping, whether to auto-recognize language, and whether exports keep highlighting.</li>
+<li>Per-output behavior: preview / PDF / HTML / ZIP / EPUB carry colored tokens; DOCX uses <code>w:color</code> + Consolas; Markdown uses fenced code blocks (colored by the reader).</li>
+</ul>
+<h2 id="5-images-hotlink-protection-and-the-most-suitable-format">5. Images: Hotlink Protection and "the Most Suitable Format"</h2>
+<p>Code: <code>core/ImageFetcher.java</code> + <code>core/ImageCodec.java</code></p>
+<p><strong>Hotlink ladder</strong> (stop at the first success; default "aggressive"):</p>
+<ol>
+<li><code>data:</code> inline images are decoded directly;</li>
+<li>Direct: Referer = page URL + page cookies (required for forum attachments) + desktop UA;</li>
+<li>Referer = site origin (<code>scheme://host/</code>);</li>
+<li>No Referer (WeChat's <code>mmbiz.qpic.cn</code> etc. instead require no source);</li>
+<li>Mobile UA + page Referer / search-source Referer;</li>
+<li>Image proxy: default <code>https://images.weserv.nl/?url=</code> (in Settings it can be replaced with your own reverse-proxy prefix, or left empty to disable).</li>
+</ol>
+<p>Every step does <strong>magic-number validation</strong>: a 200 response whose content is an HTML/JSON placeholder image, or under 1 KB, is judged a failure and the next tier is tried; only if all fail is the original external link kept, with a placeholder note in the body — never a 0-byte broken image.</p>
+<p><strong>Automatic best format</strong> (default policy):</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Determination</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JPEG</td>
+<td>Size/dimensions already reasonable</td>
+<td>Keep original bytes</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>Has an alpha channel</td>
+<td>PNG</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>No alpha and looks like a photo</td>
+<td>JPEG (quality 75/82/90 selectable)</td>
+</tr>
+<tr>
+<td>PNG/WebP</td>
+<td>Screenshot-like with few colors</td>
+<td>PNG (avoids blurry text)</td>
+</tr>
+<tr>
+<td>WebP/AVIF</td>
+<td>Target container supports it (MD/HTML/ZIP/PDF)</td>
+<td>Keep original bytes</td>
+</tr>
+<tr>
+<td>WebP/AVIF</td>
+<td>Target container does not support it (DOCX/EPUB)</td>
+<td>Convert to JPEG; PNG if transparent</td>
+</tr>
+<tr>
+<td>GIF</td>
+<td>Multi-frame animation</td>
+<td>Keep as-is and mark</td>
+</tr>
+<tr>
+<td>SVG</td>
+<td>Vector</td>
+<td>As-is (DOCX degrades to a text note)</td>
+</tr>
+<tr>
+<td>Any large image</td>
+<td>Long edge over the limit (1200/1600/2000/original)</td>
+<td>Scale first, then decide per the table above</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AVIF compatibility fallback</strong>: many CDNs (e.g. 52pojie's attachment domain) serve AVIF directly based on the request's Accept header, and Android below 12 cannot decode it.
+If the fetched bytes cannot be decoded locally, it re-requests once with <code>Accept: image/png,image/jpeg</code> (measured: the same URL goes from <code>image/avif</code> to <code>image/png</code>);
+if a decodable format still cannot be obtained, the original bytes are kept and marked <code>undecodable-kept</code>, and the DOCX/EPUB side degrades to alt text — the whole article does not fail.</p>
+<ul>
+<li>Each article generates an <code>assets/images.json</code> manifest (original URL, local file, mime, byte count, dimensions, decision reason); <strong>when re-exporting to another format, decisions are re-made from the manifest, with no re-download/transcode</strong>.</li>
+<li>The global image cache de-duplicates by URL hash (<code>files/cache/img</code>) and can be cleared in one tap in Settings.</li>
+</ul>
+<h2 id="6-export-formats">6. Export Formats</h2>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markdown</td>
+<td>Three templates: clean / YAML front-matter / Obsidian callout (front-matter includes a <code>cover</code> cover-image field); images can be embedded as base64, point to <code>assets/</code>, or keep external links; annotations are output as <code>==text==</code>, notes collected at the end under "My Notes"</td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>Single self-contained file (inline styles + base64 images), readable offline, with highlighting and annotations</td>
+</tr>
+<tr>
+<td>ZIP</td>
+<td>HTML + <code>assets/</code> image directory + <code>images.json</code> + (if generated) Markdown</td>
+</tr>
+<tr>
+<td>Long-image PNG</td>
+<td>Off-screen WebView rendering, then the whole page drawn as one PNG (900px wide); over 4200px tall it auto-splits into "Title-Image1.png / Title-Image2.png…", suitable for sending to groups or Moments directly</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>Off-screen WebView rendering, then paginated drawing at A4, no system print dialog needed</td>
+</tr>
+<tr>
+<td>DOCX</td>
+<td>Hand-written OOXML: heading styles, lists, blockquotes, tables, images (EMU sizes), code token coloring, <code>w:highlight</code> annotations</td>
+</tr>
+<tr>
+<td>EPUB</td>
+<td>EPUB 3 (including EPUB2 <code>toc.ncx</code>), mimetype as the uncompressed first entry, images converted per container requirements</td>
+</tr>
+<tr>
+<td>TXT</td>
+<td>Plain-text body + notes appendix</td>
+</tr>
+<tr>
+<td>JSON</td>
+<td><code>zy-clip/1</code> structure: metadata, blocks (including tokens), image manifest, notes, tags</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-self-tests">7. Self-Tests</h2>
+<ul>
+<li>
+<p>Extractor regression (Node + jsdom):</p>
+<pre><code>sh tools/jvmtest/run-fixture.sh
+sh tools/jvmtest/run-fixture.sh https://blog.example.com/post/1
+node tools/jvmtest/fixture.js ~/tmp/zytest/52.html https://www.52pojie.cn/thread-1.html
+</code></pre>
+<p><code>tests/extract-fixture.html</code> covers: lazy loading / srcset / noscript / background images / protocol-relative URLs / task lists / nested lists / footnotes / formulas / collapsibles / tables / six code-block styles.</p>
+</li>
+<li>
+<p>Hotlink ladder and image format decision regression (pure logic, 26 assertions): run together by <code>run-jvm.sh</code>, covering the aggressive/standard/off tier orders, Referer/Cookie/UA combinations, proxy parameter encoding, magic-number recognition (including "200 but returns HTML" fake images), and PNG/WebP/GIF/oversized-image trade-offs per container.</p>
+</li>
+<li>
+<p>Exporter regression (JVM + stub <code>android.*</code> classes):</p>
+<pre><code>sh tools/jvmtest/run-jvm.sh
+</code></pre>
+<p>It verifies zip integrity, EPUB mimetype first and STORED, whether each OOXML part is well-formed, and whether annotations land in <code>==</code> / <code>w:highlight</code> / <code>&lt;mark&gt;</code>;
+long images and PDF go through the same off-screen rendering pipeline, run on the JVM with stub WebView/Bitmap to exercise naming, splitting, and size-validation logic.</p>
+</li>
+<li>
+<p>Icons: <code>tools/make_icons.py</code> generates bitmaps at each density with the pure standard library (4× supersampling + hand-written PNG); <code>tools/vector_preview.py</code> rasterizes the adaptive icon's vector XML for preview, ensuring vector and bitmap look consistent.</p>
+</li>
+</ul>
+<h2 id="8-signing">8. Signing</h2>
+<ul>
+<li>
+<p>keystore: <code>tools/keystore/zy-release.jks</code>, alias <code>zy</code>, store/key passwords as documented in the source repository (redacted here), valid for 10000 days.</p>
+</li>
+<li>
+<p>To re-sign with a formal certificate:</p>
+<pre><code>~/opt/android-sdk/build-tools/35.0.0/apksigner sign --ks your.jks --out ZY剪藏-1.0.apk build/app-aligned.apk
+</code></pre>
+</li>
+</ul>
+<h2 id="9-known-limitations">9. Known Limitations</h2>
+<ul>
+<li>Content that requires login to view (some forum visibility permissions, verification articles inside WeChat) cannot be fetched; when the page says "environment abnormal", a suggestion is given.</li>
+<li>For pages whose body is inside an iframe (a few sites), only the main document is currently fetched.</li>
+<li>PDF and long images are drawn by the same off-screen WebView; ultra-long tables or code blocks may break across pages; the multiple files after long-image splitting are all in the same item directory and can be taken directly from a file manager.</li>
+<li>Whole-page long-image drawing needs roughly 900×4200 of bitmap memory; oversized articles auto-split; if it still reports out of memory, change "Image handling" in Settings to "Keep original links" to reduce decoding pressure.</li>
+<li>Site structures change; when a site rule fails, it automatically falls back to generic scoring extraction and still gives a body.</li>
+</ul>
+<p>Verification scripts at a glance (all in the repository, directly runnable):</p>
+<ul>
+<li><code>tools/verify.sh</code> — 11-step offline one-click verification (build, extractor regression, boundary tests, corpus assertions, JVM unit tests and export structure, DB migration, DB column names, source integrity, resource health check, online hotlink, package contents).</li>
+<li><code>tools/jvmtest/fetch-corpus.sh</code> — fetches real-site corpus (WeChat Official Account links fetched live, no key dependency).</li>
+<li><code>tools/jvmtest/run-e2e-real.sh</code> — runs the full Java export pipeline on real-page extraction results and verifies the outputs.</li>
+<li><code>tools/jvmtest/run-live.sh</code> — real hotlink and Accept compatibility fallback evidence.</li>
+<li><code>tools/jvmtest/check_packages.py</code> — package-level integrity: EPUB spine/manifest/references, DOCX relationships and content types, ZIP internal links.</li>
+<li><code>tools/selfcheck.sh</code> — meta-verification: injects 5 code faults + tampers with 5 output packages, confirming the checkers really report errors (auto-restored). <code>sh tools/jvmtest/run-jvm.sh</code> also includes the model-fidelity suite (TestModelFidelity; run <code>run-e2e-real.sh</code> first to generate real-page JSON).</li>
+</ul>
+<h2 id="10-license">10. License</h2>
+<p>This project is released under GPL-2.0-or-later (the design idea comes from web-clipper); the implementation is independently written.</p>
+<hr>
+<h2 id="appendix-verification-status-zy-clipper-10">Appendix: Verification Status (ZY Clipper 1.0)</h2>
+<h3 id="one-click-verification-offline-no-device-needed">One-Click Verification (Offline, No Device Needed)</h3>
+<pre><code>bash tools/verify.sh
+</code></pre>
+<p>It executes 10 steps in sequence, returning 0 only if all pass:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Method</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build APK</td>
+<td>aapt2 + javac + d8 + zipalign + apksigner</td>
+<td>Compile-time errors, resource linking</td>
+</tr>
+<tr>
+<td>Extractor regression</td>
+<td>Node + jsdom running <code>tests/extract-fixture.html</code></td>
+<td>Syntax coverage, code-block styles, image normalization</td>
+</tr>
+<tr>
+<td>Real-site corpus assertions</td>
+<td>8 live pages (including 3 WeChat Official Account articles)</td>
+<td>Title/metadata/word count/images/Markdown validity/language ids/HTML cleanliness</td>
+</tr>
+<tr>
+<td>JVM unit tests + export structure</td>
+<td>Stub <code>android.*</code> classes</td>
+<td>Hotlink ladder 17 items, image decisions 12 items, summary 10 items, auto-tags 7 items, 9-format output structure</td>
+</tr>
+<tr>
+<td>DB migration and structure consistency</td>
+<td>Extracts the real SQL from <code>ClipStore.java</code>, replays v1→v4 on sqlite3</td>
+<td>Fresh-install and post-upgrade schemas must match; all queries executable</td>
+</tr>
+<tr>
+<td>DB column-name consistency</td>
+<td>Same as above</td>
+<td>Cross-checks <code>put</code>/<code>getColumn</code> column names in code against the schema</td>
+</tr>
+<tr>
+<td>Source integrity check</td>
+<td>Lexical scan</td>
+<td>Files must end with <code>}</code> (this project was truncated by tools 3 times; this is a regression guardrail)</td>
+</tr>
+<tr>
+<td>Resource and id static health check</td>
+<td>Cross-parsing</td>
+<td><code>findViewById</code> ids, <code>@drawable</code>/<code>@string</code>/<code>@color</code>, APIs above minSdk 21</td>
+</tr>
+<tr>
+<td>Real hotlink (online)</td>
+<td>HotlinkPlan + Accept header measured</td>
+<td>No-Referer 403, compatible Accept returns png</td>
+</tr>
+<tr>
+<td>Package contents check</td>
+<td>aapt2 + zipfile + apksigner</td>
+<td>badging, icons at each density, assets, dex classes, provider authority, signature</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verified-passing-on-device">Verified Passing on Device</h3>
+<ul>
+<li>Build chain: aapt2 → javac → d8 → zipalign → apksigner all green; output <code>ZY剪藏-1.0.apk</code> (about 192 KB)</li>
+<li>badging: <code>application-label='ZY剪藏'</code>, minSdk 21 / targetSdk 34, mipmap icons complete at each density</li>
+<li>Installation: cp to <code>/data/local/tmp</code>, then <code>cmd package install -r -t</code> (01:20–01:27, succeeded 4 times)</li>
+<li>Launch and home screen: in-app self-drawn screenshot <code>tools/shots/main1.png</code> (real rendering, not a system screenshot)</li>
+<li>The fetch loop once ran through to <code>ReaderActivity</code> (around 02:24); the failure cause at the time was located: the extractor lacked the <code>window.__ZY__</code> namespace (fixed)</li>
+</ul>
+<h3 id="verified-passing-in-the-offline-environment">Verified Passing in the Offline Environment</h3>
+<ol>
+<li>
+<p>Extractor (Node + jsdom)</p>
+<pre><code>sh tools/jvmtest/run-fixture.sh
+</code></pre>
+<p><code>tests/extract-fixture.html</code> covers: lazy-load <code>data-src</code>, srcset taking the largest, noscript backfill, CSS background images, protocol-relative URLs, task lists, nested lists, ordered-list numbering, footnotes <code>[^1]</code>, KaTeX/MathJax → <code>$..$</code>/<code>$$..$$</code>, <code>details</code> collapsibles, tables (including links), definition lists, 6 code-block styles (<code>codehilite</code> / <code>brush: java</code> / WeChat <code>code-snippet__js</code>+<code>data-lang</code> / <code>highlight-source-python</code> / Discuz blockcode / linenos line numbers).</p>
+<p>Real-site regression:</p>
+<pre><code>cd ~/tmp/zytest &amp;&amp; node multi.js
+</code></pre>
+<ul>
+<li>Cnblogs, 2 articles: body/author/time correct, no title noise</li>
+<li>SSPAI: 6 code blocks, python correctly recognized (the original <code>data-lang="null"</code> is filtered)</li>
+<li>GitHub README: <code>highlight-source-shell</code> → bash</li>
+<li>52pojie (Discuz): 3569 characters / 176 paragraphs / 11 code blocks / 6 attachment image URLs correctly resolved</li>
+</ul>
+</li>
+<li>
+<p>Highlighter (pure tokenizer unit tests): python/java/go/js/sql/dockerfile/json/css/html/yaml/rust/bash/diff/no-language auto-recognition; all 14 cases produce reasonable tokens; <code>guessLang</code> gives python for unlanguaged code and returns empty for <code>x = 1</code> (better missing than wrong).</p>
+</li>
+<li>
+<p>Exporters (JVM + stub <code>android.*</code>)</p>
+<pre><code>sh tools/jvmtest/run-jvm.sh
+</code></pre>
+<p>Verified passing: zip integrity, EPUB mimetype first and STORED, <code>container.xml</code>/<code>content.opf</code>/<code>content.xhtml</code>/<code>nav.xhtml</code>/<code>toc.ncx</code> all well-formed XML, the five OOXML parts well-formed, code token coloring, tables, image drawing/EMU, and annotations landing consistently in Markdown (<code>==</code>), HTML (<code>&lt;mark&gt;</code>), DOCX (<code>w:highlight</code>), and EPUB (<code>&lt;mark&gt;</code>).</p>
+</li>
+<li>
+<p>End-to-end (jsdom extraction → blocks → 9 formats)</p>
+<pre><code>java -cp "tools/jvmtest/out:tools/jvmtest/json.jar" TestFixturePipeline
+</code></pre>
+<p>Real extraction results all export successfully (md/html/txt/json/zip/epub/docx/png/pdf);
+the long-image and PDF rendering pipelines run through on the JVM with stub WebView/Bitmap (naming, splitting, size validation, error branches).</p>
+</li>
+<li>
+<p>Hotlink and image decision unit tests (<code>tools/jvmtest/TestHotlinkAndCodec.java</code>): all 26 PASS; the aggressive ladder is page-ref → origin-ref → norefer → mobile-ref → search-ref → mobile-origin → proxy, and proxy parameters have the protocol header stripped and are encoded per weserv rules.</p>
+</li>
+</ol>
+<h3 id="new-this-round-offline-compilation-and-static-checks-passed">New This Round (Offline: Compilation and Static Checks Passed)</h3>
+<ul>
+<li>
+<p>The 9th format, "long-image PNG": off-screen rendering + auto-splitting (&gt;2 segments switch to JPEG for speed), dual-bitmap memory cap, background-thread encoding.</p>
+</li>
+<li>
+<p>Whole-page archive fallback (<code>__ZY__.archive()</code> → <code>onArchived</code>); failures no longer return empty-handed.</p>
+</li>
+<li>
+<p>Copy to Downloads (MediaStore Downloads / legacy path), Save as (SAF), Open file, Share file.</p>
+</li>
+<li>
+<p>Quote cards (Canvas hand-drawn 1080×1440, font size adaptive to quote length).</p>
+</li>
+<li>
+<p>Batch clipping queue (multi-link auto-recognition + per-article saving + result statistics).</p>
+</li>
+<li>
+<p>Tag filter bar, home-screen search, tap-image-to-zoom (Matrix scaling/panning).</p>
+</li>
+<li>
+<p>Night mode (values-night + Pal color picking + reader.css night section; exports stay paper-white).</p>
+</li>
+<li>
+<p>New settings: whole-page archive toggle, per-article image cap, filename template, render scale, auto-enter Downloads, auto-share, cache/file usage display.</p>
+</li>
+<li>
+<p>Original web page mode (log in/turn pages, then "Clip this page" to re-extract), excerpt mode (<code>PROCESS_TEXT</code> with no link builds an item directly), history long-press "Re-fetch", in-preview links jumping out, tap-image-to-zoom, tag filter bar, batch clipping queue, copy to Downloads / Save as / Open file.</p>
+</li>
+<li>
+<p>Cover image (<code>og:image</code> → front-matter cover / EPUB cover-image / HTML og:image), same-link de-duplication prompt, preview font-size tiers.</p>
+</li>
+<li>
+<p>Read-later: DB upgraded to v3 (<code>read_status</code>/<code>progress</code>/<code>summary</code>/<code>keywords</code> with real migration), scroll-progress reporting, status filter bar, long-press to mark read.</p>
+</li>
+<li>
+<p>Read aloud (paragraph TTS + current-paragraph highlight scrolling + resume), review highlights (random 8), single-article and global highlight summary export.</p>
+</li>
+<li>
+<p>Typesetting: font/line-height/margins/preview font size/render scale, applying to both preview and HTML/EPUB/PDF exports.</p>
+</li>
+<li>
+<p>Auto-tags (AutoTag), body stored in DB with full-text search (DB upgraded to v4, <code>body</code> column + search covering the body).</p>
+</li>
+</ul>
+<ol start="5">
+<li>
+<p>Summary and keyword unit tests (TestSummarizer, 10 PASS): Chinese/English summaries, stop-word filtering, substring de-duplication ("据库" ⊂ "数据库"), too-short body falling back to excerpt, long-text sentence-count cap.</p>
+</li>
+<li>
+<p>Auto-tag rule unit tests (TestAutoTag, 7 PASS): site rules, keyword rules, combinations, no-hit returning empty, count cap.</p>
+</li>
+</ol>
+<h3 id="online-measured-evidence-toolsjvmtestrun-livesh-included-in-toolsverifysh">Online Measured Evidence (<code>tools/jvmtest/run-live.sh</code>, included in <code>tools/verify.sh</code>)</h3>
+<pre><code>Default Accept → content-type: image/avif
+Compatible Accept → content-type: image/png
+No Referer → HTTP 403 (hotlink protection really exists)
+The HotlinkPlan ladder succeeded at the page-ref step for all 4 real images (mmbiz.qpic.cn ×2, attach.52pojie.cn ×2)
+</code></pre>
+<p>Real-site corpus assertions (<code>tools/jvmtest/corpus.js</code>, 8 pages) all pass, including 3 WeChat Official Account articles:</p>
+<pre><code>小米6微狗刷机教程        401 characters / 33 paragraphs / 7 images   Author=安宁的依靠 Time=2023-09-25 17:38
+Coze扣子空间激活码      1318 characters / 46 paragraphs / 11 images
+关于小程序二十一个问题   3063 characters / 110 paragraphs / 2 images
+</code></pre>
+<p>The WeChat data also ran completely through the Java pipeline: all 9 formats produced, EPUB and DOCX each embedding 7 images, front-matter carrying cover/summary/keywords, block anchors <code>data-b</code> complete.</p>
+<h4 id="round-11-additions-2026-11-07-0446">Round 11 Additions (2026-11-07 04:46)</h4>
+<ul>
+<li>Annotation engine unit tests (TestAnnotate, 15 PASS): cross-run split coloring, style preservation, repeated application idempotent, whitespace-difference tolerance, no-hit not destroying, locating by block index, underline color numbers, multi-annotation text integrity and order independence, Markdown highlight merging, notes summary section.</li>
+<li>Adversarial boundary tests (<code>test_edge_cases.js</code>, 13 PASS): empty body / no body / malformed HTML / 400-level nesting / 1MB single paragraph (195ms) / 500 lazy-loaded images all normalized / 5000-line code block (over 60,000 characters not colored, falls back to plain text, 187ms) / 500-cell table / SPA empty shell / base relative paths / picture+srcset / rich-syntax combinations / ad and comment noise removal.</li>
+<li>Corpus expanded to 14 real pages (new: a real V2EX topic, a third Cnblogs article, two SSPAI articles, Chinese Wikipedia), plus a WeChat risk-control sample assertion: the "environment abnormal" page fetched with cookies has words=24, correctly falling into the fallback threshold.</li>
+<li>Real defects fixed: images inside links were dropped into empty links in Markdown (now outputs image-bearing links); empty-link noise from whitespace-only linked runs; Cnblogs title paragraph duplicating the article title; GitHub and Wikipedia title prefixes/suffixes; AVIF compatibility fallback; ClipProvider double URL decoding; pre-Android-9 export to Downloads missing permission.</li>
+<li>WebClipper gained risk-control auto-retry (clear cookies and reload once).</li>
+<li><code>tools/verify.sh</code> is now 11 steps, all OK.</li>
+</ul>
+<h4 id="round-12-additions-2026-11-07-0503">Round 12 Additions (2026-11-07 05:03)</h4>
+<p>New verification layers:</p>
+<ul>
+<li>Annotation engine unit tests (TestAnnotate, 15 PASS): cross-run split coloring preserving bold/italic, repeated application idempotent, whitespace-difference tolerance, no-hit not destroying the original, locating by block index, underline color numbers, multi-annotation text integrity and order independence, Markdown highlight merging, notes summary section.</li>
+<li>Naming and traversal-protection unit tests (TestNamingAndSecurity, 25 PASS): filename sanitization (slashes/colons/wildcards/quotes/angle brackets/control characters, dots left over from directory traversal, leading and trailing dots, empty-title fallback, overlong truncation, Chinese spaces preserved), image filename stability and non-collision, <code>Paths.isInside</code> rejecting parent directories/absolute external paths/same-prefix directories/null, three naming templates, 6 themes × 12 token palette matrix completeness, font-size tier consistency.</li>
+<li>Adversarial boundary tests (<code>test_edge_cases.js</code>, 13 PASS): empty body, no body, malformed HTML, 400-level nesting (538ms), 1MB single paragraph (195ms, 520,000 characters), 500 lazy-loaded images all normalized, 5000-line code block (over 60,000 characters not colored and full text preserved, 187ms), 500-cell table, SPA empty shell, base relative paths, picture+srcset, rich-syntax combinations, ad and comment noise removal.</li>
+<li>Real-site corpus expanded to <strong>16 pages</strong>: WeChat Official Accounts ×3, Cnblogs ×3, SSPAI ×3, V2EX, 52pojie, GitHub, Chinese Wikipedia, MDN Chinese docs, Ruan Yifeng's weekly, and the WeChat risk-control sample. All assertions pass.</li>
+<li>Real-page end-to-end (<code>tools/jvmtest/run-e2e-real.sh</code>): MDN (233 paragraphs), Ruan Yifeng (213 paragraphs / 49 images), Chinese Wikipedia (141 paragraphs / 9002 characters), 52pojie (176 paragraphs) — four real extraction results run completely through the Java export pipeline and pass structure validation.</li>
+</ul>
+<p>Real defects fixed this round:</p>
+<ol>
+<li>When a link wrapped an image, the image was dropped into an empty link in Markdown — now outputs an image-bearing link; images in title blocks no longer enter the title.</li>
+<li>Whitespace-only but linked runs caused Markdown empty-link noise — now discarded.</li>
+<li>Cnblogs puts the title in <code>div&gt;a&gt;span</code>, making the title paragraph duplicate the article title — the de-duplication range was expanded from h1–h3 to leading <code>p</code> elements.</li>
+<li>GitHub and Wikipedia title prefixes/suffixes were not cleaned — added prefix-style site-name stripping and a larger site keyword table.</li>
+<li>MDN uses Web Components; <code>style</code> inside template elements escaped cleanup, leaving residual style in exported HTML — <code>template</code> added to <code>JUNK_SEL</code>.</li>
+<li>The filename sanitizer mishandled dots left over from directory traversal (<code>../../etc/passwd</code> became <code>.. .. etc passwd</code>) — changed to per-character filtering + leading/trailing dot stripping, now outputs <code>etc passwd</code>; the implementation uses no regex escaping, avoiding source corruption from escape levels.</li>
+<li>Oversized code blocks (&gt;60,000 characters) previously generated a single giant token — now returns empty tokens, the renderer falls back to plain text, preserving line breaks without affecting size.</li>
+<li>ClipProvider's traversal check was extracted into <code>util/Paths</code> for unit testing; the redundant second URL decoding was also removed.</li>
+<li>The WeChat risk-control page (returns "environment abnormal" with cookies or a non-browser UA) gained an automatic clear-cookies retry once.</li>
+</ol>
+<p><code>tools/verify.sh</code> is now 11 steps, all OK.</p>
+<h3 id="negative-testing-of-the-verification-system-itself-2026-11-07-0512">Negative Testing of the Verification System Itself (2026-11-07 05:12)</h3>
+<p>"All green" only means something if the checkers report errors, so 4 classes of faults were injected into the repository to confirm all can be caught:</p>
+<table>
+<thead>
+<tr>
+<th>Injected fault</th>
+<th>Stage that catches it</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Java syntax error (bad function added in HotlinkPlan)</td>
+<td>Build APK</td>
+<td>build rc=1, log contains error</td>
+</tr>
+<tr>
+<td>Layout id renamed (<code>btnSpeak</code> → <code>btnSpeakX</code>), code still binds the old name</td>
+<td>Resource and id static health check</td>
+<td>FAIL: bound an id that does not exist in the layout</td>
+</tr>
+<tr>
+<td>DB write column name mistyped (<code>read_status</code> → <code>read_stat_typo</code>)</td>
+<td>DB column-name consistency</td>
+<td>Reports the unknown column name (that column does not exist in the schema; it would crash at runtime)</td>
+</tr>
+<tr>
+<td>Source truncation (SettingsActivity kept to its first 120 lines)</td>
+<td>Source integrity check</td>
+<td>FAIL: does not end with <code>}</code></td>
+</tr>
+</tbody>
+</table>
+<p>This round also exposed and fixed <strong>three defects in the checkers themselves</strong>:</p>
+<ol>
+<li>In <code>run-jvm.sh</code>, javac failure was swallowed by a pipe and the exit code was 0 — <code>verify.sh</code> once reported a compile failure as OK.
+Now javac failure explicitly prints COMPILE FAILED and exits 1, and <code>verify.sh</code> searches output for <code>error:</code>/<code>Traceback</code>/<code>AssertionError</code> to judge failure.</li>
+<li>Two test classes' output was truncated by <code>tail -3</code>, dropping the PASS count from 83 to 46 — the truncation was removed.</li>
+<li>Added an "assertion count threshold" stage: JVM unit tests ≥80, boundary ≥13, corpus pages ≥14, online ≥3; any silently skipped test class fails verification. Currently measured: JVM 83 items / boundary 13 items / online 5 items, 101 assertions in total, 16 real-page corpus entries.</li>
+</ol>
+<p>Incidental lesson: <code>build.sh</code> does <code>rm -rf build</code> every time; <strong>do not put backups or logs under <code>build/</code></strong> (noted in the script; use <code>tools/shots/</code> instead).</p>
+<h4 id="round-13-additions-2026-11-07-0520">Round 13 Additions (2026-11-07 05:20)</h4>
+<ul>
+<li>Added the <strong>model-fidelity suite</strong> (TestModelFidelity, 5 datasets × 12 items = 60 PASS): after <code>zy-extract.js</code>'s output JSON is restored via <code>Article.fromJson</code>, it compares item by item the block count, block-type sequence, body text (exactly equal length after whitespace removal), code-block token-level text and line count, table row count, image block count, <code>images</code> list addresses, title/word-count/markdown metadata, strikethrough control characters converted to strike flags, and JsonExporter export-then-read-back consistency. Data comes from the fixture + MDN (38 code blocks), Chinese Wikipedia (tables), Ruan Yifeng (49 images), 52pojie (176 paragraphs).</li>
+<li>Corpus expanded to <strong>18 real pages</strong> (new: a programiz C++ tutorial, 2601 characters/171 paragraphs; Python official docs, 16869 characters/199 paragraphs; plus several samples removed after 404 probing).</li>
+<li>This caught and fixed two real defects:
+<ol>
+<li>reST-style bracketed footnotes (in the Python docs, <code>a</code> tags with <code>class="footnote-reference brackets"</code>) were rendered as three links, producing empty-link noise — now correctly converted to Markdown footnote-reference form; footnote selectors expanded to <code>a.footnote-reference</code> / <code>a.brackets</code> / <code>a[class*=footnote]</code>.</li>
+<li>Pure-punctuation links pointing to in-page anchors (e.g. a lone <code>[</code>) left only noise in Markdown — <code>dropEmptyLinks</code> gained a "visible text has no alphanumerics, discard" rule (image-bearing links unaffected).</li>
+</ol>
+</li>
+<li><code>tools/verify.sh</code> is still 12 steps; offline assertions rose from 101 to <strong>161</strong>, rc=0.</li>
+</ul>
+<h4 id="round-14-additions-2026-11-07-0700">Round 14 Additions (2026-11-07 07:00)</h4>
+<p>Verification scale: <code>tools/verify.sh</code> 12 steps rc=0; offline assertions <strong>302 items</strong> in total, of which the JVM suite is 282 items
+(hotlink 27 / summary 9 / auto-tags 8 / annotation engine 14 / naming and traversal 28 / model fidelity 132 / text preservation 55 / nine-format pipeline 9),
+plus adversarial boundary 15 items, online hotlink 5 items, and 22 real-page corpus entries (about 10 assertions per page).</p>
+<p>New capabilities:</p>
+<ol>
+<li>Model-fidelity suite (TestModelFidelity, 132 items): after real-page extraction JSON is restored via <code>Article.fromJson</code>, it compares item by item the block count, block-type sequence, body text, code content and language identifiers, token line count, table row count, image block count, <code>images</code> list, metadata, strikethrough marks converted to strike flags, and JsonExporter export-then-read-back consistency. The dataset is 10 real pages + a synthetic fixture.</li>
+<li>Text-preservation suite (TestTextPreservation, 55 items): after unpacking EPUB and DOCX, sampled per-block comparison; body preservation must reach 98% (measured 100%), and it checks for no residual tags and no entity residue.</li>
+<li><code>run-jvm.sh</code> rewritten: each suite counts PASS separately; non-zero rc or zero PASS is judged failure; javac failure explicitly prints COMPILE FAILED.
+Previously there were two silent greens (compile failure swallowed by a pipe, test output truncated by tail).</li>
+<li>Verification-system self-check script <code>tools/jvmtest/selfcheck_harness.py</code>: injects 5 faults into product code (EPUB dropping blocks, Java dropping code language, JS inline-code escape order, JS fixed triple-backtick fence, Java fixed triple-backtick fence), confirms the corresponding suites all report errors, then auto-restores and returns to green.
+Measured 5/5 caught; after restore rc=0.</li>
+<li>Corpus expanded from 16 to 22 real pages (new: programiz, Python official docs, Tencent Cloud community, overreacted, danluu, Go official blog).</li>
+<li>Test self-protection: if the filter that strips code blocks actually has no effect, judge failure directly (it once silently idled due to a regex missing one level of backslash).</li>
+</ol>
+<p>Real defects fixed:</p>
+<ol>
+<li>reST bracketed footnotes (links in <code>footnote-reference brackets</code> style) were rendered as three links producing empty-link noise; footnote selectors were expanded, correctly converting them to Markdown footnote-reference form.</li>
+<li>Anchors whose visible text contains no alphanumerics (e.g. only a left bracket remains) left only noise in Markdown; <code>dropEmptyLinks</code> gained a removal rule, image-bearing links unaffected.</li>
+<li>CommonMark fence defect: when code content itself contains three backticks, the fence was truncated (MDN and Tencent Cloud community pages hit this).
+Both the JS and Java sides now auto-lengthen the fence based on the longest backtick run in the content.</li>
+<li>Inline code wrongly escaped: previously Markdown escaping was done before wrapping in backticks, producing literal backslashes in the output; now code spans are treated literally, with space padding added when the content starts or ends with a backtick.</li>
+</ol>
+<h4 id="round-15-additions-2026-11-07-0715">Round 15 Additions (2026-11-07 07:15)</h4>
+<p>Added package-level integrity checking (<code>tools/jvmtest/check_packages.py</code>, included in <code>verify.sh</code>, 13 steps in total):</p>
+<ul>
+<li>EPUB: mimetype first and uncompressed; the OPF pointed to by container exists; manifest ids unique; spine idrefs must hit the manifest; every item href resolves inside the package; declared media-type matches the real byte magic; cover / NCX src / nav href references valid; all xhtml must be legal XML (incidentally guaranteeing no unescaped <code>&amp;</code> and <code>&lt;</code>); all internal links in the package resolvable.</li>
+<li>DOCX: <code>document.xml</code> legal; every <code>r:id</code> / <code>r:embed</code> has an entry in rels; rels Targets point to existing parts; every part has a content-type declaration; <code>pStyle</code>-referenced style ids are defined; Ids not duplicated.</li>
+<li>ZIP: entries not duplicated; local <code>assets</code> images referenced by HTML must exist.
+Measured coverage: EPUB 26 / DOCX 26 / ZIP 15 packages.</li>
+</ul>
+<p>Meta-verification was also done on the checker itself (<code>tools/jvmtest/selfcheck_packages.py</code>; <code>tools/selfcheck.sh</code> runs both suites in one click):
+directly tampering with copies of generated packages (spine pointing to a nonexistent id, deleting an item file, referencing a nonexistent <code>r:embed</code>, HTML pointing to missing assets),
+5/5 caught. <strong>In the process a bug in the checker itself was found</strong>: passing a single file path was silently skipped by an <code>isdir</code> check, making the first round of "all pass" an idle run;
+fixed, with a "checking zero packages is failure" guard added.</p>
+<p>4 real extractor defects fixed:</p>
+<ol>
+<li><strong>Site rules only took the first matching node</strong> — multi-floor pages like Tieba / Discuz / HN would only clip the first floor.
+Changed to collect all mutually non-containing matching nodes (multiPick). Measured: 52pojie 176→185 paragraphs, HN thread from 0 characters to 1524 characters/41 paragraphs.</li>
+<li><strong>Soft-junk removal killing the body</strong> — deleting <code>.comment</code> by class name wiped out HN's entire comment body (its container is literally <code>class="comment"</code>).
+Changed: structural tags (script/style/form/input/nav/aside…) are deleted unconditionally; soft junk hit by class/ID is first checked for whether it "looks like body" (text ≥200 and link share &lt;35%, or carrying over half the body); if so, it is kept.</li>
+<li><strong>Table rows/sections did not participate in body building</strong> — <code>pushBlocks</code> did not recognize TR/TBODY/THEAD/TFOOT; selecting such layout containers silently produced 0 blocks; container recursion was added, and <code>scoreEl</code> no longer treats TR/TBODY and the like as body-root candidates.</li>
+<li><strong>Exceptions silently swallowed</strong> — when <code>pushBlocks</code> threw, it only emptied blocks, with no cause visible in the report.
+Now it records <code>lastPushError</code> and exposes it via <code>__ZY__.__debug</code>; corpus tests print the cause when there are 0 blocks.</li>
+</ol>
+<p>Additionally: the duplicated definition of <code>findContentFrom</code> in <code>zy-extract.js</code> was deleted (a 1200-line file had a copy of dead code; easy to change only one place).
+Corpus grew from 22 to 23 real pages (new: a Hacker News thread); the corpus assertion threshold was raised to ≥22.</p>
+<h3 id="pending-on-device-verification-device-locked-installation-refused-by-the-system-install_failed_aborted-user-rejected-permissions">Pending On-Device Verification (Device Locked, Installation Refused by the System: <code>INSTALL_FAILED_ABORTED: User rejected permissions</code>)</h3>
+<p>After unlocking, execute in sequence:</p>
+<pre><code>cp "ZY剪藏-1.0.apk" /data/local/tmp/zy.apk
+cmd package install -r -t /data/local/tmp/zy.apk
+am start --display &lt;virtual-display-ID&gt; -n com.zy.clipper/.MainActivity \
+    --es zy_url "https://www.cnblogs.com/codigger/p/23569594" --ez zy_dump true --es zy_shot r
+</code></pre>
+<p>Checkpoints to cover:</p>
+<ol>
+<li>Whether the image hotlink ladder really runs: check the <code>note</code> field (page-ref / origin-ref / norefer / proxy) and <code>decision</code> field (keep-jpeg / photo-to-jpeg / container-no-webp / downscale-N) in <code>files/clips/&lt;article&gt;/images.json</code>.</li>
+<li>PDF and long images: whether the off-screen WebView really produces images (page count, no blank pages, code blocks not cut off, long-image split naming).</li>
+<li>Selection annotation: long-press to select text → annotate → notes list → after re-export, whether <code>==</code>/<code>&lt;mark&gt;</code>/<code>w:highlight</code> are carried.</li>
+<li>Share entry: browser/WeChat sharing a link → auto-clip.</li>
+<li>After switching among the 6 highlighting themes, the preview changes immediately and still colors offline (network off).</li>
+<li>Reopening old clips (history item <code>EXTRA_DIR</code> path) and sharing files (ClipProvider).</li>
+</ol>
+<h3 id="known-not-done">Known Not Done</h3>
+<ul>
+<li>"Quote card" generation (marked in the plan as a cuttable finishing item) not implemented.</li>
+<li>For pages whose body is inside an iframe, only the main document is fetched.</li>
+</ul>
+<h3 id="round-n-annotation-colors--md-size--highlight-themes-2026-11-07-night">Round N: Annotation Colors / MD Size / Highlight Themes (2026-11-07, Night)</h3>
+<p>All three problems were located in specific code, not "tweak the styles some more":</p>
+<h4 id="1-the-annotation-dialog-had-no-colors-and-no-palette">1. The annotation dialog had no colors and no palette</h4>
+<p>Root cause in <code>ReaderActivity.newNote</code>: the color block first did <code>setBackgroundColor(color)</code>, immediately followed by <code>setBackgroundResource(chip_bg)</code> — the second call covered the color entirely. So the 5 cells looked identical, as if there were "no color switching".</p>
+<p>Fix:</p>
+<ul>
+<li>Added <code>com.zy.clipper.util.Marks</code>: the single source for the palette and rendering rules (0..3 the old four colors, 4 underline, 5..8 the new four colors, <code>&gt;=0x01000000</code> for custom colors <code>0x01RRGGBB</code>, without alpha so the Java int does not go negative).</li>
+<li>Dialog: 8 tappable color dots (selected one ringed) + "No color", "Underline", and "Palette…" chips; the quote background previews live while picking.</li>
+<li>Palette: 8 hues × 4 lightness levels = 32 colors; one tap applies; the desktop side and the in-page floating bar share the same parameters.</li>
+<li>The in-page floating bar (<code>zy-annotate.js</code>) expanded from 4 colors to 8 colors + a palette popover; custom colors write inline <code>background</code>.</li>
+<li>Export side synced: HTML/EPUB generate from <code>Mark</code> attributes; DOCX custom colors map to the nearest <code>w:highlight</code> (the old 4 is still underline; old notes unaffected).</li>
+</ul>
+<h4 id="2-md-again-became-document-too-large-or-nested-too-deeply-cannot-preview">2. MD again became "document too large or nested too deeply, cannot preview"</h4>
+<p>The root cause was not the renderer: measured, <code>Download/ZY剪藏/&lt;article&gt;/*.md</code> was <strong>1.54 MB, with 16 base64 data URIs</strong> (that happens once the "Markdown embedded images" switch has been turned on). The reader refuses outright at 1.5MB.</p>
+<p>Fix (<code>Exporters</code> + <code>MarkdownExporter</code>):</p>
+<ul>
+<li><code>MD_BUDGET = 480KB</code>, three-level degradation: embedded → relative paths → no images, with a toast explaining why; the body is never truncated.</li>
+<li>Image publishing location changed to <code>Download/ZY剪藏/&lt;article&gt;/assets/</code>, aligned with the <code>assets/xxx</code> in the md (previously images were flat in the article directory and the relative paths were broken).</li>
+<li>Fully empty tables (forum-page fetch residue) are no longer written into md / no longer rendered as a field of blank cells.</li>
+</ul>
+<h4 id="3-code-highlight-themes-still-dont-work">3. Code highlight themes "still don't work"</h4>
+<p>Two real bugs, both "selecting equals not selecting":</p>
+<ul>
+<li><code>HlTheme.KEYS</code> contains <code>github-dark</code> (class name <code>hl-github-dark</code>), while reader.css had <code>.hl-ghdark</code> — selecting the GitHub Dark theme matched not a single token rule. Same-name selectors + aliases added.</li>
+<li>The theme class was also hung on <code>&lt;body&gt;</code>, and rules like <code>.hl-ink{color:#E6E9EE}</code> dyed <strong>the entire body</strong> light gray (nearly invisible on a light page). Changed to apply only to <code>pre.hl-*</code>.</li>
+<li>Also added coloring for <code>.tk-v</code> (attribute names), which JS emits; <code>HlTheme.dark()</code> gained inkplus/onedark; <code>codeBackground()</code> was aligned one by one with each theme's <code>--code-bg</code> (DOCX/long images no longer pair a light background with light text).</li>
+<li>The Settings "Highlight theme" became a picker with live WebView preview; the self-check's "高亮预览.html" now renders all 8 themes at once.</li>
+</ul>
+<h4 id="reproducible-assertions-added-this-round">Reproducible Assertions Added This Round</h4>
+<p><code>sh tools/jvmtest/run-jvm.sh</code> → <strong>445 items all pass</strong> (383 last round). New:</p>
+<ul>
+<li>TestThemes: each theme's CSS class, <code>pre.hl-*</code>, 13 token colors, <code>codeBackground</code> vs <code>--code-bg</code> consistency, <code>dark()</code> vs background-luminance consistency (had this assertion set been written earlier, the ghdark bug would have been caught on the spot).</li>
+<li>TestAnnotate: color-slot mapping, underline compatibility, custom-color inline styles, DOCX nearest-color mapping, HTML output.</li>
+<li>TestMdAndFormats: with 420KB images embedded, auto-degrades to relative paths; after degradation no base64 and a notice is given; with an oversized body, the full text is kept and only images dropped.</li>
+<li>TestPublicStore: <code>assets</code> subdirectory paths and sanitization.</li>
+</ul>
+<h3 id="round-n1-annotation-no-longer-fights-the-system-copy-menu--md-fidelity">Round N+1: Annotation No Longer Fights the System Copy Menu / MD Fidelity</h3>
+<h4 id="1-annotation-blocked-by-the-system-copypaste-menu">1. Annotation blocked by the system copy/paste menu</h4>
+<p>Root cause: tapping "Annotate" went through the in-page floating bar (<code>__ZYA.beginAnnotate</code>), while when text is selected in a WebView the system pops its own "Copy/Select all/Paste" ActionMode above the selection — two floating bars fighting for the same spot, and the user cannot tap colors. Additionally, <code>btnNote</code> had <strong>two</strong> <code>setOnLongClickListener</code>s (one toggling "highlighter", one the notes menu); the later-set one overrode the former, so "highlighter" could never open and a tap was wasted.</p>
+<p>Fix:</p>
+<ul>
+<li>The "Annotate" button now takes the selection → directly opens the <strong>native annotation dialog</strong> (8 colors + palette + note).
+After taking the selection it immediately calls <code>__ZYA.clearSelection()</code>, dismissing the system menu along the way; the two floating bars no longer share the screen.</li>
+<li>Deleted those two mutually overriding long-press listeners and the whole block of dead code (<code>highlighterMode</code> / <code>quickHighlight</code> never had callers).</li>
+<li>The in-page floating bar is kept for the one interaction of "tap an existing highlight to recolor/delete" (it does not involve the system menu).</li>
+</ul>
+<h4 id="2-a-real-bug-dug-out-along-the-way-coloring-code-duplicated-a-stretch-of-body">2. A real bug dug out along the way: coloring code duplicated a stretch of body</h4>
+<p>After <code>Annotate.paint</code> forced whole-segment coloring on a code run, it still appended a suffix by the old boundaries, inserting the code tail a second time: <code>ode()</code> appeared out of nowhere in a debug paragraph (in both md and preview). Code runs now take an independent branch, with neither prefix nor suffix appended.
+Assertion added: "the concatenated text after highlighting must be exactly identical to the original".</p>
+<h4 id="3-md-format-fidelity">3. MD format fidelity</h4>
+<p>MD is a plain-text markup language; <strong>typesetting (fonts/colors/spacing/image sizes) is inherently not guaranteed by it — what can be guaranteed is structure.</strong>
+This round fixed several broken spots in the structure:</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Root cause</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordered list 2/3/4</td>
+<td><code>ordinal</code> was already 1-based, export added +1 again</td>
+<td>1/2/3</td>
+</tr>
+<tr>
+<td>Formula <code>$\int\_0^1$</code></td>
+<td>Body escaping also escaped <code>_</code></td>
+<td>Preserved as-is inside <code>$...$</code></td>
+</tr>
+<tr>
+<td>Inline code <code>inline_c</code> <code>ode()</code></td>
+<td>Highlighting split the code run into two segments</td>
+<td>One backtick span for the whole segment</td>
+</tr>
+<tr>
+<td>A pile of header-only empty tables</td>
+<td>Forum-page fetch residue</td>
+<td>Empty rows/tables discarded outright</td>
+</tr>
+<tr>
+<td>Image <code>assets/xx</code> won't open</td>
+<td>On publishing, images were flat in the article directory</td>
+<td>Images published to <code>article-directory/assets/</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="this-rounds-verification">This Round's Verification</h4>
+<ul>
+<li>JVM: <code>sh tools/jvmtest/run-jvm.sh</code> → <strong>453 items all pass</strong></li>
+<li>JS (jsdom): <code>NODE_PATH=$HOME/tmp/jsdomtest/node_modules node tools/jvmtest/test_annotate_ui.js</code> → all pass (assertions synced for colors expanding from 4 to 8; jsdom is installed at <code>~/tmp/jsdomtest</code>; the repository holds no node_modules)</li>
+<li>Extraction corpus regenerated: <code>ZY_DUMP=tools/jvmtest/work/fixture.json node tools/jvmtest/fixture.js ...</code> → confirming the current extractor no longer produces duplicate runs (the old fixture was an old-version product from 02:55)</li>
+</ul>
+<h3 id="round-n2-quote-card-seal-position--typesetting-capabilities-borrowed-from-a-reference-app">Round N+2: Quote Card Seal Position + Typesetting Capabilities Borrowed from a Reference App</h3>
+<h4 id="1-the-quote-cards-red-cross-pressed-on-the-date">1. The quote card's red cross pressed on the date</h4>
+<p><code>QuoteCard</code> drew the seal at <code>W - m - 76, H - 78</code>, while the brand string is right-aligned to <code>W - m</code>; the two were on the same line → the seal sat exactly on "2026-11-07".</p>
+<p>Changed: first measure the brand string's width → right-align the text → draw the seal <strong>26px to the left of the text</strong> (radius 26), vertically centered on the text baseline; if the brand string is too long, it falls back to the left boundary; they never overlap.</p>
+<h4 id="2-a-real-bug-caught-along-the-way-typesetting-settings-never-took-effect-in-previewhtml">2. A real bug caught along the way: typesetting settings never took effect in preview/HTML</h4>
+<p><code>HtmlExporter.build</code> only wrote <code>reader.css</code> and <code>bodySize</code>; it <strong>never output <code>o.extraCss</code></strong>.
+Yet line height, page margins, letter spacing, and paragraph spacing were all stuffed into extraCss — only <code>BlocksHtml.document</code>, used by PDF / long images, output it. That is: changing line height or margins never changed the preview.</p>
+<p>Now <code>build</code> adds <code>extraCss</code> and <code>fontCss</code>, with assertions (line height 2.1 / margins 30px / letter spacing 0.05em / paragraph spacing 0.55em must appear in the HTML).</p>
+<h4 id="3-three-things-genuinely-borrowed-from-the-reference-images">3. Three things genuinely borrowed from the reference images</h4>
+<table>
+<thead>
+<tr>
+<th>Point in the reference images</th>
+<th>What we did</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Theme background: follow system / light / dark</td>
+<td>Added <code>Prefs.themeMode</code>; the reading-page body decides darkness by three tiers; Settings has "Theme background"</td>
+</tr>
+<tr>
+<td>Letter spacing / paragraph spacing in typesetting settings</td>
+<td>Added two settings and really wrote them into CSS (only effective combined with the bug fix above)</td>
+</tr>
+<tr>
+<td>"About 6 minutes" at the top of the reading page</td>
+<td>Reading-page meta gained "about X minutes" (400 characters/minute)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="4-verification">4. Verification</h4>
+<ul>
+<li><code>sh tools/jvmtest/run-jvm.sh</code> → <strong>460 items all pass</strong></li>
+<li><code>node tools/jvmtest/test_annotate_ui.js</code> (jsdom) → all pass</li>
+<li>APK rebuilt: 285 KB</li>
+</ul>
+<h4 id="not-copied-and-why">Not Copied (and Why)</h4>
+<ul>
+<li>Notion / Flomo / inBox export, reading-time statistics, read/read-later lists: either account systems, or they would enlarge the data model by a round, with no increment for the "clip → read → annotate → export" main line.</li>
+<li>A ten-slider typesetting panel: tiered selection is enough and simple to implement; switch to SeekBar only if stepless adjustment is really needed.</li>
+</ul>
+<h3 id="round-n3-annotation-no-longer-jumps-back-to-the-top">Round N+3: Annotation No Longer Jumps Back to the Top</h3>
+<p><strong>Root cause</strong>: saving an annotation → <code>reloadNotes()</code> → <code>showPreview()</code> → <code>loadDataWithBaseURL()</code> <strong>whole-page reload</strong>.
+After a WebView reload the scroll position is naturally 0, so every annotation flew back to the top of the article.</p>
+<p><strong>Fix</strong>:</p>
+<ol>
+<li>Annotation add / edit / delete all changed to <strong>incremental DOM</strong>, no page reload:
+<ul>
+<li>Add: <code>__ZYA.addOne({id,block,quote,color})</code> applies only that one mark;</li>
+<li>Delete: <code>__ZYA.removeOne(id)</code> removes only its mark;</li>
+<li>Edit note/recolor: already went through the <code>updateNote</code> bridge; JS changes the class in place.
+<code>reloadNotes()</code> was split into <code>reloadNotes(boolean rerender)</code>; annotation paths always pass <code>false</code>.</li>
+</ul>
+</li>
+<li>Other scenarios that truly need a whole-page reload (changing highlight theme, font size, toggling night) gained <strong>scroll-position memory</strong>: JS reports <code>scrollTop</code> to <code>onScrollY</code> while scrolling, and after reload completes it <code>scrollTo</code>s back; only switching articles (clipDir changed) resets to zero.</li>
+<li>Along the way: deleting from the notes list gained <code>notesAdapter.notifyDataSetChanged()</code>.</li>
+</ol>
+<p><strong>Verification</strong>: jsdom gained 3 assertions (incremental add succeeds/color number correct, incremental delete removes cleanly with body intact, custom color writes inline style); <code>run-jvm.sh</code> 460 items still all pass.</p>
+<h3 id="round-n4-custom-categories-clipping-directories">Round N+4: Custom Categories (Clipping Directories)</h3>
+<p>The user asked "isn't there a category column missing" — indeed there wasn't. Previously there were only multi-valued <strong>tags</strong>, with no concept of "which directory this clip belongs to".</p>
+<h4 id="data">Data</h4>
+<ul>
+<li><code>clips</code> gained <code>folder TEXT</code> (DB v5 → <strong>v6</strong>; on upgrade, old data all lands in "Uncategorized", nothing lost).</li>
+<li><code>ClipStore</code>: <code>setFolder / renameFolder / folders()</code> (with counts) <code>/ unclassifiedCount()</code>; insert/update/map all carry it.</li>
+<li><code>Prefs.folderNames()</code>: names of empty categories created but temporarily without articles can also be kept (persisted newline-separated).</li>
+</ul>
+<h4 id="interface">Interface</h4>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Interaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home screen</td>
+<td>New "category bar": All categories / Uncategorized (count) / each custom category (count); tap to filter</td>
+</tr>
+<tr>
+<td>Home screen, long-press item</td>
+<td>First menu item "Move to category…": Uncategorized / ＋New category / existing categories</td>
+</tr>
+<tr>
+<td>Drawer</td>
+<td>New "Categories": create, rename, delete (deleting only removes the categorization, not the articles)</td>
+</tr>
+<tr>
+<td>Reading page</td>
+<td>The top strip became "Category: X · Tags: Y"; tapping opens a dialog to change category and tags together</td>
+</tr>
+</tbody>
+</table>
+<p>Tags remain multi-valued, for fine filtering; category is single-valued, equivalent to a folder.</p>
+<h4 id="export-directories">Export directories</h4>
+<p>With a category, it lands directly as a filesystem directory:</p>
+<pre><code>Download/ZY剪藏/&lt;Category&gt;/&lt;Title-Date&gt;/xxx.md
+Download/ZY剪藏/&lt;Category&gt;/&lt;Title-Date&gt;/assets/*.jpg
+</code></pre>
+<p>For this, <code>PublicStore</code>'s paths were changed to a <strong>segmented</strong> API (<code>relPathFor(String... parts)</code> / <code>publishPath(...)</code>), with empty segments auto-skipped; without a category, paths are exactly as before.</p>
+<h4 id="verification">Verification</h4>
+<ul>
+<li><code>run-jvm.sh</code> → <strong>466 items all pass</strong> (new: three-level paths, empty category segment skipped)</li>
+<li>APK 293 KB</li>
+</ul>
+<h3 id="workspace-cleanup-2026-11-08">Workspace Cleanup (2026-11-08)</h3>
+<p><strong>16M → 2.3M</strong>; everything deleted was a reproducible product, not source or evidence.</p>
+<p>Deleted:</p>
+<ul>
+<li><code>build/</code> (2.2M, aapt2/javac/d8 intermediate products; one <code>./build.sh</code> command rebuilds)</li>
+<li><code>tools/jvmtest/out/</code> (908K, javac output; recompiled automatically on every test run)</li>
+<li>Test products under <code>tools/jvmtest/work/</code>: <code>e2e/</code>, <code>mdcheck/</code>, <code>theme/</code>, <code>typo/</code>, <code>preserve/</code>, <code>sandbox/</code>…</li>
+<li>207 temporary files in <code>tools/shots/</code> (one-line scripts, .bak source copies, splicing logs)</li>
+<li><code>tools/__pycache__/</code>, <code>ZY剪藏-1.0.apk.idsig</code></li>
+</ul>
+<p>Kept (required for review):</p>
+<ul>
+<li>All of <code>app/</code> source, <code>build.sh</code> / <code>build.gradle</code> / <code>settings.gradle</code> / <code>gradle.properties</code></li>
+<li><code>tools/keystore/zy-release.jks</code> (signing key; losing it means no overlay upgrades)</li>
+<li>All test source in <code>tools/jvmtest/</code> + <code>stubs/</code> + <code>json.jar</code> + scripts such as <code>run-jvm.sh</code></li>
+<li><code>tools/jvmtest/work/fixture.json</code> (the pipeline case's extraction input; needs jsdom to regenerate) and <code>hotlink-cases.txt</code></li>
+<li><code>tests/extract-fixture.html</code>, <code>README.md</code>, <code>VERIFICATION.md</code></li>
+<li><code>ZY剪藏-1.0.apk</code> (current build product, v1.2)</li>
+</ul>
+<p><strong>Cost, stated honestly</strong>: <code>work/e2e-*.json</code> (10 real-page extraction snapshots, about 2MB) were deleted as reproducible products; about 170 assertions in <code>TestTextPreservation</code> that depend on them will print "skipped (missing corpus)",
+so after cleanup <code>run-jvm.sh</code> is <strong>296 items all pass</strong> (466 before cleanup). To restore those 170 items, put the corpus HTML back / re-fetch those 10 pages and regenerate <code>e2e-*.json</code>; the test code itself was untouched.</p>
+</div></article><nav class="prevnext"><a href="/posts/p-12-dll-hijack-test-suite.html"><span class="lbl">← PREV</span>The N&#39; Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug</a><a href="/posts/p-14-zy-archive.html" style="text-align:right"><span class="lbl">NEXT →</span>ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-13-zy-clipper.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">18 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

@@ -1,0 +1,1389 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits · Nothing</title><meta name="description" content="Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-17-regservice-privacy-audit.html</p><span class="cat">Reverse Engineering</span><h1>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits</h1><p class="meta">nothing · 2026-12-30 · 6,400 words · 32 min read · #Android #reverse engineering #privacy #smali #RegService #ADB</p><div class="prose"><h1 id="regservice_1700100apk-user-privacy-over-collection-assembly-level-analysis-report">RegService_17.0.0.100.apk User-Privacy Over-Collection: Assembly-Level Analysis Report</h1>
+<blockquote>
+<p>Analysis date: 2026-12-30
+Subject: <code>/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/RegService_17.0.0.100.apk</code>
+Toolchain: <code>apktool 3.0.3-dirty</code> / <code>baksmali</code> / <code>jadx 1.5.7</code> / <code>aapt</code> / <code>aarch64-linux-gnu-objdump</code> / <code>python3</code>
+Nature of report: offline static reverse engineering + smali assembly-level forensics; no external server was contacted and no code inside the APK was executed
+Conclusion grade: <strong>clear over-collection and undeclared collection behavior exists</strong> (high confidence)</p>
+</blockquote>
+<hr>
+<h2 id="0-evidence--finding--path-chain">0. Evidence → Finding → Path chain</h2>
+<h3 id="01-scope-summary">0.1 Scope summary</h3>
+<ul>
+<li>Linked to <code>work/regservice-privacy-audit/scope.md</code>: <code>auth.status=granted</code>, <code>auth.basis=own_system</code>, <code>in_scope.assets=[RegService_17.0.0.100.apk]</code>, <code>network_profile.mode=offline</code>.</li>
+<li>Routing: <code>master-route.sh -Hint "Android APK privacy smali"</code> → <code>PRIMARY = skills/apk-reverse/SKILL.md (R1)</code>; <code>case-guard.sh</code> returned <code>CASE-GUARD OK</code>.</li>
+<li>Report selection: <code>vendor-report-rules.md</code> → <code>flavor = null</code> (ordinary APK reverse engineering), overlaid with the Evidence→Finding→Path contract and a Mermaid data-flow diagram.</li>
+</ul>
+<h3 id="02-evidence-inventory">0.2 Evidence inventory</h3>
+<table>
+<thead>
+<tr>
+<th>E-id</th>
+<th>source_ref</th>
+<th>repro_command</th>
+<th>content_hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-01</td>
+<td>APK itself</td>
+<td><code>sha256sum RegService_17.0.0.100.apk</code></td>
+<td><code>954a5680436c345ba60ef4adc218852486eb6ff2dbd22018c4349eb183eae4d5</code></td>
+</tr>
+<tr>
+<td>E-02</td>
+<td><code>classes.dex</code></td>
+<td><code>unzip -p ... classes.dex | sha256sum</code></td>
+<td><code>85fd978d9e598126bb109f2ac5e34902f9ad06278c5855f9dceb5fbcec6a8fb8</code></td>
+</tr>
+<tr>
+<td>E-03</td>
+<td><code>AndroidManifest.xml</code></td>
+<td><code>aapt dump xmltree ... AndroidManifest.xml</code></td>
+<td>10488 bytes, <code>package=com.hihonor.regservice</code>, <code>sharedUserId=android.uid.phone</code>, 15 uses-permissions</td>
+</tr>
+<tr>
+<td>E-04</td>
+<td><code>smali_out/</code> (1209 smali files)</td>
+<td><code>baksmali d dex_out/classes.dex -o smali_out</code></td>
+<td>DEX 039, 10641 strings / 9595 method_ids / 1209 class_defs</td>
+</tr>
+<tr>
+<td>E-05</td>
+<td><code>lib/arm64-v8a/libaes-jni.so</code></td>
+<td><code>aarch64-linux-gnu-objdump -s -j .rodata ...</code></td>
+<td><code>029c9b3a...</code>; <code>.rodata@0x588 = "134e3265829ff82daf16e7b740a600b5"</code></td>
+</tr>
+<tr>
+<td>E-06</td>
+<td><code>lib/arm64-v8a/libmt-jni.so</code></td>
+<td><code>aarch64-linux-gnu-objdump -s -j .rodata ...</code></td>
+<td><code>6cca63f4...</code>; <code>.rodata@0x550 = "564e3459679cc85fgh13e7b889o125u7"</code></td>
+</tr>
+<tr>
+<td>E-07</td>
+<td><code>resources.arsc</code> string pool</td>
+<td><code>python3</code> parsing <code>0x0001 RES_STRING_POOL_TYPE</code></td>
+<td>Simplified-Chinese carrier-service declaration (indices 426/430), listing IMEI/MAC/MEID/eUICC/IMSI/MSISDN/ICCID/phone number/IP/base-station ID</td>
+</tr>
+<tr>
+<td>E-08</td>
+<td>smali privacy-API call inventory</td>
+<td><code>grep -rhoE "invoke-..." smali_out/</code></td>
+<td>161 privacy/system-service-related invokes; see §4 for the item-by-item assembly</td>
+</tr>
+</tbody>
+</table>
+<h3 id="03-findings-index">0.3 Findings index</h3>
+<table>
+<thead>
+<tr>
+<th>F-id</th>
+<th>severity</th>
+<th>evidence_ids</th>
+<th>confidence</th>
+<th>location</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F-01</td>
+<td>High</td>
+<td>E-03,E-04</td>
+<td>high</td>
+<td><code>AndroidManifest.xml:13-26</code>; <code>DMApplication.smali:264-368</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-02</td>
+<td>High</td>
+<td>E-04,E-08</td>
+<td>high</td>
+<td><code>DmUtils.smali:3121-3247</code>, <code>DmykAbsTelephonyManager.smali:1356-1379</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-03</td>
+<td>High</td>
+<td>E-04,E-08</td>
+<td>high</td>
+<td><code>cn/richinfo/dm/a/b.1.smali:217-737,1377-1727</code>, <code>cn/richinfo/mt/util/DataCollectBusiness.smali:527</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-04</td>
+<td>High</td>
+<td>E-04,E-08</td>
+<td>high</td>
+<td><code>cn/richinfo/dm/a/r.smali:130-330</code>, <code>SignUtil.smali:150-165</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-05</td>
+<td>Medium-High</td>
+<td>E-04,E-08</td>
+<td>high</td>
+<td><code>DmUtils.smali:2007-2147,2810-2854</code>, <code>cn/richinfo/dm/util/MobileUtil.smali:805-830</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-06</td>
+<td>Medium</td>
+<td>E-04,E-08</td>
+<td>high</td>
+<td><code>DmUtils.smali:1354-1658</code>, <code>cn/richinfo/dm/bean/g.java</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-07</td>
+<td>High</td>
+<td>E-04,E-07</td>
+<td>high</td>
+<td><code>cn/richinfo/dm/bean/e.java</code>, <code>bean/RegisterInfo.java</code>, <code>bean/l.java</code></td>
+<td>Verified (static)</td>
+</tr>
+<tr>
+<td>F-08</td>
+<td>Medium</td>
+<td>E-04,E-05,E-06</td>
+<td>high</td>
+<td><code>cn/richinfo/dm/util/AesUtil.java</code>, <code>cn/richinfo/dm/net/encyptrequest/EncryptJsonRequest.java</code></td>
+<td>Verified (static)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="04-path-summary">0.4 Path summary</h3>
+<ul>
+<li><code>P-01 (callflow)</code>: <code>DMApplication.onCreate → initialize → initSDK → DMSDK.init / DmUtils.initDmApplication → DMService.onCreate → DMController → collectors → EncryptJsonRequest → https://a.fxltsbl.com/accept</code>.</li>
+<li><code>P-02 (callflow)</code>: <code>DMBroadCastReceiver.onReceive → DMService.onStartCommand → DMController.b(Intent) → dispatch over 13 action types → corresponding collectors</code>.</li>
+<li><code>P-03 (solve)</code>: <code>AndroidManifest.xml → aapt → baksmali → jadx → objdump → evidence localization</code>.</li>
+</ul>
+<h3 id="05-timeline-summary">0.5 Timeline summary</h3>
+<ol>
+<li><code>00:51:10</code> <code>case-init.sh</code> created <code>regservice-privacy-audit</code>, <code>auth.status=granted</code>.</li>
+<li><code>00:51:xx</code> <code>sha256sum</code> / <code>unzip -l</code> completed sample triage, confirming a single DEX + 4 JNI .so files.</li>
+<li><code>00:53:xx</code> <code>apktool d</code> failed on the non-standard <code>resources.arsc</code> structure (<code>Expected: 0x00000008, got: 0x00000010</code>); switched to <code>baksmali d</code> to disassemble the DEX directly, yielding 1209 smali files.</li>
+<li><code>00:55:xx</code> <code>aapt dump xmltree</code> extracted 15 permissions and 9 components; <code>jadx</code> exported 729 Java files for cross-validation.</li>
+<li><code>00:58:xx</code> Located 161 privacy-API invokes and traced the full collect → pack → encrypt → upload chain.</li>
+<li><code>01:00:xx</code> Parsed the <code>resources.arsc</code> string pool to restore the built-in carrier-service declaration; <code>objdump</code> extracted the JNI hardcoded keys.</li>
+</ol>
+<hr>
+<h2 id="1-target-overview">1. Target overview</h2>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File name</td>
+<td><code>RegService_17.0.0.100.apk</code></td>
+</tr>
+<tr>
+<td>File type</td>
+<td>Android APK (ZIP), single <code>classes.dex</code></td>
+</tr>
+<tr>
+<td>Size</td>
+<td>1,643,415 bytes (1.57 MB)</td>
+</tr>
+<tr>
+<td>SHA256</td>
+<td><code>954a5680436c345ba60ef4adc218852486eb6ff2dbd22018c4349eb183eae4d5</code></td>
+</tr>
+<tr>
+<td>Package name</td>
+<td><code>com.hihonor.regservice</code> (Honor RegService, carrier registration service)</td>
+</tr>
+<tr>
+<td>sharedUserId</td>
+<td><code>android.uid.phone</code> (system telephony UID, platform-signature-level privilege)</td>
+</tr>
+<tr>
+<td>versionName / versionCode</td>
+<td><code>17.0.0.100</code> / <code>170000100</code></td>
+</tr>
+<tr>
+<td>minSdk / targetSdk / compileSdk</td>
+<td>35 / 36 / 36</td>
+</tr>
+<tr>
+<td>Application</td>
+<td><code>com.hihonor.regservice.DMApplication</code></td>
+</tr>
+<tr>
+<td>DEX header</td>
+<td><code>dex\n039</code>, file_size=1246668, string_ids=10641, method_ids=9595, class_defs=1209</td>
+</tr>
+<tr>
+<td>Native libraries</td>
+<td><code>libaes-jni.so</code>, <code>libmt-jni.so</code> (arm64-v8a and armeabi-v7a)</td>
+</tr>
+<tr>
+<td>Core third-party SDKs</td>
+<td><code>cn.richinfo.dm</code> (DMSDK 4.0.6, Richinfo/mobile-data self-registration), <code>cn.richinfo.mt</code> (MTSdk), <code>com.richinfo.mthttp</code>, <code>com.dmyk.android.telephony</code></td>
+</tr>
+<tr>
+<td>Upload domains</td>
+<td><code>https://a.fxltsbl.com</code>, <code>https://auc.fxltsbl.com/AuthCenter/datareport</code>, <code>https://b.fxltsbl.com</code> (debug)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="11-sample-composition-and-tooling-notes">1.1 Sample composition and tooling notes</h3>
+<p>The <code>resources.arsc</code> inside the APK uses a non-standard table structure; <code>apktool d</code> fails in <code>ARSCDecoder.readValue</code> with <code>Expected: 0x00000008, got: 0x00000010</code>. Therefore <code>unzip</code> was used to extract <code>classes.dex</code>, which <code>baksmali</code> disassembled directly into 1209 <code>.smali</code> files as the primary assembly-level evidence; <code>aapt dump xmltree</code> parsed the Manifest normally, <code>jadx</code> decompiled 729 Java files for semantic cross-checking, and <code>aarch64-linux-gnu-objdump</code> analyzed the ARM64 JNI libraries.</p>
+<p>Every <code>smali_out/...:N</code> reference in this report is a line number in the <code>baksmali</code> output; because smali line numbers correspond linearly to DEX bytecode offsets (each instruction 2-byte aligned), they can be re-checked via <code>baksmali</code>'s <code>.line</code> annotations and the DEX <code>code_item</code> offsets.</p>
+<hr>
+<h2 id="2-permission-surface-e-03--f-01">2. Permission surface (E-03 / F-01)</h2>
+<p><code>AndroidManifest.xml</code> declares 15 <code>uses-permission</code> entries, 6 of them high-risk/sensitive, and the app runs under the <code>android.uid.phone</code> shared UID:</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Line</th>
+<th>Risk note</th>
+<th>Corresponding actual code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>android.permission.READ_PHONE_STATE</code></td>
+<td>13</td>
+<td>Reads IMEI/IMSI/SIM serial/phone number</td>
+<td><code>DmUtils.getSubscriberId</code>, <code>DmykAbsTelephonyManager.getGsmDeviceId</code></td>
+</tr>
+<tr>
+<td><code>android.permission.ACCESS_FINE_LOCATION</code></td>
+<td>16</td>
+<td>Location permission; only <code>getCellInfo</code> explicitly calls <code>checkSelfPermission</code></td>
+<td><code>DmUtils.smali:1360-1380</code></td>
+</tr>
+<tr>
+<td><code>android.permission.ACCESS_COARSE_LOCATION</code></td>
+<td>15</td>
+<td>Coarse location</td>
+<td>Compliance prerequisite for base-station collection</td>
+</tr>
+<tr>
+<td><code>android.permission.READ_PRIVILEGED_PHONE_STATE</code></td>
+<td>22</td>
+<td><strong>Privileged signature permission</strong>, unavailable to ordinary third-party apps; used with <code>sharedUserId=android.uid.phone</code></td>
+<td>Hidden IMEI/MEID reads</td>
+</tr>
+<tr>
+<td><code>android.permission.PACKAGE_USAGE_STATS</code></td>
+<td>23</td>
+<td>App usage duration / launch counts</td>
+<td><code>cn/richinfo/dm/a/b.1.smali:284</code></td>
+</tr>
+<tr>
+<td><code>android.permission.QUERY_ALL_PACKAGES</code></td>
+<td>24</td>
+<td>Full installed-app list</td>
+<td><code>cn/richinfo/dm/a/b.1.smali:1397</code>, <code>r.smali:143</code></td>
+</tr>
+<tr>
+<td><code>android.permission.ACCESS_WIFI_STATE</code></td>
+<td>19</td>
+<td>Wi-Fi scan results/MAC/BSSID</td>
+<td><code>DmUtils.getMacAddress</code>, <code>getRouteMac</code></td>
+</tr>
+<tr>
+<td><code>android.permission.BLUETOOTH</code></td>
+<td>21</td>
+<td>Bluetooth state/device info</td>
+<td><code>DmykAbsTelephonyManager.getBluetoothInfo</code></td>
+</tr>
+<tr>
+<td><code>android.permission.RECEIVE_BOOT_COMPLETED</code></td>
+<td>18</td>
+<td>Boot autostart</td>
+<td><code>SimStateChangeReceiver</code></td>
+</tr>
+<tr>
+<td><code>android.permission.SCHEDULE_EXACT_ALARM</code></td>
+<td>25</td>
+<td>Precisely timed collection/upload</td>
+<td><code>BusinessUtils.setRetry</code></td>
+</tr>
+<tr>
+<td><code>android.permission.FOREGROUND_SERVICE</code></td>
+<td>26</td>
+<td>Resident service</td>
+<td><code>DMService</code></td>
+</tr>
+<tr>
+<td><code>android.permission.USE_CREDENTIALS</code> (maxSdk=22)</td>
+<td>34</td>
+<td>Legacy account permission</td>
+<td>No direct call seen</td>
+</tr>
+</tbody>
+</table>
+<p>The Manifest also declares a custom normal-level permission <code>com.dm.permission.THIRD_SEND</code> (protectionLevel=0x0, i.e. normal) and protects the exported component <code>cn.richinfo.dm.receiver.DMBroadCastReceiver</code> (<code>android:exported=true</code>) with it. Any third-party app need only declare that normal permission to send broadcasts such as <code>cn.richinfo.dmyk.action.THIRD_REQUEST</code> to this service and trigger the collection/upload flow.</p>
+<hr>
+<h2 id="3-startup-and-scheduling-chain-assembly-level">3. Startup and scheduling chain (assembly level)</h2>
+<h3 id="31-app-entry-dmapplicationoncreate--initialize--initsdk">3.1 App entry: <code>DMApplication.onCreate → initialize → initSDK</code></h3>
+<p><code>smali_out/com/hihonor/regservice/DMApplication.smali:368</code> (<code>onCreate</code>):</p>
+<pre><code class="language-smali">invoke-super {p0}, Landroid/app/Application;-&gt;onCreate()V
+invoke-static {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initialize()Z
+</code></pre>
+<p><code>DMApplication.smali:264-355</code> (<code>initialize</code>):</p>
+<pre><code class="language-smali">const/4 v0, 0x1
+invoke-static {p0, v0}, Lcom/hihonor/regservice/DmUtils;-&gt;isConnected(Landroid/content/Context;I)Z
+move-result v1                         # v1 = whether Wi-Fi is connected
+invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)
+invoke-virtual {v2}, ...-&gt;getNetCard()I
+invoke-static {p0, v2}, Lcom/hihonor/regservice/DmUtils;-&gt;isTypeMobile(...)Z
+move-result v2                         # v2 = whether on China Mobile network
+...
+if-nez v1, :cond_39
+if-eqz v2, :cond_38
+goto :goto_39
+:cond_38
+const/4 v0, 0x0                        # neither Wi-Fi nor China Mobile → delayed suicide after 120s
+:cond_39
+if-eqz v0, :cond_52
+invoke-direct {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initSDK()V
+</code></pre>
+<p><code>DMApplication.smali:125-240</code> (<code>initSDK</code>), three branches:</p>
+<pre><code class="language-smali">invoke-static {}, Lcom/hihonor/regservice/FlashlightController;-&gt;getDefault()...
+invoke-virtual {v2, p0}, ...-&gt;init(Landroid/content/Context;)V
+sget-boolean v2, Lcom/hihonor/regservice/DmUtils;-&gt;IS_TABLET:Z
+if-eqz v2, :cond_2b
+  invoke-static {}, Lcom/hihonor/regservice/MtUtils;-&gt;getInstance()...
+  invoke-virtual {v1, p0}, Lcom/hihonor/regservice/MtUtils;-&gt;initMtHttp(...)V   # tablets take the HTTP MT channel
+:cond_2b
+sget-boolean v1, Lcom/hihonor/regservice/DmUtils;-&gt;IS_MULTI_TYPE_DEVICE:Z
+if-eqz v1, :cond_33
+  invoke-static {p0}, Lcom/hihonor/regservice/DmUtils;-&gt;initDmApplication(...)V # watches/tablets take MTSdk
+  return-void
+:cond_33
+invoke-static {p0}, Lcn/richinfo/dm/DMSDK;-&gt;init(Landroid/app/Application;)V   # main phone path
+invoke-static {p0, v1, v2}, Lcn/richinfo/dm/util/SPUtils;-&gt;savePreInstallReportTime(...)V
+const/4 v1, 0x0
+invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setReportApp(Z)V   # app collection off (default)
+invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setServiceKeepAlive(Z)V
+invoke-static {v0}, Lcn/richinfo/dm/DMSDK;-&gt;setHWSdk(Z)V
+invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setKeepSecret(Z)V
+</code></pre>
+<p>Key fact: on the ordinary phone path, <code>DMSDK.setReportApp(false)</code> actively turns off "app-usage information collection", but <code>DMSDK.isCollectPreinstall()</code> stays at its default <code>true</code>, <code>DMSDK.isDynamicReport()</code> stays at its default <code>true</code>, and <code>DMSDK.getAllowedReportLog()</code> stays at its default <code>true</code>. Preinstalled-app collection, dynamic package download, and log upload therefore all remain enabled.</p>
+<h3 id="32-dmutilsinitdmapplication-leaks-imei1imei2imsi-to-mtsdk-f-02">3.2 <code>DmUtils.initDmApplication</code> leaks IMEI1/IMEI2/IMSI to MTSdk (F-02)</h3>
+<p><code>smali_out/com/hihonor/regservice/DmUtils.smali:3603-3669</code>:</p>
+<pre><code class="language-smali">invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)
+invoke-virtual {v0, v2}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 0 → IMEI1
+invoke-static {p0}, ...-&gt;getDefault(...)
+invoke-virtual {v3, v1}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 1 → IMEI2
+invoke-static {v2, p0}, Lcom/hihonor/regservice/DmUtils;-&gt;getSubscriberId(ILandroid/content/Context;)Ljava/lang/String; # IMSI1
+const-string v3, "M100000748"
+invoke-static {p0, v0, v1, v2, v3}, Lcn/richinfo/mt/MTSdk;-&gt;init(...)V
+</code></pre>
+<p><code>MTSdk.smali:66-135</code> writes the three permanent identifiers straight into SharedPreferences:</p>
+<pre><code class="language-smali">invoke-static {p0, p1}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei(...)V      # IMEI1
+invoke-static {p0, p2}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei2(...)V     # IMEI2
+invoke-static {p0, p4}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveAppId(...)V     # "M100000748"
+invoke-static {p0, p3}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImsi(...)V      # IMSI1
+invoke-static {}, Lcn/richinfo/mt/util/LogToFile;-&gt;init()V
+new-instance p1, Landroid/content/Intent;  # startService(MTService)
+</code></pre>
+<h3 id="33-dmsdkinit--dmservice-scheduling-center">3.3 <code>DMSDK.init → DMService</code> scheduling center</h3>
+<p><code>cn/richinfo/dm/DMSDK.java:80</code>: <code>application2.startService(new Intent(application2, DMService.class))</code>.
+<code>smali_out/cn/richinfo/dm/service/DMService.smali:1029</code> <code>onCreate</code>: <code>invoke-direct {p0}, ...-&gt;e()V</code> (register dynamic broadcasts) → <code>LogToFile2.init</code> → <code>invoke-direct {p0}, ...-&gt;c()V</code> (load the dynamic package, or <code>DMController.getInstance(this)</code>).</p>
+<p><code>DMService.smali:1097</code> <code>onStartCommand</code> → <code>a(Intent)</code> → <code>b(Intent)</code>, dispatching 13 types of collection task by action (<code>DMService.java:130-176</code>):</p>
+<table>
+<thead>
+<tr>
+<th>action</th>
+<th>DMController method</th>
+<th>Collector</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.dmyk.android.telephony.action.SIM_STATE_CHANGED</code></td>
+<td><code>onSimStateChange</code></td>
+<td><code>z.a(ctx).a(new s(this))</code> → config query + self-registration</td>
+</tr>
+<tr>
+<td><code>cn.richinfo.dmyk.action.HEARTBEAT</code></td>
+<td><code>onHeartbeat</code></td>
+<td><code>C0029k</code> (heartbeat, collects 60+ fields)</td>
+</tr>
+<tr>
+<td><code>cn.richinfo.dmyk.action.APPINFO</code></td>
+<td><code>onAppReport</code></td>
+<td><code>C0020b</code> (app list + usage duration + per-UID traffic)</td>
+</tr>
+<tr>
+<td><code>android.dmyk.action.ACTION_NETWORK_COLLECT</code></td>
+<td><code>onNetworkCollect</code></td>
+<td><code>C0034p</code> (network collection, incl. SSID/BSSID/base station)</td>
+</tr>
+<tr>
+<td><code>android.dmyk.action.BATTERY_CHARGE_STATE_CHANGE</code></td>
+<td><code>onBatteryChange</code></td>
+<td><code>C0022d</code> (charging state/battery/temperature)</td>
+</tr>
+<tr>
+<td><code>android.dmyk.action.BLUETOOTH_CONNECTIVITY_CHANGE</code></td>
+<td><code>onBluetoothChange</code></td>
+<td><code>C0024f</code> (Bluetooth device MAC/name/UUID)</td>
+</tr>
+<tr>
+<td><code>cn.richinfo.dmyk.action.THIRD_REQUEST</code></td>
+<td><code>onThirdRequest</code></td>
+<td><code>D.a(intent)</code> (photo/self-registration third-party requests, decrypts <code>phoneNumber</code>)</td>
+</tr>
+<tr>
+<td><code>cn.richinfo.dmyk.action.SNAPSHOT_RETRY</code></td>
+<td><code>onSnapshotRetry</code></td>
+<td><code>C0034p</code>/<code>D</code> (snapshot collection)</td>
+</tr>
+</tbody>
+</table>
+<p>The broadcast entry <code>cn/richinfo/dm/receiver/DMBroadCastReceiver.smali</code> <code>onReceive</code> converts the intent directly into <code>DMService</code> and calls <code>startService</code>. In the Manifest this receiver has <code>android:exported=true</code>, protected by <code>com.dm.permission.THIRD_SEND</code> (normal level).</p>
+<hr>
+<h2 id="4-privacy-collection-points-item-by-item-at-assembly-level">4. Privacy collection points, item by item at assembly level</h2>
+<h3 id="41-device-unique-identifiers-imei--meid--sn-f-02">4.1 Device unique identifiers IMEI / MEID / SN (F-02)</h3>
+<p>(1) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:1356-1379</code> — <code>getGsmDeviceId(I)</code>:</p>
+<pre><code class="language-smali">1356: .method public getGsmDeviceId(I)Ljava/lang/String;
+1360:   invoke-direct {p0, p1}, ...-&gt;isInvalidPhoneId(I)Z
+1364:   if-eqz v0, :cond_8
+1366:   const/4 p0, 0x0
+1368:   return-object p0
+1372:   :cond_8
+1372:   iget-object p0, p0, ...-&gt;mTelephonyManager:Landroid/telephony/TelephonyManager;
+1374:   invoke-virtual {p0, p1}, Landroid/telephony/TelephonyManager;-&gt;getImei(I)Ljava/lang/String;
+1376:   move-result-object p0
+1378:   return-object p0
+</code></pre>
+<p>(2) <code>smali_out/com/hihonor/regservice/MtUtils.smali:1271</code> — <code>getSn()</code> calls <code>TelephonyManager.getDeviceId()</code> directly:</p>
+<pre><code class="language-smali">1271: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getDeviceId()Ljava/lang/String;
+</code></pre>
+<p>(3) <code>smali_out/cn/richinfo/dm/util/MobileUtil.smali:718</code> — <code>getDeviceID()</code> likewise calls <code>getDeviceId()</code>, and is folded into the <code>verify</code> field by <code>VerifyUtil.getImei</code>; <code>cn/richinfo/mt/util/MobileUtil.smali:208</code> is the same.
+(4) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:895,908</code> — the CDMA branch calls <code>HwTelephonyManager.getMeid(0/1)</code>:</p>
+<pre><code class="language-smali">895: invoke-virtual {v0, v1}, Lcom/hihonor/android/telephony/HwTelephonyManager;-&gt;getMeid(I)Ljava/lang/String;
+</code></pre>
+<p>Call scope: <code>DMDeviceInfoCollection.imei1/imei2</code> is called repeatedly by <code>bean/e.java</code> (heartbeat), <code>bean/RegisterInfo.java</code> (self-registration), <code>bean/l.java</code> (snapshot), <code>cn/richinfo/dm/a/Q.java:101</code> (Wi-Fi list), <code>cn/richinfo/dm/a/C0022d.java:85</code> (charging), <code>cn/richinfo/dm/a/C0024f.java:80</code> (Bluetooth), <code>cn/richinfo/dm/a/r.java:105</code> (preinstalled apps), <code>cn/richinfo/dm/a/O.java:165</code> (update check), and <code>BusinessUtils.getUrlParamsV1/V2</code> (the <code>imei=</code> parameter on every upload URL). IMEI is the mandatory primary key of every network request.</p>
+<h3 id="42-imsi--iccid--sim-serial-number-f-02">4.2 IMSI / ICCID / SIM serial number (F-02)</h3>
+<p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:3121-3247</code> — <code>getSubscriberId(ILandroid/content/Context;)</code>:</p>
+<pre><code class="language-smali">3121: .method public static getSubscriberId(ILandroid/content/Context;)Ljava/lang/String;
+3126:   if-nez p1, :cond_b
+3133:   invoke-static {p0, p1}, ...-&gt;isInvalidPhoneId(...)Z
+3138:   invoke-static {p0}, ...-&gt;getSubIdBySlotId(I)I
+3143:   invoke-static {p0}, ...SubscriptionManagerEx;-&gt;isValidSubscriptionId(I)Z
+3189:   invoke-static {p1, p0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
+3192:   invoke-static {p0}, ...-&gt;getSimType(Ljava/lang/String;)I
+3195:   const/4 v2, 0x1
+3196:   if-ne p1, v2, :cond_45
+3198:     const-string p0, "460111111111111"   # China Unicom IMSI replaced with a fake value
+3202:   :cond_45
+3204:   const/4 v2, 0x3
+3205:   if-ne p1, v2, :cond_4b
+3207:     const-string p0, "460222222222222"   # China Telecom IMSI replaced with a fake value
+3210:   :cond_4b
+3212:   const/4 v2, 0x2
+3213:   if-ne p1, v2, :cond_4f
+3215:     return-object p0                     # China Mobile IMSI returned as-is (real value)
+</code></pre>
+<p><strong>Determination</strong>: for China Mobile SIMs (MCC/MNC 46000/46002/46007/46008) the real IMSI is returned; for Unicom/Telecom a fixed placeholder is returned. This is not "not collecting IMSI" — the real IMSI is retained only for its own carrier's network, used by <code>DmykAbsTelephonyManager.getMobileTotalBytes</code> to query per-SIM traffic for that IMSI via <code>NetworkTemplateEx.buildTemplateMobileAll(subscriberId)</code>.</p>
+<p>(2) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:1381-1505</code> — <code>getIccId(I)</code>:</p>
+<pre><code class="language-smali">1449: invoke-static {v3, v0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
+1454: invoke-static {v0}, ...-&gt;getSimType(Ljava/lang/String;)I
+1461: invoke-static {p0}, ...MSimTelephonyManager;-&gt;from(Landroid/content/Context;)...
+1465: invoke-virtual {p0, p1}, ...MSimTelephonyManager;-&gt;getSimSerialNumber(I)Ljava/lang/String;
+1470: invoke-virtual {p0}, Ljava/lang/String;-&gt;length()I
+1474: const/16 v3, 0x14                      # length must be 20 digits
+1481: const/4 p1, 0x2
+1483: if-ne v0, p1, :cond_54
+1485:   return-object p0                      # China Mobile ICCID returned in full
+1488: const/4 p1, 0x0
+1490: if-ne v0, p1, :cond_6d                 # Unicom: first 11 digits + "XXXXXXXXX"
+</code></pre>
+<p>(3) <code>smali_out/cn/richinfo/dm/util/VerifyUtil.smali:583-620</code> — <code>getSimSerialNumber()</code>:</p>
+<pre><code class="language-smali">605: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getSimSerialNumber()Ljava/lang/String;
+</code></pre>
+<p>When <code>Build.VERSION.SDK_INT &gt;= 29</code>, <code>VerifyUtil.getVerifyInfo</code> skips IMEI/IMSI/SIM serial (replacing them with <code>unKnown</code>), but neither <code>DmUtils.getSubscriberId</code> nor <code>DmykAbsTelephonyManager.getIccId</code> has any SDK-version gate; on Android 10+, holding <code>READ_PRIVILEGED_PHONE_STATE</code> (system UID) suffices to read the real IMSI/ICCID.</p>
+<h3 id="43-phone-number-msisdn-f-07">4.3 Phone number MSISDN (F-07)</h3>
+<p><code>smali_out/com/hihonor/regservice/DmUtils.smali:2473-2579</code> — <code>getPhoneNumber(ILandroid/content/Context;)</code>:</p>
+<pre><code class="language-smali">2473: .method public static getPhoneNumber(ILandroid/content/Context;)Ljava/lang/String;
+2499:   invoke-static {p0, p1}, ...-&gt;getSubscriberId(...)Z   # only China Mobile cards continue
+2503:   invoke-static {p1}, ...-&gt;getSimType(...)I
+2507:   const/4 v2, 0x2
+2508:   if-eq p1, v2, :cond_1a
+2515:   invoke-static {}, ...HwTelephonyManager;-&gt;getDefault()...
+2519:   invoke-virtual {p1, p0}, ...HwTelephonyManager;-&gt;getLine1NumberFromImpu(I)Ljava/lang/String;
+2531:   invoke-static {v1}, ...TextUtils;-&gt;isEmpty(...)Z
+2540:   invoke-static {v1}, Landroid/telephony/PhoneNumberUtils;-&gt;stripSeparators(Ljava/lang/CharSequence;)Ljava/lang/String;
+2545:   const/16 v0, 0xb                        # keep the last 11 digits
+2552:   invoke-virtual {p0, p1, v0}, Ljava/lang/String;-&gt;substring(II)Ljava/lang/String;
+</code></pre>
+<p>The phone number enters <code>phoneNumber1</code>/<code>phoneNumber2</code> in <code>bean/e.java</code> (heartbeat), <code>bean/RegisterInfo.java</code> (self-registration), <code>bean/l.java</code> (snapshot), and <code>MtUtils.getPhoneNumber()</code> (IDeviceForMt upload). In the Manifest, <code>permission_reason_phone</code> declares only "used to obtain SIM-card information and network connection status"; it does not declare phone-number collection.</p>
+<h3 id="44-app-usage-behavior-and-the-full-installed-app-list-f-03--core-over-collection-evidence">4.4 App-usage behavior and the full installed-app list (F-03 / core over-collection evidence)</h3>
+<p>(1) <code>smali_out/cn/richinfo/dm/a/b.1.smali:217-737</code> — updating app-usage information:</p>
+<pre><code class="language-smali">276: invoke-virtual {v0, v7}, Landroid/content/Context;-&gt;getSystemService(Ljava/lang/String;)Ljava/lang/Object;  # "usagestats"
+284: invoke-virtual {v0, v7, v8, v2, v3}, Landroid/app/usage/UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;
+288: move-result-object v0                  # all app-usage statistics from 0L to the current time
+368: const-string v15, "mLaunchCount"
+371: invoke-virtual {v14, v15}, Ljava/lang/Class;-&gt;getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;  # reflectively read the hidden field
+</code></pre>
+<p>(2) <code>smali_out/cn/richinfo/dm/a/b.1.smali:1377-1481</code> — <code>l()</code> reads all installed apps:</p>
+<pre><code class="language-smali">1397: invoke-virtual {p0, v0}, Landroid/content/pm/PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;
+       # v0 = 0x2005 = GET_ACTIVITIES(1)|GET_GIDS(4)|GET_LIBRARIES(1024)|GET_DISABLED_COMPONENTS(8192)
+1446: iget v5, v4, Landroid/content/pm/ApplicationInfo;-&gt;uid:I
+1450: iget-object v5, v2, Landroid/content/pm/PackageInfo;-&gt;packageName:Ljava/lang/String;
+1455: invoke-virtual {v4, p0}, Landroid/content/pm/ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;  # app name
+1462: iget v2, v2, Landroid/content/pm/ApplicationInfo;-&gt;flags:I
+</code></pre>
+<p>(3) <code>smali_out/cn/richinfo/dm/a/b.1.smali:737-1100</code> — per-UID Wi-Fi (1) and mobile (0) traffic queries:</p>
+<pre><code class="language-smali">757:  invoke-virtual {v0, v1}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # 0x2005
+804:  invoke-virtual {v1, v3}, Context;-&gt;getSystemService("netstats")...
+892:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=1 (WIFI)
+920:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=0 (MOBILE)
+</code></pre>
+<p>(4) <code>smali_out/cn/richinfo/mt/util/DataCollectBusiness.smali:527,818</code> — a second app-usage collection in the MT channel:</p>
+<pre><code class="language-smali">527: invoke-virtual {v0, v1, v2, v3, v4}, UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;
+818: invoke-virtual {v0, v6}, Ljava/lang/Class;-&gt;getDeclaredField("mLaunchCount")...
+</code></pre>
+<p>(5) <code>smali_out/cn/richinfo/dm/a/r.smali:130-330</code> — full preinstalled-app collection:</p>
+<pre><code class="language-smali">143: invoke-virtual {v2, v3}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # flags=0
+222: invoke-virtual {v9, v2}, ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;
+261: iget-wide v10, v7, PackageInfo;-&gt;firstInstallTime:J
+303: invoke-static {v2, v9}, Lcn/richinfo/dm/util/SignUtil;-&gt;getSignMD5(...)Ljava/lang/String;
+</code></pre>
+<p><code>smali_out/cn/richinfo/dm/util/SignUtil.smali:159</code>:</p>
+<pre><code class="language-smali">159: invoke-virtual {p0, p1, v0}, PackageManager;-&gt;getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;  # flags=64 = GET_SIGNATURES
+</code></pre>
+<p><strong>Over-collection determination</strong>: although <code>DMApplication.initSDK</code> calls <code>DMSDK.setReportApp(false)</code>, the preinstalled-app collection in <code>cn/richinfo/dm/a/r.java</code> is controlled by <code>DMSDK.isCollectPreinstall()</code> (default <code>true</code>) and <code>SPUtils.getPreInstallReportSwitch()</code>, and is <strong>not affected by setReportApp</strong>. The code collects the name, package name, version name, first-install time, signature MD5, and flags of <strong>every installed app</strong> on the device and uploads them with <code>imei1</code>/<code>imei2</code> to <code>/preInstalledApp?</code>. Neither the Manifest permission explanations nor the built-in carrier-service declaration mentions collection of "app list, app-usage duration, per-app traffic".</p>
+<p>(6) Default-allow logic, <code>cn/richinfo/dm/util/BusinessUtils.java:148-150</code>:</p>
+<pre><code class="language-java">public static boolean ifCollect(JSONObject jSONObject, String str) {
+    return "Y".equalsIgnoreCase((jSONObject == null || !jSONObject.has(str)) ? "Y" : jSONObject.getString(str));
+}
+</code></pre>
+<p><strong>Key finding</strong>: when the server has not yet pushed a config, or the config lacks a given field, the default return is <code>true</code> (collect). That is, "no config = collect everything", not "no config = collect nothing". <code>configCheck</code> returns <code>null</code> only when <code>isOpen</code> is explicitly off (<code>BusinessUtils.smali:491-555</code>).</p>
+<h3 id="45-mac-address-router-bssid-bluetooth-and-wi-fi-lists-f-05">4.5 MAC address, router BSSID, Bluetooth and Wi-Fi lists (F-05)</h3>
+<p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:2007-2147</code> — <code>getMacAddress()</code> reflectively calls a hidden API:</p>
+<pre><code class="language-smali">2049: invoke-static {v3}, Ljava/lang/Class;-&gt;forName("android.net.wifi.WifiManager")...
+2053: const-string v4, "getFactoryMacAddresses"
+2058: invoke-virtual {v3, v4, v6}, Ljava/lang/Class;-&gt;getDeclaredMethod(...)Ljava/lang/reflect/Method;
+2062: invoke-virtual {v3, v4}, Ljava/lang/reflect/Method;-&gt;setAccessible(Z)V
+2068: invoke-virtual {v3, p0, v4}, Ljava/lang/reflect/Method;-&gt;invoke(...)Ljava/lang/Object;
+</code></pre>
+<p>The precondition <code>hasMobileSim()</code> lets only China Mobile SIMs through (<code>DmUtils.smali:3561-3603</code>). This bypasses Android 10+ MAC randomization/permission restrictions and reads the <strong>factory globally-unique MAC</strong> directly.</p>
+<p>(2) <code>smali_out/cn/richinfo/dm/util/MobileUtil.smali:819</code> — fallback MAC read path:</p>
+<pre><code class="language-smali">819: invoke-virtual {v0, v1}, Ljava/lang/Runtime;-&gt;exec(Ljava/lang/String;)Ljava/lang/Process;
+     # v1 = "cat /sys/class/net/wlan0/address "
+</code></pre>
+<p>(3) <code>smali_out/com/hihonor/regservice/DmUtils.smali:2810-2854</code> — <code>getRouteMac()</code> reads the router BSSID:</p>
+<pre><code class="language-smali">2830: invoke-virtual {p0}, Landroid/net/wifi/WifiManager;-&gt;getConnectionInfo()Landroid/net/wifi/WifiInfo;
+2839: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;
+2846: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;
+</code></pre>
+<p>The BSSID is used by <code>cn/richinfo/dm/a/K.java:511-683</code> <code>f()</code> to query/cache the router's public IP (<code>https://a.fxltsbl.com/getIpAddr</code>), and is AES-encrypted into the <code>cn/richinfo/dm/bean/n</code> time-sliced traffic table for upload.</p>
+<p>(4) <code>smali_out/cn/richinfo/dm/a/Q.smali:102-288</code> — <code>f()</code> assembles the surrounding Wi-Fi list:</p>
+<pre><code class="language-smali">118: invoke-static {v0}, ...DMDeviceInfoCollection;-&gt;getWifiList(...)Ljava/util/ArrayList;
+160: const-string v5, "bssid"    /  "ssid"  /  "rssi"
+</code></pre>
+<p>The upload payload (<code>Q.java:422-465</code>) contains <code>imei1</code>/<code>imei2</code> + <code>wifiListArray</code> (BSSID/SSID/RSSI of all nearby APs) sent to <code>/wifiInfo?</code>. Such data enables Wi-Fi positioning trilateration, far beyond what "carrier registration" requires.</p>
+<p>(5) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:198-203</code>:</p>
+<pre><code class="language-smali">198: invoke-static {}, Landroid/bluetooth/BluetoothAdapter;-&gt;getDefaultAdapter()...
+203: invoke-virtual {p0}, Landroid/bluetooth/BluetoothAdapter;-&gt;isEnabled()Z
+</code></pre>
+<p><code>getBluetoothInfo()</code> (a Java-layer stub returning null) and <code>getBluetoothMac()</code> (returns null) produce no data in the current version; but the <code>C0024f</code> Bluetooth collection framework and the <code>/bluetooth?func=tsdk:postBluetoothInfo</code> upload channel exist in full and can be activated by the dynamic package <code>patch.jar</code>.</p>
+<h3 id="46-location-and-base-station-information-f-06">4.6 Location and base-station information (F-06)</h3>
+<p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:1354-1658</code> — <code>getCellInfo(Context, int)</code>:</p>
+<pre><code class="language-smali">1354: .method public static getCellInfo(...)
+1360: const-string v1, "android.permission.ACCESS_FINE_LOCATION"
+1362: invoke-virtual {p0, v1}, Landroid/content/Context;-&gt;checkSelfPermission(Ljava/lang/String;)I
+1366: if-eqz v1, :cond_14
+1368:   const-string p0, "DmUtils"
+1370:   const-string p1, "getCellInfo no Permission"
+1372:   invoke-static {p0, p1}, ...Log;-&gt;e(...)V
+1374:   return-object v0
+1398: invoke-static {p0, p1}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
+1413: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getAllCellInfo()Ljava/util/List;
+1426: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getNetworkOperator()Ljava/lang/String;
+</code></pre>
+<p>It then loops over <code>CellIdentityLte</code> (<code>getEarfcn</code>, <code>getBandwidth</code>, <code>getRsrp</code>, <code>getRssnr</code>, <code>getRsrq</code>) and <code>CellIdentityNr</code> (<code>getNrarfcn</code>, <code>getBands</code>, <code>getSsRsrp</code>, <code>getSsSinr</code>, <code>getSsRsrq</code>), assembling them into <code>DmykAbsTelephonyManager.CellInfo</code>, uploaded via <code>cn/richinfo/dm/bean/g.java</code> (network collection) and <code>bean/n</code>.</p>
+<p>(2) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:317-328</code> — GPS switch-state query:</p>
+<pre><code class="language-smali">317: const-class v0, Landroid/location/LocationManager;
+323: check-cast p0, Landroid/location/LocationManager;
+328: invoke-virtual {p0, v0}, ...LocationManager;-&gt;isProviderEnabled("gps")Z
+</code></pre>
+<p>Used for the <code>getSwitchState(SWITCH_GPS=3)</code> remote-control switch upload, not for reading location coordinates.</p>
+<p>(3) Real GPS coordinates: <strong>no</strong> <code>getLastKnownLocation</code> / <code>requestLocationUpdates</code> call was found. <code>DmykAbsTelephonyManager.getLocationMsg()</code> (<code>smali:1788-1832</code>) and <code>DeviceInfoManager.getLocation()</code> both return hardcoded <code>(0.0, 0.0, -1/0)</code>, only logging, never uploading real coordinates. Base-station CellID/LAC/signal strength falls under the carrier-service declaration's explicit "approximate location information (including base-station ID)".</p>
+<h3 id="47-sensors-storage-system-property-fingerprint-f-07">4.7 Sensors, storage, system-property fingerprint (F-07)</h3>
+<p><code>cn/richinfo/dm/util/VerifyUtil.getVerifyInfo()</code> builds the device fingerprint string <code>verify</code>, containing: <code>IMEI</code>, <code>IMSI</code>, <code>MAC</code>, <code>brand</code>, <code>model</code>, <code>version</code>, <code>totalRam</code>, <code>SDFreeSpace</code>, <code>cpu</code>, <code>screen</code> resolution, <code>SimSerialNumber</code>, <code>romSpace</code>, <code>battery</code>, and <code>getSensor()</code> (iterating the <code>k.a()</code> mapping table, calling <code>SensorManager.getDefaultSensor()</code> for each to detect the presence of accelerometer/gyroscope/barometer/light etc. sensors, encoded as <code>Y/N</code>). This is uploaded by <code>bean/e.java</code> (heartbeat) and <code>bean/RegisterInfo.java</code> (self-registration); when <code>Build.VERSION.SDK_INT &gt;= 29</code> the IMEI/IMSI/SIM-serial parts are replaced with <code>unKnown</code>, but the rest of the fingerprint is collected as usual.</p>
+<p>The <code>DmUtils.smali:161-307</code> static constructor reads <code>SystemPropertiesEx.get("msc.config.opta")</code>, <code>"msc.config.optb"</code>, <code>"ro.build.hide"</code>, <code>"ro.build.characteristics"</code>, <code>"ro.config.product_version_pre"</code>, <code>"ro.config.cpu_info_display"</code>, <code>"msc.config.volte_on"</code>; <code>DmUtils.getCPUModel()</code> reads <code>/proc/cpuinfo</code>; <code>BusinessUtils</code> reads <code>/proc/meminfo</code>. When the sensitive flag <code>ro.build.hide=true</code>, some fields are replaced with <code>secretCpu</code>/<code>secretVer</code>/<code>secretModel</code>/<code>secretName</code>, but that switch is controlled by a system property and does not represent user authorization.</p>
+<hr>
+<h2 id="5-upload-chain-and-encryption-assembly-level">5. Upload chain and encryption (assembly level)</h2>
+<h3 id="51-network-endpoints">5.1 Network endpoints</h3>
+<p><code>smali_out/cn/richinfo/dm/net/UrlConstant.smali</code> and <code>cn/richinfo/dm/constance/PublicConstance.smali</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint constant</th>
+<th>Path</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>URL_ACCEPT</code></td>
+<td><code>/accept</code></td>
+<td>Base address for all uploads</td>
+</tr>
+<tr>
+<td><code>URL_CONFIG</code></td>
+<td><code>/TerminalConfigService/terminalConf?func=tsdk:termimalfullconfig</code></td>
+<td>Pulls collection switches/periods/whitelists/dynamic-package switch/BaseURL</td>
+</tr>
+<tr>
+<td><code>URL_REGISTER_MSG_REPORT</code></td>
+<td><code>/sdkService?func=tsdk:postreglog</code></td>
+<td><code>RegisterInfo</code> (60+ fields incl. IMEI/IMSI/ICCID/phone number/MAC/base station)</td>
+</tr>
+<tr>
+<td><code>URL_HEARTBEAT_MSG_REPORT</code></td>
+<td><code>/sdkService?func=tsdk:posthblog</code></td>
+<td><code>bean/e</code> (60+ fields, as above)</td>
+</tr>
+<tr>
+<td><code>URL_APP_MSG_REPORT</code></td>
+<td><code>/sdkService?func=tsdk:postapplylog</code></td>
+<td>App list + launch counts + foreground duration + per-UID traffic</td>
+</tr>
+<tr>
+<td><code>URL_MSG_PRE_INSTALL</code></td>
+<td><code>/preInstalledApp?</code></td>
+<td>Full app name/package/version/first-install time/signature MD5/flags</td>
+</tr>
+<tr>
+<td><code>URL_WIFI_LIST_REPORT</code></td>
+<td><code>/wifiInfo?</code></td>
+<td>Nearby AP BSSID/SSID/RSSI + IMEI1/2</td>
+</tr>
+<tr>
+<td><code>URL_NETWORK_MSG_REPORT</code></td>
+<td><code>/network?</code></td>
+<td>SSID/BSSID/IMSI/ICCID/CellID/LAC/4G-5G signal</td>
+</tr>
+<tr>
+<td><code>URL_BLUETOOTH_MSG_REPORT</code></td>
+<td><code>/bluetooth?func=tsdk:postBluetoothInfo</code></td>
+<td>Bluetooth device MAC/name/UUID + IMEI1/2</td>
+</tr>
+<tr>
+<td><code>URL_BATTERY_MSG_REPORT</code></td>
+<td><code>/batteryCharging?</code></td>
+<td>Charging state/battery/temperature + IMEI1/2</td>
+</tr>
+<tr>
+<td><code>URL_TIMEREALATEDTRAFFICE_MSG_REPORT</code></td>
+<td><code>/flowCollectService?func=tsdk:flowcollect</code></td>
+<td>Time-sliced traffic + AES(IMSI/ICCID) + LAC/CellID + AES(BSSID)</td>
+</tr>
+<tr>
+<td><code>URL_SNAPSHOT_MSG_REPORT_RELEASE</code></td>
+<td><code>https://auc.fxltsbl.com/AuthCenter/datareport?func=tsdk:photoReg</code></td>
+<td><code>bean/l</code> snapshot (40 fields incl. phone number)</td>
+</tr>
+<tr>
+<td><code>URL_IP_GET</code></td>
+<td><code>https://a.fxltsbl.com/getIpAddr</code></td>
+<td>Looks up public IP from router BSSID</td>
+</tr>
+<tr>
+<td><code>URL_QUERY_SDK_UPDATE</code></td>
+<td><code>TerminalConfigService/terminalConf?func=tsdk:checkupdate</code></td>
+<td>Dynamic-package version check</td>
+</tr>
+<tr>
+<td><code>URL_LOG_FILE_REPORT</code> / <code>URL_LOG_DIAGNOSIS_REPORT</code></td>
+<td><code>/logReport?</code> / <code>/errorDiagnosis?</code></td>
+<td>Runtime log upload</td>
+</tr>
+</tbody>
+</table>
+<p><code>MtUtils.MT_HTTP_URL = "https://a.fxltsbl.com/"</code> (tablet/watch HTTP channel); Californium/LwM2M assets remain in the package but the current DEX does not enable CoAP upload.</p>
+<h3 id="52-encryption-and-url-signing-e-05--e-06--f-08">5.2 Encryption and URL signing (E-05 / E-06 / F-08)</h3>
+<p><code>smali_out/cn/richinfo/dm/util/AesUtil.java</code>:</p>
+<pre><code class="language-java">static { System.loadLibrary("aes-jni"); }
+public String aesEncrypt(String str) {
+    String strKeyFromJNI = keyFromJNI();
+    return encodeAES(str, strKeyFromJNI);   // AES/ECB/PKCS5Padding, key=MD5(keyFromJNI)
+}
+</code></pre>
+<p>ARM64 disassembly of <code>lib/arm64-v8a/libaes-jni.so</code> (<code>objdump -d</code>):</p>
+<pre><code class="language-asm">000000000000053c &lt;Java_cn_richinfo_dm_util_AesUtil_keyFromJNI&gt;:
+ 53c: stp x29, x30, [sp, #-16]!
+ 540: mov x29, sp
+ 544: sub sp, sp, #0x20
+ 548: adrp x8, 0
+ 54c: add x8, x8, #0x588           ; .rodata hardcoded-key offset
+ 550: stur x0, [x29, #-8]
+ 558: ldur x0, [x29, #-8]
+ 560: ldr x0, [x0]                 ; JNIEnv*
+ 564: ldr x0, [x0, #1336]          ; (*JNIEnv)-&gt;NewStringUTF
+ 574: ldr x8, [sp, #8]
+ 578: blr x8                       ; return NewStringUTF("134e3265829ff82daf16e7b740a600b5")
+ 584: ret
+</code></pre>
+<p>Corresponding <code>.rodata@0x588</code>: <code>134e3265829ff82daf16e7b740a600b5</code> (32-byte ASCII); <code>libmt-jni.so</code> ARM64 <code>.rodata@0x550</code>: <code>564e3459679cc85fgh13e7b889o125u7</code>. The actual AES key is the 16 bytes of <code>MD5(the above string)</code>.</p>
+<p><code>EncryptJsonRequest.getEncryptJsonRequest()</code> runs <code>AesUtil.getInstance().aesEncrypt(str2)</code> on a non-empty JSON body; <code>BusinessUtils.getUrlParamsV1/V2</code> appends <code>&amp;imei=&lt;IMEI1&gt;&amp;appkey=A100008208&amp;timestr=&lt;ts&gt;&amp;token=MD5(IMEI1 + last8(ts))</code> to the URL. Encryption covers only the payload body; the IMEI and time signature in the URL are visible in plaintext; and the key is hardcoded in the .so's <code>.rodata</code>, extractable statically.</p>
+<h3 id="53-dynamic-push-and-hot-loading-risk-of-an-expanding-privacy-boundary">5.3 Dynamic push and hot loading (risk of an expanding privacy boundary)</h3>
+<p><code>cn/richinfo/dm/a/O.java</code> supports obtaining <code>filePath</code>/<code>md5</code> from the server's <code>/TerminalConfigService/terminalConf?func=tsdk:checkupdate</code>, downloading <code>patch.jar</code> to <code>filesDir/dynamic/patch.jar</code>; <code>DMService.b()</code> loads <code>cn.richinfo.dmpatch.business.DMController</code> via <code>DexClassLoader</code> and replaces <code>DMFuncImpl</code>. At the same time, <code>cn/richinfo/dm/a/z.java:e()</code> lets the server push a <code>baseUrl</code> to switch the upload address dynamically, and <code>f()</code> lets the server toggle collection of <code>appInfo</code>/<code>wifi</code>/<code>bluetooth</code>/<code>preInstalledApp</code>/<code>photoReg</code>/<code>network</code> item by item. This means <strong>static analysis can only prove the collection capability inside the current APK; the actual collection scope can be arbitrarily expanded or redirected by the server at runtime</strong>.</p>
+<hr>
+<h2 id="6-built-in-privacy-declaration-vs-actual-behavior-f-07-core-conclusion">6. Built-in privacy declaration vs. actual behavior (F-07 core conclusion)</h2>
+<p><code>resources.arsc</code> string-pool indices 426/430 (Simplified-Chinese <code>operators_statement_content_new</code> / <code>operators_statement_services</code>), translated:</p>
+<blockquote>
+<p>"To provide better service, your device may, via Wi-Fi, mobile data network, or free SMS, read and periodically send to the telecom carrier your device version information, device identifiers (including IMEI, MAC address, MEID, eUICC ID), carrier information (including IMSI, MSISDN, ICCID, phone number), network information (including IP address), and approximate location information (including base-station ID). The telecom carrier undertakes to analyze the relevant information only to improve service quality and provide customized services or technology, and not to disclose it externally in any form that could identify you personally."
+"Used to obtain base-station information as required by the carrier" / "Used to obtain SIM-card information and network connection status" / "Carrier service statement".</p>
+</blockquote>
+<p>Manifest permission-explanation strings: <code>permission_reason_phone</code> = "used to obtain SIM-card information and network connection status"; <code>permission_reason_location</code> = "used to obtain base-station information as required by the carrier".</p>
+<table>
+<thead>
+<tr>
+<th>Collected item</th>
+<th>Covered by declaration</th>
+<th>Actual code</th>
+<th>Determination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IMEI / MEID / MAC</td>
+<td>Yes</td>
+<td>Collected in full, repeatedly, including factory-MAC reflection</td>
+<td>Declared, but permanent strong identifiers, uploaded frequently</td>
+</tr>
+<tr>
+<td>IMSI / ICCID / phone number</td>
+<td>Yes</td>
+<td>Real values for China Mobile cards, placeholders otherwise; <code>getLine1NumberFromImpu</code></td>
+<td>Declared</td>
+</tr>
+<tr>
+<td>Base-station ID / signal strength</td>
+<td>Yes</td>
+<td><code>getAllCellInfo</code> parses all 4G/5G fields</td>
+<td>Declared</td>
+</tr>
+<tr>
+<td>Surrounding Wi-Fi list (SSID/BSSID/RSSI)</td>
+<td><strong>No</strong></td>
+<td><code>Q.smali:102-288</code> → <code>/wifiInfo?</code></td>
+<td><strong>Undeclared collection</strong></td>
+</tr>
+<tr>
+<td>Router BSSID / public IP</td>
+<td><strong>No</strong> (only a vague "IP address")</td>
+<td><code>DmUtils.getRouteMac</code> + <code>/getIpAddr</code></td>
+<td><strong>Not clearly declared</strong></td>
+</tr>
+<tr>
+<td>Full installed-app list + signature MD5 + first-install time</td>
+<td><strong>No</strong></td>
+<td><code>r.smali:143</code> + <code>SignUtil.smali:159</code> → <code>/preInstalledApp?</code></td>
+<td><strong>Undeclared collection</strong></td>
+</tr>
+<tr>
+<td>App-usage duration / launch counts / per-UID traffic</td>
+<td><strong>No</strong></td>
+<td><code>b.1.smali:284,371,892,920</code>, <code>DataCollectBusiness.smali:527</code></td>
+<td><strong>Undeclared collection</strong></td>
+</tr>
+<tr>
+<td>Sensor presence / screen resolution / CPU / storage fingerprint</td>
+<td><strong>No</strong></td>
+<td><code>VerifyUtil.getVerifyInfo</code> → <code>verify</code> field</td>
+<td><strong>Undeclared extra device fingerprint</strong></td>
+</tr>
+<tr>
+<td>Charging state / battery / temperature / 5G-messaging switch / VoNR switch</td>
+<td><strong>No</strong></td>
+<td><code>bean/e.java</code> heartbeat, 60+ fields</td>
+<td><strong>Undeclared collection</strong></td>
+</tr>
+<tr>
+<td>Bluetooth device MAC/name/UUID upload channel</td>
+<td><strong>No</strong></td>
+<td><code>C0024f</code> + <code>bean/c.java</code> (currently a stub returning null, dynamically activatable)</td>
+<td><strong>Reserved undeclared channel</strong></td>
+</tr>
+<tr>
+<td>Server-pushed BaseURL / dynamically loaded <code>patch.jar</code></td>
+<td><strong>No</strong></td>
+<td><code>z.java:e()</code>, <code>O.java</code>, <code>DMService.b()</code></td>
+<td><strong>Privacy boundary not auditable</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="excessive-collection-determination">Excessive-collection determination</h3>
+<ol>
+<li><strong>Violation of purpose limitation</strong>: the declared purpose is "carrier service/registration/base-station information", yet the code collects the full app list, app-usage behavior, per-app traffic, sensor fingerprint, and surrounding Wi-Fi hotspots, none of which has any necessary connection to carrier registration.</li>
+<li><strong>Collect-all by default rather than data minimization</strong>: <code>BusinessUtils.ifCollect()</code> returns <code>true</code> by default when config is missing (<code>BusinessUtils.java:148-150</code>); <code>DMSDK.isCollectPreinstall()</code> defaults to <code>true</code>; whitelist switches such as <code>SPUtils.getAppReportSwitch()</code> must be explicitly turned off by the server before collection stops.</li>
+<li><strong>Permissions mismatch the declaration</strong>: the four high-risk permission classes <code>PACKAGE_USAGE_STATS</code>, <code>QUERY_ALL_PACKAGES</code>, <code>READ_PRIVILEGED_PHONE_STATE</code>, and <code>SCHEDULE_EXACT_ALARM</code> have no purpose explained in the service statement; <code>android:sharedUserId="android.uid.phone"</code> makes those privileged permissions usable under the platform signature.</li>
+<li><strong>Excessive transmission surface for permanent identifiers</strong>: IMEI1/IMEI2 appear in the plaintext query parameters of almost every upload URL, and <code>EncryptJsonRequest</code>'s AES key is hardcoded in the JNI <code>.rodata</code>, so the decryption barrier is extremely low.</li>
+<li><strong>Dynamic code and config bypass static audit</strong>: the server can push <code>patch.jar</code> via <code>checkupdate</code> (loaded by <code>DexClassLoader</code>) to replace <code>DMFuncImpl</code>, and can change the upload destination via <code>urlConfig</code>.</li>
+</ol>
+<hr>
+<h2 id="7-data-flow-diagram-mermaid">7. Data-flow diagram (Mermaid)</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A["DMApplication.onCreate&lt;br/&gt;initialize → initSDK"] --&gt;|Wi-Fi or China Mobile network| B["DMSDK.init / DmUtils.initDmApplication"]
+    B --&gt; C["DmUtils.getSubscriberId&lt;br/&gt;TelephonyManagerEx.getSubscriberId"]
+    B --&gt; D["DmykAbsTelephonyManager.getGsmDeviceId&lt;br/&gt;TelephonyManager.getImei(I)"]
+    C --&gt; E["MTSdk.init → SPUtil.saveImei/saveImsi"]
+    D --&gt; E
+    B --&gt; F["DMService.onCreate → DMController"]
+    G["DMBroadCastReceiver (exported)&lt;br/&gt;13 actions"] --&gt; F
+    F --&gt; H["Self-registration z/u → RegisterInfo&lt;br/&gt;IMEI/IMSI/ICCID/phone number/MAC/base station"]
+    F --&gt; I["Heartbeat C0029k → bean/e&lt;br/&gt;60+ fields"]
+    F --&gt; J["App collection b.1&lt;br/&gt;UsageStats + getInstalledPackages(0x2005) + queryDetailsForUid"]
+    F --&gt; K["Preinstalled apps r&lt;br/&gt;getInstalledPackages(0)+getSignatures"]
+    F --&gt; L["Wi-Fi Q&lt;br/&gt;BSSID/SSID/RSSI"]
+    F --&gt; M["Time-sliced traffic K&lt;br/&gt;getRouteMac → /getIpAddr"]
+    F --&gt; N["Network C0034p → bean/g&lt;br/&gt;getAllCellInfo + SSID/BSSID"]
+    H &amp; I &amp; J &amp; K &amp; L &amp; M &amp; N --&gt; O["BusinessUtils.getUrlParamsV1/V2&lt;br/&gt;plaintext imei + token"]
+    O --&gt; P["EncryptJsonRequest&lt;br/&gt;AES/ECB/PKCS5Padding, key=MD5(JNI)"]
+    P --&gt; Q["https://a.fxltsbl.com/accept/..."]
+    Q --&gt; R["Server can push baseUrl / patch.jar&lt;br/&gt;DexClassLoader dynamically replaces DMFuncImpl"]
+</code></pre>
+<hr>
+<h2 id="8-reproduction-steps">8. Reproduction steps</h2>
+<pre><code class="language-bash">APK=/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/RegService_17.0.0.100.apk
+WORK=/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/work/regservice-privacy-audit
+cd "$WORK"
+
+# 1. Sample hash and structure
+sha256sum "$APK"
+unzip -l "$APK" | grep -E "classes.dex|AndroidManifest.xml|resources.arsc|lib/"
+
+# 2. Manifest permissions and components
+aapt dump xmltree "$APK" AndroidManifest.xml
+
+# 3. DEX disassembly (apktool fails on the non-standard resources.arsc; use baksmali instead)
+mkdir -p dex_out smali_out libs
+unzip -o -q "$APK" classes.dex resources.arsc -d dex_out
+baksmali d dex_out/classes.dex -o smali_out
+jadx -q -d jadx_out "$APK"
+
+# 4. Key assembly localization
+grep -n "getImei(I)\|getSubscriberId(" smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali
+grep -n "TelephonyManagerEx;-&gt;getSubscriberId" smali_out/com/hihonor/regservice/DmUtils.smali
+grep -n "getInstalledPackages\|queryAndAggregateUsageStats\|queryDetailsForUid" smali_out/cn/richinfo/dm/a/b.1.smali
+grep -n "getInstalledPackages\|getSignMD5" smali_out/cn/richinfo/dm/a/r.smali
+grep -n "getFactoryMacAddresses\|getBSSID\|getLine1NumberFromImpu" smali_out/com/hihonor/regservice/DmUtils.smali
+
+# 5. Native-library key extraction
+unzip -o -q "$APK" "lib/*" -d libs
+aarch64-linux-gnu-objdump -d --no-show-raw-insn libs/lib/arm64-v8a/libaes-jni.so \
+  | grep -A 20 "Java_cn_richinfo_dm_util_AesUtil_keyFromJNI"
+aarch64-linux-gnu-objdump -s -j .rodata libs/lib/arm64-v8a/libaes-jni.so
+aarch64-linux-gnu-objdump -s -j .rodata libs/lib/arm64-v8a/libmt-jni.so
+</code></pre>
+<hr>
+<h2 id="9-open-issues-and-dynamic-verification-boundaries">9. Open issues and dynamic-verification boundaries</h2>
+<ul>
+<li>This was offline static analysis. The source of the <code>phoneNumber</code> decrypted by <code>AesUtil.deCodeAES</code> in <code>D.java</code> for <code>DMBroadCastReceiver</code>'s <code>cn.richinfo.dmyk.action.THIRD_REQUEST</code> (the <code>info</code> extra) needs runtime packet capture / Frida hooking to verify whether it is injected by a third-party app.</li>
+<li><code>DmykAbsTelephonyManager.getBluetoothInfo()</code> and <code>getWifiList()</code> are Java-layer stubs in the current APK (returning null); the real implementation may be pushed dynamically via <code>patch.jar</code> or depend on vendor hidden APIs. To confirm actual runtime collection, hook <code>DexClassLoader.loadClass</code> and <code>DMDeviceInfoCollection.getWifiList</code> on an authorized real device.</li>
+<li>The custom table structure of <code>resources.arsc</code> makes <code>apktool</code> unpacking fail; repackaging would require fixing the arsc first, or replacing only <code>classes.dex</code> and re-signing.</li>
+<li>The server-pushed <code>terminalConf</code> config decides the actually enabled collection subset; static evidence can only prove "collection capability is built in and fully on by default", not that a specific device at a specific moment definitely uploaded every field.</li>
+</ul>
+<hr>
+<h2 id="10-appendix-tool-versions-and-artifact-paths">10. Appendix: tool versions and artifact paths</h2>
+<table>
+<thead>
+<tr>
+<th>Tool / artifact</th>
+<th>Version / path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baksmali</code> / <code>smali</code></td>
+<td>Debian apt package; DEX 039 disassembled into 1209 files</td>
+</tr>
+<tr>
+<td><code>jadx</code></td>
+<td>1.5.7, <code>jadx_out/</code> (729 Java files)</td>
+</tr>
+<tr>
+<td><code>apktool</code></td>
+<td>3.0.3-dirty (arsc parsing failed, no smali produced)</td>
+</tr>
+<tr>
+<td><code>aapt</code></td>
+<td>Android SDK build-tools, <code>aapt dump xmltree</code> / <code>dump badging</code></td>
+</tr>
+<tr>
+<td><code>aarch64-linux-gnu-objdump</code></td>
+<td>binutils, ARM64 .text/.rodata disassembly</td>
+</tr>
+<tr>
+<td>Unpacked artifacts</td>
+<td><code>work/regservice-privacy-audit/{dex_out,smali_out,jadx_out,libs}</code></td>
+</tr>
+<tr>
+<td>Case and scope</td>
+<td><code>work/regservice-privacy-audit/scope.md</code></td>
+</tr>
+<tr>
+<td>Routing artifacts</td>
+<td><code>work/master-route-20261230-005106/route-scope.md</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="device-system-package-disable-audit-checklist-ptp-an70--android-17">Device System-Package Disable Audit Checklist (PTP-AN70 / Android 17)</h1>
+<blockquote>
+<p>Audit time: 2026-12-30 02:05 +08:00
+Connection: <code>adb -s 192.168.0.102:44519</code>
+Data sources: full <code>dumpsys package</code> (127287 lines) + <code>pm list packages</code> + <code>ps -A</code>
+Current state: 410 packages total = 300 system packages + 110 user packages; <strong>40 disabled (all system packages)</strong>, 0 user packages disabled
+This pass was static audit and classification only; <strong>no package state was modified</strong> — execution waits for your decision</p>
+</blockquote>
+<h2 id="classification-criteria">Classification criteria</h2>
+<ul>
+<li>Safe to disable: not a framework/Provider/APEX module, no <code>PERSISTENT</code>, not required for boot/communication/unlock/security, no high-privilege shared UID such as <code>android.uid.system</code>, or a system app whose function is purely an optional value-added service; disabling loses only the corresponding extra feature (themes, quick apps, cloud drive, AI voice, etc.).</li>
+<li>Not recommended to disable: AOSP core framework/Providers/APEX modules, Modem/IMS/telephony stack, security/lockscreen/payment/account systems, system UI/launcher/settings, input-method framework, Google Play services and WebView, and the currently retained push/caller-ID/weather.</li>
+<li>All operations uniformly use the reversible <code>pm disable-user --user 0 &lt;package&gt;</code>, restored with <code>pm enable --user 0 &lt;package&gt;</code>; they affect only current user 0 and do not touch the system partition.</li>
+</ul>
+<hr>
+<h2 id="a-can-be-disabled-further-recommended-in-batches-low-risk-28-total">A. Can be disabled further (recommended in batches, low risk, 28 total)</h2>
+<h3 id="a1-recommended-first-resident-in-background-but-not-essential-10">A1. Recommended first: resident in background but not essential (10)</h3>
+<p>These packages currently have running processes; disabling them directly reduces background residency and privacy surface without affecting boot or calls:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Running state</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.aipluginengine</code></td>
+<td><code>/product_h/region_comm/china/app/AiPluginEngine</code></td>
+<td>RUN</td>
+<td>AI plugin engine; voice/smart screen-recognition and other AI value-added features stop working</td>
+</tr>
+<tr>
+<td><code>com.hihonor.assistant</code></td>
+<td><code>/system/app/HihonorAssistant</code></td>
+<td>---</td>
+<td>Honor Assistant / smart suggestions on the minus-one screen</td>
+</tr>
+<tr>
+<td><code>com.hihonor.magicvoice</code></td>
+<td><code>/system/priv-app/MagicVoice</code></td>
+<td>RUN + BOOT</td>
+<td>Voice assistant/wake word (not basic calling)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.voiceengine</code></td>
+<td><code>/product_h/region_comm/china/app/VoiceEngine</code></td>
+<td>RUN</td>
+<td>Speech-recognition engine, paired with magicvoice</td>
+</tr>
+<tr>
+<td><code>com.hihonor.health</code></td>
+<td><code>/product_h/region_comm/china/app/HnHealthApp</code></td>
+<td>RUN + BOOT</td>
+<td>Health app, cloud sync with fitness/health</td>
+</tr>
+<tr>
+<td><code>com.hihonor.fitness.healthservice</code></td>
+<td><code>/system/priv-app/HealthService</code></td>
+<td>BOOT</td>
+<td>Health-data service</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hncloud</code></td>
+<td><code>/system/priv-app/HnCloud</code></td>
+<td>RUN + BOOT</td>
+<td>Honor cloud sync (cloud service/cloud backup); no longer syncs once disabled</td>
+</tr>
+<tr>
+<td><code>com.hihonor.searchservice</code></td>
+<td><code>/system/priv-app/SearchService</code> (<code>android.uid.system</code>)</td>
+<td>RUN</td>
+<td>Launcher search/content-recommendation service; local/online search weakens once disabled</td>
+</tr>
+<tr>
+<td><code>com.hihonor.search</code></td>
+<td><code>/system/priv-app/HonorSearch</code></td>
+<td>RUN</td>
+<td>Search entry point, paired with the above</td>
+</tr>
+<tr>
+<td><code>com.hihonor.quickengine</code></td>
+<td><code>/system/priv-app/QuickAppEngine</code></td>
+<td>RUN + BOOT</td>
+<td>Quick-app engine (some minus-one-screen/service cards depend on quick apps)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a2-optional-value-added-services--recommendation-or-onboarding-12">A2. Optional value-added services / recommendation or onboarding (12)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.appmarket</code></td>
+<td><code>/system/priv-app/AppMarket</code></td>
+<td>App market no longer auto-updates/pushes (you already have F-Droid / MT etc.)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.thememanager</code></td>
+<td><code>/system/priv-app/HnThemeManager</code></td>
+<td>Theme/wallpaper store; has <code>ACCESS_ADSERVICES_AD_ID</code> ad ID enabled</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.upgradeguide</code></td>
+<td><code>/system/priv-app/HnUpgradeGuide</code></td>
+<td>System-upgrade onboarding/recommendation popups (<strong>does not affect OTA itself</strong>)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnstartupguide</code></td>
+<td><code>/system/priv-app/HnStartupGuide</code></td>
+<td>Boot onboarding/beginner tutorial</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnstandby</code></td>
+<td><code>/product_h/region_comm/china/app/HnStandby</code></td>
+<td>Standby suggestions/sleep-optimization recommendations</td>
+</tr>
+<tr>
+<td><code>com.hihonor.gameassistant</code></td>
+<td><code>/system/priv-app/GameAssistant</code></td>
+<td>Game assistant/esports-mode floating window</td>
+</tr>
+<tr>
+<td><code>com.hihonor.game.kitserver</code></td>
+<td><code>/system/app/GameKit</code></td>
+<td>Game service framework</td>
+</tr>
+<tr>
+<td><code>com.hihonor.quickgame</code></td>
+<td><code>/system/app/QuickGame</code></td>
+<td>Quick-game mini-game entry</td>
+</tr>
+<tr>
+<td><code>com.hihonor.aod</code></td>
+<td><code>/product_h/region_comm/china/app/HnAOD</code></td>
+<td>Always-on display AOD (disable to save power)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.intelligentmessage</code></td>
+<td><code>/system/app/HnIntelligentMessage</code></td>
+<td>Smart SMS recognition/marketing cards</td>
+</tr>
+<tr>
+<td><code>com.hihonor.calendar</code></td>
+<td><code>/system/priv-app/Calendar</code></td>
+<td>System calendar app (Provider untouched; a third-party calendar can replace it)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.android.instantonline</code></td>
+<td><code>/system/app/HnInstantOnline</code></td>
+<td>Instant-use/instant-open service recommendations</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a3-multi-device-collaboration--cross-device--iot-4-disable-if-not-using-the-ecosystem">A3. Multi-device collaboration / cross-device / IoT (4, disable if not using the ecosystem)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.synergy</code></td>
+<td><code>/system/app/Synergy</code> (<code>android.uid.system</code>)</td>
+<td>Multi-screen collaboration/super terminal, currently RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.nearby</code></td>
+<td><code>/system/app/HnNearby</code></td>
+<td>Nearby sharing / find-device proximity discovery, currently RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.smartiot</code></td>
+<td><code>/system/priv-app/SmartIot</code></td>
+<td>Smart Life/IoT device control</td>
+</tr>
+<tr>
+<td><code>com.hihonor.airlink</code></td>
+<td><code>/system/app/HnAirlink</code></td>
+<td>Honer AirLink cross-device connection</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a4-entertainment--office-built-in-apps-2">A4. Entertainment / office built-in apps (2)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Effect of disabling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.honor.reader</code></td>
+<td><code>/product_h/region_comm/china/app/HonorReader</code></td>
+<td>Honor Reader</td>
+</tr>
+<tr>
+<td><code>com.honor.yoyocards</code></td>
+<td><code>/system/priv-app/HnYOYOCards</code></td>
+<td>YOYO suggestion cards</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>There are also 2 resident AI-model process packages: <code>com.honor.aimm</code> (<code>PERSISTENT</code>, relatively large memory footprint) and <code>com.hihonor.brain</code> (already disabled). Because <code>com.honor.aimm</code> carries the PERSISTENT flag and is the model-management base, it goes into "evaluate with caution" below and is not recommended for the first round.</p>
+</blockquote>
+<hr>
+<h2 id="b-evaluate-with-caution-benefits-and-risks-coexist-your-decision-12-total">B. Evaluate with caution (benefits and risks coexist; your decision, 12 total)</h2>
+<p>These packages are deeply coupled to specific features, or carry <code>PERSISTENT</code> / <code>BOOT_COMPLETED</code> / <code>android.uid.system</code>. <strong>They are not absolutely impossible to disable, but I do not recommend batch-disabling them in the first round</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Risk point</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.honor.aimm</code></td>
+<td><code>PERSISTENT</code> + BOOT</td>
+<td>On-device AI model management (already has a <code>model_proc_0</code> process); disabling may affect voice/screen-recognition/Camera AI and may trigger system self-recovery</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hiview</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>System crash-log/diagnostics base (note: different from the already-disabled <code>hiviewpush</code>); disabling prevents crash-log collection, and some OEM services depend on it</td>
+</tr>
+<tr>
+<td><code>com.hihonor.msdp</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>Multi-sensor fusion service (motion/step-count/posture); disabling may affect step counting/auto-rotate/raise-to-wake</td>
+</tr>
+<tr>
+<td><code>com.hihonor.dms</code></td>
+<td><code>/system/priv-app/dms</code> + RUN</td>
+<td>Device-management service, related to OTA/device certification; disabling may affect system updates</td>
+</tr>
+<tr>
+<td><code>com.hihonor.dmsdp</code></td>
+<td><code>/system/app/HnDMSDP</code></td>
+<td>Device-management service extension; recommended to keep together with dms</td>
+</tr>
+<tr>
+<td><code>com.hihonor.detectrepair</code></td>
+<td><code>android.uid.system</code> + RUN</td>
+<td>Fault detection/self-repair, involved in system-stability maintenance</td>
+</tr>
+<tr>
+<td><code>com.hihonor.systemappsupdater</code></td>
+<td><code>/system/priv-app/SystemAppsUpdater</code></td>
+<td>Independent update channel for system apps; disabling stops some system apps updating from the server (OTA still goes through system update)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.hnpanpayservice</code></td>
+<td><code>/product_h/app/HnPanPayService</code></td>
+<td>Wallet/payment service; disabling affects NFC transit/access cards/payment</td>
+</tr>
+<tr>
+<td><code>com.hihonor.findmydevice</code></td>
+<td>BOOT + location permission</td>
+<td>Find-device (anti-theft); once disabled, a lost device cannot be located</td>
+</tr>
+<tr>
+<td><code>com.hihonor.parentcontrol</code></td>
+<td>BOOT + location permission</td>
+<td>Parental controls/healthy phone use; disabling invalidates the related settings</td>
+</tr>
+<tr>
+<td><code>com.hihonor.newcall</code></td>
+<td><code>/product_h/region_comm/china/app/NewCallSdk</code></td>
+<td>New-call/video-call SDK, related to VoLTE/VoNR value-added calling</td>
+</tr>
+<tr>
+<td><code>com.baidu.input_hihonor</code></td>
+<td>System input method (already disabled)</td>
+<td>Already disabled via <code>pm disable-user</code> + input-method whitelist; may revive after reboot and needs re-checking</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="c-absolutely-not-recommended-to-disable-system-stability--security-floor-14-categories">C. Absolutely not recommended to disable (system stability / security floor, 14 categories)</h2>
+<p>Disabling any of the following may cause <strong>failure to boot, stuck boot animation, no signal, inability to call, inability to get online, inability to unlock, inability to install apps, or abnormal system settings</strong>:</p>
+<ol>
+<li><strong>AOSP framework and core Providers</strong>: <code>android</code>, <code>android.ext.services</code>, <code>com.android.providers.settings</code>, <code>com.android.providers.telephony</code>, <code>com.android.providers.contacts</code>, <code>com.android.providers.media.module</code>, <code>com.android.providers.downloads</code>, <code>com.android.externalstorage</code>, <code>com.android.documentsui</code>, <code>com.android.permissioncontroller</code>, <code>com.android.packageinstaller</code>, <code>com.android.intentresolver</code>, <code>com.android.credentialmanager</code>, <code>com.android.keychain</code>, <code>com.android.vending</code>, <code>com.android.shell</code></li>
+<li><strong>System UI / launcher / settings / input-method framework</strong>: <code>com.android.systemui</code>, <code>com.hihonor.android.launcher</code>, <code>com.android.settings</code>, <code>com.hihonor.systemmanager</code>, <code>com.hihonor.systemserver</code>, <code>com.hihonor.controlcenter</code>, <code>com.hihonor.desktop.systemui</code>, <code>com.yuyan.pinyin.offline.release</code> (your input method)</li>
+<li><strong>Telephony / network stack</strong>: <code>com.android.phone</code>, <code>com.android.incallui</code>, <code>com.android.server.telecom</code>, <code>com.android.networkstack</code>, <code>com.android.networkstack.tethering</code>, <code>com.android.carrierconfig</code>, <code>com.android.cellbroadcastservice</code>, <code>com.android.cellbroadcastreceiver.module</code>, <code>com.android.mms.service</code>, <code>com.hihonor.mms</code>, <code>com.hihonor.id</code>, <code>com.qualcomm.qti.telephonyservice</code>, <code>com.qualcomm.qcrilmsgtunnel</code>, <code>org.codeaurora.ims</code>, <code>vendor.qti.imsdatachannel</code>, <code>com.qti.dpmserviceapp</code>, <code>vendor.qti.iwlan</code></li>
+<li><strong>Bluetooth / NFC / Wi-Fi / location</strong>: <code>com.android.bluetooth</code>, <code>com.android.nfc</code>, <code>com.android.location.fused</code>, <code>com.hihonor.lbs</code> (<code>android.uid.system</code>), <code>com.hihonor.bluetooth</code>, <code>com.android.wifi.dialog</code></li>
+<li><strong>Security / lockscreen / biometrics / accounts</strong>: <code>com.hihonor.securityserver</code>, <code>com.hihonor.securitypluginbase</code>, <code>com.hihonor.deviceauth</code>, <code>com.hihonor.behaviorauth</code>, <code>com.hihonor.coauthservice</code>, <code>com.hihonor.secureime</code>, <code>com.hihonor.trustspace</code>, <code>com.hihonor.trustagent</code>, <code>com.hihonor.privatespace</code>, <code>com.hihonor.hncardcenter</code>, <code>com.hihonor.fido.uafclient</code>, <code>com.hihonor.hnasm</code>, <code>com.hihonor.google...</code>, etc.</li>
+<li><strong>Google base services</strong>: <code>com.google.android.gms</code>, <code>com.google.android.gsf</code>, <code>com.google.android.webview</code>, <code>com.google.android.configupdater</code>, <code>com.android.rkpdapp</code> (key attestation)</li>
+<li><strong>APEX modules and framework resources/overlays</strong>: all packages under <code>/apex/...</code>, <code>/system/framework/...</code>, <code>/system/magic/...</code> overlays, <code>com.android.cts.*</code>, <code>com.android.modulemetadata</code>, <code>com.android.safetycenter.resources</code></li>
+<li><strong>Explicitly requested to keep</strong>: <code>com.hihonor.android.pushagent</code> (the sole push), <code>com.hihonor.numberidentity</code> (caller identification), <code>com.hihonor.android.totemweather</code> (weather widget)</li>
+<li><strong>Already disabled and must stay disabled (privacy/telemetry core)</strong>: <code>com.hihonor.regservice</code>, <code>com.hihonor.autoinstallapkfrommcc</code>, <code>com.hihonor.android.AutoRegSms</code>, <code>com.hihonor.android.UEInfoCheck</code>, <code>com.hihonor.collect</code>, <code>com.hihonor.collectcenter</code>, <code>com.honor.datapulse</code>, <code>com.hihonor.awareness</code>, <code>com.hihonor.brain</code>, <code>hiviewpush</code> other than <code>com.hihonor.android.pushagent</code>, <code>com.baidu.swan</code>, <code>com.hihonor.baidu.browser</code>, <code>com.baidu.input_hihonor</code></li>
+</ol>
+<hr>
+<h2 id="d-recommended-execution-order-your-decision">D. Recommended execution order (your decision)</h2>
+<p>To keep trimming while guaranteeing stability, run only the first 10 in A1, reboot and observe for 1 day; if nothing is abnormal, then run the 18 in A2+A3+A4 and reboot and observe again. Command template:</p>
+<pre><code class="language-bash">D=192.168.0.102:44519
+for p in \
+  com.hihonor.aipluginengine com.hihonor.assistant com.hihonor.magicvoice \
+  com.hihonor.voiceengine com.hihonor.health com.hihonor.fitness.healthservice \
+  com.hihonor.hncloud com.hihonor.searchservice com.hihonor.search com.hihonor.quickengine; do
+  adb -s $D shell pm disable-user --user 0 "$p"
+done
+</code></pre>
+<p>Restore template:</p>
+<pre><code class="language-bash">adb -s $D shell pm enable --user 0 &lt;package&gt;
+</code></pre>
+<hr>
+<h1 id="anti-fraud--anti-spam-residue-component-checklist-ptp-an70--android-17">Anti-Fraud / Anti-Spam Residue Component Checklist (PTP-AN70 / Android 17)</h1>
+<blockquote>
+<p>Re-check time: 2026-12-30 03:30 +08:00
+Connection: <code>adb -s 192.168.0.102:40047</code> (auto-scanned ports 39985/40047/49270 → 40047 connected successfully)
+Disabled state after reboot: <strong>75</strong> (vs. 76 before reboot; only <code>com.baidu.input_hihonor</code> was revived by the system input-method framework, and has been disabled again → 76)
+The other 75 all remain <code>enabled=3</code>; ad/AI/upload switches all remain 0 (<code>TRANSPARENCY_MAIN_SWITCH</code> was reset to 1 by the system and has been set back to 0)
+System health: <code>sys.boot_completed=1</code>, network <code>101</code>, China Unicom <code>IN_SERVICE</code>, core and retained items all online, logcat has no FATAL/ANR</p>
+</blockquote>
+<h2 id="a-anti-fraud-related-residue-switches-settings-security-side-feature-switches">A. Anti-fraud-related residue switches (settings, security-side feature switches)</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Current value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secure call_remote_anti_fraud_opened</code></td>
+<td><strong>1</strong></td>
+<td>Remote anti-fraud/cloud fraud-recognition master switch (the current main residue)</td>
+</tr>
+<tr>
+<td><code>secure anti_peeping_main_space_switch</code></td>
+<td><strong>1</strong></td>
+<td>Anti-peeping (masks specified sensitive apps' screens while in the foreground)</td>
+</tr>
+<tr>
+<td><code>secure first_open_anti_peeping_switch</code></td>
+<td><strong>1</strong></td>
+<td>Anti-peeping first-run onboarding switch</td>
+</tr>
+<tr>
+<td><code>secure meeting_live_fake_detect_state</code></td>
+<td><strong>1</strong></td>
+<td>Meeting/live-stream AI face-swap forgery detection</td>
+</tr>
+<tr>
+<td><code>global app_check_risk</code></td>
+<td><strong>1</strong></td>
+<td>App risk detection</td>
+</tr>
+<tr>
+<td><code>global mobile_signal_detector</code></td>
+<td><strong>1</strong></td>
+<td>Fake base-station/signal-anomaly detection</td>
+</tr>
+<tr>
+<td><code>secure anti_fraud_safe_mode_strategy</code></td>
+<td>1</td>
+<td>Anti-fraud safe-mode strategy (not a switch, a strategy value)</td>
+</tr>
+<tr>
+<td><code>secure ai_*detect*</code> / <code>ai_scam_*</code> / <code>ai_human_transfer_switch</code></td>
+<td>0</td>
+<td>All turned off in the previous round, remain 0</td>
+</tr>
+<tr>
+<td><code>secure anti_fraud_status</code> / <code>anti_fraud_super_protect_status</code></td>
+<td>0</td>
+<td>Originally 0</td>
+</tr>
+<tr>
+<td><code>global antifraud_remind</code> / <code>fraud_cloud_security_check</code> / <code>wifi_cloud_security_check</code></td>
+<td>0</td>
+<td>Originally 0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="b-enabled-anti-fraudsecurity-related-system-packages-23-matches-grouped-by-role">B. Enabled anti-fraud/security-related system packages (23 matches, grouped by role)</h2>
+<h3 id="b1-directly-anti-fraud-related-could-consider-turning-off-weigh-the-protection-loss">B1. Directly anti-fraud-related, could consider turning off (weigh the protection loss)</h3>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Path</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.hihonor.numberidentity</code></td>
+<td><code>/system/priv-app/NumberIdentity</code></td>
+<td><strong>The caller identification you asked to keep</strong> (includes <code>ONLINE_NUMBER_IDENTIFICATION</code> online number identification/yellow-pages updates; anti-fraud call marking depends on it)</td>
+</tr>
+<tr>
+<td><code>com.hihonor.securityserver</code></td>
+<td><code>/system_ext/app/HnSecurityServer</code></td>
+<td>Security-center service, includes <code>HnFaceRecognizeService</code>, terms/privacy pages, anti-fraud/security policy push, RUN</td>
+</tr>
+<tr>
+<td><code>com.hihonor.securitypluginbase</code></td>
+<td><code>/system/app/HnSecurityPluginBase</code></td>
+<td>Security-plugin base, BOOT autostart</td>
+</tr>
+<tr>
+<td><code>com.hihonor.behaviorauth</code></td>
+<td><code>/system/app/HnBehaviorAuth</code></td>
+<td>Behavior authentication/security verification</td>
+</tr>
+<tr>
+<td><code>com.hihonor.newcall</code></td>
+<td><code>/product_h/region_comm/china/app/NewCallSdk</code></td>
+<td>New-call SDK (<code>com.newcall</code>), includes call-content detection/AI calling capability</td>
+</tr>
+<tr>
+<td><code>com.hihonor.detectrepair</code></td>
+<td><code>/system/priv-app/HnDetectRepair</code></td>
+<td>Fault detection/self-repair, <code>android.uid.system</code> RUN</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b2-accountlockscreendevice-security--not-recommended-to-disable-disabling-affects-lockscreen-payment-account-security">B2. Account/lockscreen/device security — <strong>not recommended to disable</strong> (disabling affects lockscreen, payment, account security)</h3>
+<p><code>com.hihonor.deviceauth</code>, <code>com.hihonor.coauthservice</code>, <code>com.hihonor.trustagent</code>, <code>com.hihonor.trustcircle</code>, <code>com.hihonor.trustspace</code>, <code>com.android.safetycenter.resources</code>, <code>com.android.providers.blockednumber</code> (blocklist database)</p>
+<h3 id="b3-telephonysmscommunications-basics--must-not-disable-disabling-directly-causes-no-callsno-smsno-network">B3. Telephony/SMS/communications basics — <strong>must not disable</strong> (disabling directly causes no calls/no SMS/no network)</h3>
+<p><code>com.android.incallui</code>, <code>com.android.mms.service</code>, <code>com.hihonor.mms</code>, <code>com.android.carrierconfig</code>, <code>org.codeaurora.ims</code>, <code>vendor.qti.imsdatachannel</code>, <code>com.os.callservice</code>, <code>com.android.calllogbackup</code>, <code>com.hihonor.newcall.overlay</code></p>
+<h3 id="b4-already-disabled-no-action-needed">B4. Already disabled (no action needed)</h3>
+<p><code>com.hihonor.android.AutoRegSms</code> (carrier auto-registration SMS)</p>
+<h2 id="c-notes">C. Notes</h2>
+<ul>
+<li>You previously explicitly asked to keep caller identification <code>com.hihonor.numberidentity</code>, and online anti-fraud call marking is part of that package; to turn off cloud anti-fraud call recognition completely, that package would have to be disabled too, or traded off against "keep caller identification".</li>
+<li><code>call_remote_anti_fraud_opened=1</code> is a pure switch; turning it off stops cloud remote anti-fraud recognition without affecting basic calling or local number marking.</li>
+<li>No new disable was executed on any package above; this list is for your decision.</li>
+</ul>
+</div></article><nav class="prevnext"><a href="/posts/p-16-xuanao-zhouyi-algorithms.html"><span class="lbl">← PREV</span>Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps</a><a href="/posts/p-18-zhouyi-encryption.html" style="text-align:right"><span class="lbl">NEXT →</span>The Zhouyi Hexagram Encryption System: Implementation and User Guide</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-17-regservice-privacy-audit.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">18 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

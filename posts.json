@@ -1,6 +1,136 @@
 {
- "updated": "2026-12-31T03:30:46.362Z",
+ "updated": "2026-12-31T04:24:14.285Z",
  "posts": [
+  {
+   "slug": "p-11-tvbox-build",
+   "title": "Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes",
+   "desc": "Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "TVBox",
+    "Termux",
+    "Gradle"
+   ],
+   "readMins": 14,
+   "words": 2731
+  },
+  {
+   "slug": "p-12-dll-hijack-test-suite",
+   "title": "The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug",
+   "desc": "A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.",
+   "date": "2026-12-31",
+   "category": "Reverse Engineering",
+   "tags": [
+    "Windows",
+    "PE",
+    "DLL Hijacking",
+    "CRC16"
+   ],
+   "readMins": 14,
+   "words": 2678
+  },
+  {
+   "slug": "p-13-zy-clipper",
+   "title": "ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies",
+   "desc": "An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Web Clipping",
+    "Markdown",
+    "EPUB",
+    "DOCX",
+    "Offline"
+   ],
+   "readMins": 42,
+   "words": 8383
+  },
+  {
+   "slug": "p-14-zy-archive",
+   "title": "ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support",
+   "desc": "Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Markdown",
+    "Editor",
+    "MarkText",
+    "Archive"
+   ],
+   "readMins": 14,
+   "words": 2869
+  },
+  {
+   "slug": "p-15-zy-music",
+   "title": "ZY Music — A Standalone Kuwo Player Built with AIDE Pro",
+   "desc": "A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "Kuwo",
+    "Music Player",
+    "AIDE",
+    "ijkplayer"
+   ],
+   "readMins": 12,
+   "words": 2322
+  },
+  {
+   "slug": "p-16-xuanao-zhouyi-algorithms",
+   "title": "Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps",
+   "desc": "18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.",
+   "date": "2026-12-31",
+   "category": "Reverse Engineering",
+   "tags": [
+    "Android",
+    "Reverse Engineering",
+    "jadx",
+    "Astronomy",
+    "Calendar Algorithms"
+   ],
+   "readMins": 6,
+   "words": 1116
+  },
+  {
+   "slug": "p-17-regservice-privacy-audit",
+   "title": "RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits",
+   "desc": "Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.",
+   "date": "2026-12-30",
+   "category": "Reverse Engineering",
+   "tags": [
+    "Android",
+    "reverse engineering",
+    "privacy",
+    "smali",
+    "RegService",
+    "ADB"
+   ],
+   "readMins": 32,
+   "words": 6400
+  },
+  {
+   "slug": "p-18-zhouyi-encryption",
+   "title": "The Zhouyi Hexagram Encryption System: Implementation and User Guide",
+   "desc": "A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.",
+   "date": "2026-12-31",
+   "category": "Tech Notes",
+   "tags": [
+    "Android",
+    "cryptography",
+    "licensing",
+    "AES-GCM",
+    "HKDF",
+    "Zhouyi",
+    "obfuscation"
+   ],
+   "readMins": 36,
+   "words": 7300
+  },
   {
    "slug": "p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记",
    "title": "Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins",
