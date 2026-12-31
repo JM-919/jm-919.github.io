@@ -436,7 +436,7 @@ So far only Qilu （棋路） and Tiantian Xiangqi （天天象棋） have been 
 | 16 | 0 | 0 | 0 |
 | 17 | 0 | 0 | 0 |
 
-Details: [SOTA comparison](/docs/sota_comparison.md)
+Details: `SOTA comparison`
 
 ### Technical framework
 

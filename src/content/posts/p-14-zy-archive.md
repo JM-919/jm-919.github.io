@@ -87,12 +87,12 @@ After installation, runtime receipts land in `/sdcard/Download/ZY档案-<主题>
 
 ## Documentation
 
-- [Portable Comparison Checklist](docs/可移植对比清单.md): marktext capability comparison, portable items, non-ported items, desktop-code residue check
-- [Feature Comparison Table](docs/功能对照表.md): marktext desktop features compared item by item
-- [Kernel Feature Comparison Table](docs/内核功能对照表.md): syntax/editing kernel
-- [Forensics — Clipping Data Format](docs/取证-剪藏数据格式.md): rules R1–R28
-- [BUGS](BUGS.md): defect ledger (including DATA-side limitations)
-- [VERIFICATION](VERIFICATION.md): milestones and evidence
+- `Portable Comparison Checklist`: marktext capability comparison, portable items, non-ported items, desktop-code residue check
+- `Feature Comparison Table`: marktext desktop features compared item by item
+- `Kernel Feature Comparison Table`: syntax/editing kernel
+- `Forensics — Clipping Data Format`: rules R1–R28
+- `BUGS`: defect ledger (including DATA-side limitations)
+- `VERIFICATION`: milestones and evidence
 
 ## Not Ported (Desktop-Only, Meaningless on Android)
 
