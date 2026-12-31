@@ -1,134 +1,125 @@
 ---
+import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-import Layout from '../components/Layout.astro';
-import TypedLede from '../components/TypedLede.astro';
-import SkillsMarquee from '../components/SkillsMarquee.astro';
-import { formatPostDate, postSlug } from '../lib/posts';
-import { GITHUB_URL, LINKEDIN_URL, SITE_URL } from '../lib/site';
-
-const posts = (await getCollection('blog'))
-  .filter((post) => !post.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 10);
-
-const personSchema = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'nothing',
-  jobTitle: 'Reverse Engineer',
-  url: SITE_URL,
-  sameAs: [GITHUB_URL, LINKEDIN_URL].filter(Boolean),
-  // Escape < so no value can ever close the inline <script> tag.
-}).replace(/</g, '\\u003c');
+const posts = (await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+const cats = ['All', ...new Set(posts.map(p=>p.data.category))];
+const totalWords = posts.reduce((s,p)=>s+p.data.words,0);
+const fmt = (d:Date)=>d.toISOString().slice(0,10);
+// Pixel-block banner: drawn as SVG rects (no font / SVG-text dependency, theme-colored via CSS fill)
+const GLYPHS = {
+  N:['10001','11001','10101','10011','10001','10001','10001'],
+  O:['01110','10001','10001','10001','10001','10001','01110'],
+  T:['11111','00100','00100','00100','00100','00100','00100'],
+  H:['10001','10001','10001','11111','10001','10001','10001'],
+  I:['11111','00100','00100','00100','00100','00100','11111'],
+  G:['01110','10001','10000','10111','10001','10001','01111'],
+};
+const word='NOTHING', cell=10, gap=6, lw=5*cell;
+let bannerPath='';
+[...word].forEach((ch,li)=>{
+  GLYPHS[ch].forEach((row,y)=>{
+    let run=0;
+    [...row+'0'].forEach((b,x)=>{
+      if(b==='1') run++;
+      else if(run){ const rx=li*(lw+gap)+(x-run)*cell; bannerPath+=`M${rx} ${y*cell}h${run*cell}v${cell}h${-run*cell}Z`; run=0; }
+    });
+  });
+});
+const bannerW=word.length*lw+(word.length-1)*gap, bannerH=7*cell;
 ---
+<Base active="home" statusFile="~/blog — index">
+  <div class="boot">
+    [ <span class="ok">OK</span> ] mounting /dev/notes … {posts.length} entries<br>
+    [ <span class="ok">OK</span> ] loading toolchain: ida · ghidra · jadx · frida<br>
+    [ <span class="ok">OK</span> ] nothing@felixdsh2 login successful
+  </div>
 
-<Layout
-  title="Nothing — Reverse Engineering Notes"
-  description="Code · Reverse Engineering · Always on the road"
-  canonicalPath="/"
->
-  <script type="application/ld+json" is:inline set:html={personSchema} />
-  <main class="content-shell">
-    <div class="page-hero">
-      <h1 class="visually-hidden">Home</h1>
-      <TypedLede text="nothing@felixdsh2:~$ whoami — Code · Reverse Engineering · Always on the road" />
-    </div>
+  <div class="welcome">
+    <svg class="banner-svg" viewBox={`0 0 ${bannerW} ${bannerH}`} role="img" aria-label="NOTHING" preserveAspectRatio="xMidYMid meet"><path d={bannerPath}/></svg>
+    <p class="ver"><b>NOTHING BLOG v2.0</b> — reverse engineering notes · felixdsh2.eu.cc</p>
+    <p class="hint">welcome. type <code>help</code> in the command line below, or press <code>/</code> to focus it.</p>
+  </div>
 
-    <section class="section" aria-label="Recent posts">
-      {posts.length === 0 ? (
-        <p class="empty-note">No posts yet, check back soon.</p>
-      ) : (
-        <nav class="commit-tree" aria-label="Recent posts">
-          <a class="commit-tree-head" href="/blog/" title="All posts">Blog</a>
-          {posts.map((post) => (
-            <a href={`/blog/${postSlug(post)}/`}>
-              {post.data.title}
-              <span class="commit-tree-date">{formatPostDate(post.data.date)}</span>
-            </a>
-          ))}
-          <a href="/about/">About</a>
-        </nav>
-      )}
+  <div class="grid2">
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ PROFILE ├</span><span class="r">whoami</span></div>
+      <div class="panel-b">
+        <div class="profile-name">nothing<span class="cursor"></span></div>
+        <div class="profile-role">Code · Reverse Engineering · Always on the road</div>
+        <p class="profile-bio">I study how software behaves beneath the surface — license checks, activation flows, and the protection layers that obscure them. Every post is a lab notebook: targets, hashes, offsets and dead ends included.</p>
+        <div class="kv" style="margin-top:8px">
+          <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+          <div><span class="k">RSS</span><a href="/rss.xml">/rss.xml</a></div>
+        </div>
+      </div>
     </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ SYSINFO ├</span><span class="r">nothing@felixdsh2</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">OS</span>Android / Win11 + WSL2</div>
+        <div><span class="k">SHELL</span>bash · termux userland</div>
+        <div><span class="k">FOCUS</span>licensing · patch mods</div>
+        <div><span class="k">TARGETS</span>apk · pe · mach-o · dmg</div>
+        <div><span class="k">POSTS</span><span class="bar">██████████</span> {posts.length}/10</div>
+        <div><span class="k">WORDS</span>{totalWords.toLocaleString()}</div>
+        <div><span class="k">STATUS</span><span class="acc">● ONLINE</span> — always on the road</div>
+      </div>
+    </section>
+  </div>
 
-    <SkillsMarquee />
-  </main>
-</Layout>
+  <section class="panel" id="posts">
+    <div class="panel-h"><span class="t">┤ POSTS ├</span><span class="r">ls -lt ~/posts — {posts.length} entries</span></div>
+    <div class="filter-row">
+      <span class="grep">grep -i</span>
+      <input class="search" id="postSearch" type="search" placeholder="&quot;keyword&quot; ~/posts …" aria-label="Search posts">
+      <div class="filters">{cats.map((c,i)=><button data-cat={c} class={i===0?'on':''}>{c}</button>)}</div>
+    </div>
+    <div class="tui-table">
+      <div class="thead"><span>#</span><span>DATE</span><span>TITLE</span><span class="cat">CATEGORY</span><span class="num">WORDS</span><span class="num mins">MIN</span></div>
+      {posts.map((p,i)=>(
+        <a class="trow" data-cat={p.data.category} href={`/posts/${p.data.slug}.html`}>
+          <span class="idx">[{String(i+1).padStart(2,'0')}]</span>
+          <span class="date">{fmt(p.data.date)}</span>
+          <span class="title">{p.data.title}<span class="desc" set:html={p.data.desc}></span></span>
+          <span class="cat">{p.data.category}</span>
+          <span class="num">{p.data.words.toLocaleString()}</span>
+          <span class="num mins">{p.data.readMins}m</span>
+        </a>
+      ))}
+    </div>
+    <div class="table-foot"><span id="shownCount">{posts.length} / {posts.length} shown</span><span>hover = select · click = open · or type <span class="acc">open n</span> below</span></div>
+  </section>
 
-<style is:global>
-  /* Recent commits on main: the same branch-line tree as the post-page TOC.
-   One line per commit, node on the line, Init as the root at the bottom. */
-  .commit-tree {
-    display: grid;
-    gap: 1.15rem;
-    margin-left: 5px;
-    border-left: 2px solid var(--line);
-    font-family: var(--mono);
-  }
+  <div class="grid3">
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ ABOUT ├</span><span class="r">~/about</span></div>
+      <div class="panel-b profile-bio">
+        Licensing algorithms, Android patch mods and binary anatomy — written down so the next dig starts further in.
+        <div style="margin-top:8px"><a href="/about.html">→ cat ~/about</a></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ TOOLCHAIN ├</span><span class="r">~/tools</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">DESKTOP</span>IDA Pro · Ghidra · x64dbg</div>
+        <div><span class="k">MOBILE</span>JADX · Frida · Smali</div>
+        <div><span class="k">CRYPTO</span>RSA · ECDSA · AES-GCM</div>
+        <div><span class="k">ENG</span>Python · C/C++ · WSL2</div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ CONTACT ├</span><span class="r">ping</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">RSS</span><a href="/rss.xml">/rss.xml</a></div>
+        <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+        <div><span class="k">SHELL</span>type <span class="acc">contact</span> below</div>
+      </div>
+    </section>
+  </div>
 
-  .commit-tree a {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.3rem 1rem;
-    padding-left: 1.25rem;
-    color: var(--ink);
-    font-size: 0.95rem;
-    font-weight: 700;
-    line-height: 1.45;
-    text-decoration: none;
-  }
-
-  .commit-tree a::before {
-    content: "";
-    position: absolute;
-    left: -6px;
-    top: 0.28em;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: 2px solid var(--line-strong);
-    background: var(--bg);
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .commit-tree a:hover {
-    color: var(--accent);
-  }
-
-  .commit-tree a:hover::before {
-    border-color: var(--accent);
-  }
-
-  /* The branch label heads the tree: filled node on the same line, like the
-   company labels once were. */
-  .commit-tree .commit-tree-head {
-    color: var(--accent);
-    font-size: 0.95rem;
-  }
-
-  .commit-tree .commit-tree-head::before {
-    left: -7px;
-    top: 0.24em;
-    width: 12px;
-    height: 12px;
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-
-  .commit-tree .commit-tree-head:hover {
-    text-decoration: underline;
-  }
-
-  .commit-tree-date {
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
-  .empty-note {
-    color: var(--muted);
-    font-family: var(--mono);
-  }
-</style>
+  <div class="body-foot">
+    <span>© 2026 Nothing</span><span>felixdsh2.eu.cc</span>
+    <span class="sp"></span>
+    <a href="/rss.xml">RSS ↗</a><span>UTF-8 · LF</span>
+  </div>
+</Base>

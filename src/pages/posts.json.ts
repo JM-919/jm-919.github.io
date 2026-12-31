@@ -1,3 +1,9 @@
-import { getCollection } from 'astro:content';
-import { postSlug } from '../lib/posts';
-export async function GET(){const posts=(await getCollection('blog')).filter(p=>!p.data.draft).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());return new Response(JSON.stringify(posts.map(p=>({slug:postSlug(p),title:p.data.title,desc:p.data.description,date:p.data.date.toISOString().slice(0,10),tags:p.data.tags}))),{headers:{'Content-Type':'application/json'}});}
+import { getPosts, fmtDate } from '../lib/posts';
+export async function GET() {
+  const posts = await getPosts();
+  const body = { updated: new Date().toISOString(), posts: posts.map(p => ({
+    slug: p.data.slug, title: p.data.title, desc: p.data.desc, date: fmtDate(p.data.date),
+    category: p.data.category, tags: p.data.tags, readMins: p.data.readMins, words: p.data.words,
+  })) };
+  return new Response(JSON.stringify(body, null, 1), { headers: { 'Content-Type': 'application/json' } });
+}

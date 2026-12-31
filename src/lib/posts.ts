@@ -1,17 +1,7 @@
-import type { CollectionEntry } from 'astro:content';
-
-// Route slug for a post: its file id without the markdown extension.
-// Used everywhere a /blog/<slug>/ URL is built, so the rule lives once.
-export function postSlug(post: CollectionEntry<'blog'>): string {
-  return post.id.replace(/\.(md|mdx)$/i, '');
+import { getCollection } from 'astro:content';
+export async function getPosts() {
+  const all = await getCollection('posts');
+  return all.sort((a,b)=> a.data.order-b.data.order);
 }
-
-// The one date format posts display, e.g. "January 1, 2026".
-export function formatPostDate(date: Date): string {
-  return date.toLocaleDateString('en', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
+export const fmtDate = (d:Date)=> d.toISOString().slice(0,10);
+export const postUrl = (slug:string,prefix='')=> `${prefix}posts/${slug}.html`;

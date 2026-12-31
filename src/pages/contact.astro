@@ -1,9 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../components/Layout.astro';
-import { formatPostDate, postSlug } from '../lib/posts';
-const posts=(await getCollection('blog')).filter(p=>!p.data.draft).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
+import Base from '../layouts/Base.astro';
 ---
-<Layout title="Contact — Nothing" description="Code · Reverse Engineering · Always on the road" canonicalPath="/contact/">
-<main class="content-shell" data-pagefind-body><div class="section" style="max-width:var(--max);padding-inline:1.25rem;">
-<h1>Contact</h1><p>No public inbox. Subscribe via <a href="/rss.xml">RSS</a> for new posts.</p></div></main></Layout>
+<Base title="Contact · Nothing" active="contact" statusFile="~/blog/contact">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> ping nothing</div>
+  <section class="panel" style="max-width:680px">
+    <div class="panel-h"><span class="t">┤ CHANNELS ├</span><span class="r">open</span></div>
+    <div class="panel-b kv">
+      <div><span class="k">RSS</span><a href="/rss.xml">/rss.xml</a></div>
+      <div><span class="k">INBOX</span>no public inbox — subscribe via RSS</div>
+      <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+      <div><span class="k">SHELL</span>type <span class="acc">contact</span> in the command line below</div>
+    </div>
+  </section>
+</Base>

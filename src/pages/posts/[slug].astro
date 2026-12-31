@@ -17,8 +17,6 @@ const fmt=(d:Date)=>d.toISOString().slice(0,10);
     <p class="meta">nothing · {fmt(post.data.date)} · {post.data.words.toLocaleString()} words · {post.data.readMins} min read · {post.data.tags.map(t=>'#'+t).join(' ')}</p>
     <div class="prose"><Content /></div>
   </article>
-  <section class="panel"><div class="panel-h"><span class="t">┤ COMMENTS ├</span><span class="r">github issues</span></div>
-  <div class="panel-b"><div id="ut-box"></div><p id="ut-fallback" hidden>Comments load from GitHub Issues — if this stays blank, the network blocked it.</p></div></section>
   <nav class="prevnext">
     {prev ? <a href={`/posts/${prev.data.slug}.html`}><span class="lbl">← PREV</span>{prev.data.title}</a> : <span></span>}
     {next ? <a href={`/posts/${next.data.slug}.html`} style="text-align:right"><span class="lbl">NEXT →</span>{next.data.title}</a> : <span></span>}

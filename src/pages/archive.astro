@@ -1,9 +1,25 @@
 ---
+import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
-import Layout from '../components/Layout.astro';
-import { formatPostDate, postSlug } from '../lib/posts';
-const posts=(await getCollection('blog')).filter(p=>!p.data.draft).sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf());
+const posts=(await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+const fmt=(d:Date)=>d.toISOString().slice(0,10);
 ---
-<Layout title="Archive — Nothing" description="Code · Reverse Engineering · Always on the road" canonicalPath="/archive/">
-<main class="content-shell" data-pagefind-body><div class="section" style="max-width:var(--max);padding-inline:1.25rem;">
-<h1>Archive</h1>{posts.map(p=><p><time>{formatPostDate(p.data.date)}</time> · <a href={`/blog/${postSlug(p)}/`}>{p.data.title}</a></p>)}</div></main></Layout>
+<Base title="Archive · Nothing" active="archive" statusFile="~/blog/archive">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> ls -lt ~/posts</div>
+  <section class="panel">
+    <div class="panel-h"><span class="t">┤ ARCHIVE ├</span><span class="r">{posts.length} posts</span></div>
+    <div class="tui-table">
+      <div class="thead"><span>#</span><span>DATE</span><span>TITLE</span><span class="cat">CATEGORY</span><span class="num">WORDS</span><span class="num mins">MIN</span></div>
+      {posts.map((p,i)=>(
+        <a class="trow" data-cat={p.data.category} href={`/posts/${p.data.slug}.html`}>
+          <span class="idx">[{String(i+1).padStart(2,'0')}]</span>
+          <span class="date">{fmt(p.data.date)}</span>
+          <span class="title">{p.data.title}</span>
+          <span class="cat">{p.data.category}</span>
+          <span class="num">{p.data.words.toLocaleString()}</span>
+          <span class="num mins">{p.data.readMins}m</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

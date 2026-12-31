@@ -182,3 +182,6 @@ body[data-theme=amber] .prose .n{color:#ff7847}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* color candidates */
 body[data-theme=lime]{--bg:#0a0b08;--panel:#12140e;--panel2:#191c12;--fill:#2a2e1c;--line:#2a2e22;--line-bright:#9db84a;--fg:#e3e6d5;--dim:#a8ad94;--faint:#6f7460;--acc:#d7f651;--acc-dim:#a8c73a;--on-acc:#141806}
+
+svg{max-width:100%;height:auto}
+.banner-svg{width:min(640px,100%)}

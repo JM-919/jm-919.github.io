@@ -66,7 +66,7 @@
     },
     about:function(){print('nothing — reverse engineer. Licensing algorithms, Android patch mods and binary anatomy, written down so the next dig starts further in.');},
     skills:function(){print('desktop   IDA Pro · Ghidra · x64dbg · WinDbg\nmobile    JADX · Frida · Smali · APKTool\ncrypto    RSA · ECDSA · AES-GCM · Keystore\neng       Python · C/C++ · PowerShell · WSL2');},
-    contact:function(){print('github  <a href="https://github.com/JM-919">github.com/JM-919</a>\nsite    felixdsh2.eu.cc');},
+    contact:function(){print('site    felixdsh2.eu.cc\nrss     /rss.xml');},
     whoami:function(){print('nothing — Code · Reverse Engineering · Always on the road');},
     date:function(){print(new Date().toString());},
     banner:function(){print(esc(BANNER));},
@@ -122,11 +122,3 @@
   });
 })();
 
-/* comments (utterances) */
-(function(){var ut=document.getElementById('ut-box');if(!ut)return;
-var sc=document.createElement('script');sc.src='https://utteranc.es/client.js';
-sc.setAttribute('repo','JM-919/jm-919.github.io');sc.setAttribute('issue-term','pathname');
-sc.setAttribute('theme','github-dark');sc.setAttribute('crossorigin','anonymous');sc.async=true;
-sc.onerror=function(){var f=document.getElementById('ut-fallback');if(f)f.hidden=false};
-ut.appendChild(sc);
-setTimeout(function(){if(!ut.querySelector('iframe')){var f=document.getElementById('ut-fallback');if(f)f.hidden=false}},8000);})();
