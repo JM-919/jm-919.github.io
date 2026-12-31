@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>友情链接 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>Friends · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<style>/* */
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+/* */
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+/* */
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+/* */
+/* */
 
-/* ---------- 顶部导航 ---------- */
+/* */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+/* */
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+/* */
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+/* */
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+/* */
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+/* */
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+/* */
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+/* */
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+/* */
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+/* */
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+/* */
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+/* */
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+/* */
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+/* */
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+/* */
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+/* */
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+/* */
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+/* */
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+/* */
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+/* */
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+/* */
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+/* */
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+/* */
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+/* */
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+/* */
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+/* */
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+/* */
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+/* */
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+/* */
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+/* */
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+/* */
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+/* */
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+/* */
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+/* */
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+/* */
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+/* */
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+/* */
+/* */
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+/* */
+/* */
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+/* */
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+/* */
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+/* */
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+/* */
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+/* */
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+/* */
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+/* */
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+/* */
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+/* */
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+/* */
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+/* */
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+/* */
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+/* */
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+/* */
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+/* */
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+/* */
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+/* */
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+/* */
+/* */
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+/* */
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+/* */
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+/* */
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+/* */
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+/* */
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+/* */
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+/* */
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+/* */
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+/* */
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+/* */
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+/* */
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+/* */
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+/* */
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+/* */
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1069,7 +1069,7 @@ html[data-theme="dark"] .post-figure img{background:#1e2029;border-color:#e9e5da
 html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 </style>
 <script>window.__VQ="?v=muimg3a0";</script>
-    <script>window.__POSTS=[{"slug":"p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记","title":"Win11 + WSL2 + Ubuntu 24.04：DeepSeek Harness 插件折腾记","desc":"Win11 跑日常，WSL2 + Ubuntu 24.04 跑服务，VS2022 社区版 + VSCode + Python 环境全部就绪。记录一次 DeepSeek Harness 插件折腾…","date":"2026-09-27","category":"开发环境","tags":["Win11","WSL2","Ubuntu24.04"],"readMins":7,"chars":3411,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239fa79a%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239fa79a%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23848c7e%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23848c7e%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23636a5e%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23636a5e%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p4%29%27%2F%3E%3Ccircle%20cx%3D%27237%27%20cy%3D%27117%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%234a5a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M602%20486%20v-52%27%2F%3E%3Cpath%20d%3D%27M616%20486%20v-42%27%2F%3E%3Cpath%20d%3D%27M592%20456%20q10%20-6%2020%20-2%27%2F%3E%3Cpath%20d%3D%27M608%20460%20q10%20-6%2020%20-2%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27237%27%20cy%3D%27117%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27515%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27740%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20329%200%20360%20Q%20300%20305%20200%20355%20Q%20500%20337%20400%20355%20Q%20700%20276%20600%20342%20Q%20900%20314%20800%20335%20Q%201100%20241%201000%20325%20Q%201300%20313%201200%20342%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a4%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20417%200%20452%20Q%20360%20412%20240%20450%20Q%20600%20416%20480%20432%20Q%20840%20409%20720%20445%20Q%201080%20428%20960%20446%20Q%201320%20396%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b4%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20503%200%20520%20Q%20225%20469%20150%20512%20Q%20375%20496%20300%20514%20Q%20525%20476%20450%20502%20Q%20675%20504%20600%20515%20Q%20825%20470%20750%20519%20Q%20975%20508%20900%20511%20Q%201125%20499%201050%20513%20Q%201275%20498%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c4%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-08-Bandizip_授权验证算法解剖报告","title":"Bandizip 7.46 安装包 + 授权验证算法 · 完整解剖 / 再验证 / 注册机实现报告","desc":"框架指纹：ADVINSTSFX0x1D0E1A3、GeneralOptions0x1D0DB73、Software\\Caphyon\\Advanced Installer\\、\\extractlz…","date":"2026-09-24","category":"授权算法","tags":["授权算法","逆向分析","Android"],"readMins":61,"chars":29309,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p0%29%27%2F%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M398%20506%20q26%2012%2052%200%27%2F%3E%3Cpath%20d%3D%27M424%20506%20v-22%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27396%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27842%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20313%200%20360%20Q%20300%20242%20200%20352%20Q%20500%20328%20400%20321%20Q%20700%20254%20600%20359%20Q%20900%20325%20800%20327%20Q%201100%20243%201000%20353%20Q%201300%20316%201200%20319%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a0%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20411%200%20452%20Q%20360%20372%20240%20445%20Q%20600%20418%20480%20442%20Q%20840%20367%20720%20451%20Q%201080%20412%20960%20430%20Q%201320%20407%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b0%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20504%200%20520%20Q%20225%20489%20150%20516%20Q%20375%20494%20300%20500%20Q%20525%20491%20450%20511%20Q%20675%20495%20600%20518%20Q%20825%20475%20750%20508%20Q%20975%20509%20900%20513%20Q%201125%20479%201050%20517%20Q%201275%20502%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c0%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-03-Safengine_验证服务器解剖报告","title":"Safengine Shielden 2.4 —— 验证服务器地址解剖报告","desc":"分析环境：aarch64 / Android，无 wine / mono / mysql / php / docker。Shielden.exe 是 x86 Windows PE —— 在本机…","date":"2026-09-24","category":"逆向分析","tags":["逆向分析","服务器"],"readMins":42,"chars":20200,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23a2a0ab%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a2a0ab%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2385838d%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2385838d%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2364626b%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2364626b%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p3%29%27%2F%3E%3Ccircle%20cx%3D%27185%27%20cy%3D%27149%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M701%20471%20h40%27%2F%3E%3Cpath%20d%3D%27M707%20455%20h28%27%2F%3E%3Cpath%20d%3D%27M697%20455%20l24%20-16%20l24%2016%27%2F%3E%3Cpath%20d%3D%27M711%20471%20v-16%20M731%20471%20v-16%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27185%27%20cy%3D%27149%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27336%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27766%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20316%200%20360%20Q%20300%20309%20200%20354%20Q%20500%20334%20400%20336%20Q%20700%20270%20600%20357%20Q%20900%20308%20800%20333%20Q%201100%20261%201000%20343%20Q%201300%20340%201200%20357%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a3%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20436%200%20452%20Q%20360%20402%20240%20448%20Q%20600%20423%20480%20443%20Q%20840%20414%20720%20430%20Q%201080%20431%20960%20450%20Q%201320%20384%201200%20421%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b3%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20507%200%20520%20Q%20225%20483%20150%20518%20Q%20375%20508%20300%20510%20Q%20525%20470%20450%20509%20Q%20675%20502%20600%20516%20Q%20825%20481%20750%20516%20Q%20975%20508%20900%20511%20Q%201125%20466%201050%20519%20Q%201275%20495%201200%20505%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c3%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-09-ZY影视","title":"PikachuTV —— 手机端影视聚合播放器（基于 videodl 的改造版）","desc":"走国内影视 App 通用做法：苹果CMSmaccms 标准采集接口 api.php/provide/vod。当前 collect/Vod.java 里内置了实测可用的 9 个源（可直接增删）：","date":"2026-09-24","category":"技术笔记","tags":["Android"],"readMins":107,"chars":51208,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2398a6ad%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2398a6ad%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c8a91%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c8a91%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b6970%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b6970%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p5%29%27%2F%3E%3Ccircle%20cx%3D%27289%27%20cy%3D%2785%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%236f8b8a%27%20stroke-opacity%3D%27.45%27%20fill%3D%27none%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M483%20431%20q4%2034%20-2%2070%27%2F%3E%3Cpath%20d%3D%27M495%20437%20q3%2030%20-2%2064%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27289%27%20cy%3D%2785%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27395%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27715%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20307%200%20360%20Q%20300%20301%20200%20356%20Q%20500%20339%20400%20332%20Q%20700%20281%20600%20327%20Q%20900%20319%20800%20337%20Q%201100%20299%201000%20350%20Q%201300%20321%201200%20327%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a5%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20425%200%20452%20Q%20360%20362%20240%20451%20Q%20600%20435%20480%20422%20Q%20840%20405%20720%20427%20Q%201080%20425%20960%20442%20Q%201320%20408%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b5%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20498%200%20520%20Q%20225%20492%20150%20506%20Q%20375%20500%20300%20517%20Q%20525%20482%20450%20515%20Q%20675%20506%20600%20514%20Q%20825%20497%20750%20501%20Q%20975%20508%20900%20510%20Q%201125%20494%201050%20507%20Q%201275%20501%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c5%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-04-奥维VIP_去更新_完整补丁文档","title":"奥维互动地图 VIP/SVIP 完美版 —— 完整补丁文档","desc":"为什么是 6 而不是 GetMaxVipLevel：GetMaxVipLevel（JNIODef，native，反汇编 = mov w0,0xa; ret）返回 10，是开区间上界。qc.vI…","date":"2026-09-24","category":"补丁改造","tags":["补丁改造","Android"],"readMins":27,"chars":12794,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23a49f96%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a49f96%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2387837b%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2387837b%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2366625b%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2366625b%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p6%29%27%2F%3E%3Ccircle%20cx%3D%27341%27%20cy%3D%27144%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Ccircle%20cx%3D%27364%27%20cy%3D%27476%27%20r%3D%2726%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27575%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27989%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20319%200%20360%20Q%20300%20297%20200%20357%20Q%20500%20341%20400%20351%20Q%20700%20287%20600%20355%20Q%20900%20325%20800%20339%20Q%201100%20278%201000%20332%20Q%201300%20328%201200%20353%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a6%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20434%200%20452%20Q%20360%20372%20240%20420%20Q%20600%20428%20480%20444%20Q%20840%20401%20720%20441%20Q%201080%20422%20960%20438%20Q%201320%20361%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b6%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20511%200%20520%20Q%20225%20478%20150%20500%20Q%20375%20505%20300%20500%20Q%20525%20488%20450%20507%20Q%20675%20508%20600%20514%20Q%20825%20486%20750%20504%20Q%20975%20507%20900%20510%20Q%201125%20490%201050%20501%20Q%201275%20504%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c6%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-05-激活算法解析日志","title":"通知滤盒 3.6.0 激活算法解析日志","desc":"通知滤盒 Notification Filter Box 3.6.0 —— 激活算法完整解析日志","date":"2026-09-24","category":"授权算法","tags":["授权算法","逆向分析","Android"],"readMins":40,"chars":19341,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p0%29%27%2F%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M398%20506%20q26%2012%2052%200%27%2F%3E%3Cpath%20d%3D%27M424%20506%20v-22%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27396%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27842%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20313%200%20360%20Q%20300%20242%20200%20352%20Q%20500%20328%20400%20321%20Q%20700%20254%20600%20359%20Q%20900%20325%20800%20327%20Q%201100%20243%201000%20353%20Q%201300%20316%201200%20319%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a0%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20411%200%20452%20Q%20360%20372%20240%20445%20Q%20600%20418%20480%20442%20Q%20840%20367%20720%20451%20Q%201080%20412%20960%20430%20Q%201320%20407%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b0%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20504%200%20520%20Q%20225%20489%20150%20516%20Q%20375%20494%20300%20500%20Q%20525%20491%20450%20511%20Q%20675%20495%20600%20518%20Q%20825%20475%20750%20508%20Q%20975%20509%20900%20513%20Q%201125%20479%201050%20517%20Q%201275%20502%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c0%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-06-红果短剧_去更新_完整解剖文档","title":"红果短剧（红果免费短剧 / 果短剧）去更新 —— 完整解剖文档（终版）","desc":"这个魔改包里有 三套彼此独立 的\"更新/升级\"通道并行工作，前两轮各只打掉一套，所以弹窗一直在。本轮把 全部 4 个注入钩子 + 字节官方升级链路 一次性清干净，并在真机验证通过。","date":"2026-09-24","category":"补丁改造","tags":["补丁改造","逆向分析","Android"],"readMins":67,"chars":31946,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p1%29%27%2F%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M279%20481%20v-34%27%2F%3E%3Cpath%20d%3D%27M263%20459%20q16%20-8%2032%200%27%2F%3E%3Cpath%20d%3D%27M257%20451%20q22%20-10%2044%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27576%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27816%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20326%200%20360%20Q%20300%20316%20200%20353%20Q%20500%20330%20400%20340%20Q%20700%20259%20600%20344%20Q%20900%20331%20800%20329%20Q%201100%20301%201000%20335%20Q%201300%20324%201200%20345%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a1%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20420%200%20452%20Q%20360%20382%20240%20446%20Q%20600%20437%20480%20431%20Q%20840%20362%20720%20434%20Q%201080%20436%20960%20426%20Q%201320%20419%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b1%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20500%200%20520%20Q%20225%20475%20150%20510%20Q%20375%20499%20300%20503%20Q%20525%20497%20450%20504%20Q%20675%20498%20600%20517%20Q%20825%20465%20750%20510%20Q%20975%20509%20900%20512%20Q%201125%20474%201050%20511%20Q%201275%20505%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c1%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-07-解剖报告_26.0.0","title":"XP Hero 25.3.0 内置 MOD —— 打怪经验 + 通行证购买 解剖报告","desc":"目标包：io.supercent.weaponrpg 25.3.075 元数据：v31 / 19473 类型 / 134481 方法分析日期：2026-09-14 构建：3.9-exp100-…","date":"2026-09-24","category":"逆向分析","tags":["补丁改造","逆向分析","Android"],"readMins":29,"chars":13826,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p2%29%27%2F%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.4%27%3E%3Cpath%20d%3D%27M840%20496%20q8%20-6%2016%200%20q8%20-6%2016%200%27%2F%3E%3Cpath%20d%3D%27M868%20482%20q7%20-5%2014%200%20q7%20-5%2014%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27456%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27791%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20339%200%20360%20Q%20300%20313%20200%20354%20Q%20500%20332%20400%20359%20Q%20700%20265%20600%20329%20Q%20900%20337%20800%20331%20Q%201100%20281%201000%20318%20Q%201300%20332%201200%20330%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a2%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20428%200%20452%20Q%20360%20392%20240%20447%20Q%20600%20430%20480%20421%20Q%20840%20418%20720%20448%20Q%201080%20434%20960%20422%20Q%201320%20372%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b2%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20495%200%20520%20Q%20225%20498%20150%20504%20Q%20375%20503%20300%20507%20Q%20525%20465%20450%20517%20Q%20675%20500%20600%20516%20Q%20825%20492%20750%20513%20Q%20975%20508%20900%20512%20Q%201125%20470%201050%20505%20Q%201275%20508%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c2%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-02-README","title":"WinZip Mac Edition 12 12.0.7282 授权机制分析与授权服务程序","desc":"样本: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 字节目标: 逆向授权/注册机制, 并实现可签发合法注册码的 …","date":"2026-09-22","category":"技术笔记","tags":["授权算法","Mac平台"],"readMins":28,"chars":13551,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p2%29%27%2F%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.4%27%3E%3Cpath%20d%3D%27M840%20496%20q8%20-6%2016%200%20q8%20-6%2016%200%27%2F%3E%3Cpath%20d%3D%27M868%20482%20q7%20-5%2014%200%20q7%20-5%2014%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27456%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27791%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20339%200%20360%20Q%20300%20313%20200%20354%20Q%20500%20332%20400%20359%20Q%20700%20265%20600%20329%20Q%20900%20337%20800%20331%20Q%201100%20281%201000%20318%20Q%201300%20332%201200%20330%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a2%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20428%200%20452%20Q%20360%20392%20240%20447%20Q%20600%20430%20480%20421%20Q%20840%20418%20720%20448%20Q%201080%20434%20960%20422%20Q%201320%20372%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b2%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20495%200%20520%20Q%20225%20498%20150%20504%20Q%20375%20503%20300%20507%20Q%20525%20465%20450%20517%20Q%20675%20500%20600%20516%20Q%20825%20492%20750%20513%20Q%20975%20508%20900%20512%20Q%201125%20470%201050%20505%20Q%201275%20508%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c2%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-01-CodeRunner4.5_授权算法解剖与验证报告","title":"CodeRunner 4.5 授权机制解剖 · 算法定位与实现验证报告","desc":"| 核心魔数 | q = k·0x11D7B6F5 &gt;&gt;&gt; 40 ≡ k / 3673（k = n&gt;&gt;&gt;3，n = v1+1）r = n - q·0x72C…","date":"2026-09-19","category":"授权算法","tags":["授权算法","逆向分析","Android"],"readMins":51,"chars":24414,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p1%29%27%2F%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M279%20481%20v-34%27%2F%3E%3Cpath%20d%3D%27M263%20459%20q16%20-8%2032%200%27%2F%3E%3Cpath%20d%3D%27M257%20451%20q22%20-10%2044%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27576%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27816%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20326%200%20360%20Q%20300%20316%20200%20353%20Q%20500%20330%20400%20340%20Q%20700%20259%20600%20344%20Q%20900%20331%20800%20329%20Q%201100%20301%201000%20335%20Q%201300%20324%201200%20345%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a1%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20420%200%20452%20Q%20360%20382%20240%20446%20Q%20600%20437%20480%20431%20Q%20840%20362%20720%20434%20Q%201080%20436%20960%20426%20Q%201320%20419%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b1%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20500%200%20520%20Q%20225%20475%20150%20510%20Q%20375%20499%20300%20503%20Q%20525%20497%20450%20504%20Q%20675%20498%20600%20517%20Q%20825%20465%20750%20510%20Q%20975%20509%20900%20512%20Q%201125%20474%201050%20511%20Q%201275%20505%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c1%29%27%2F%3E%3C%2Fsvg%3E"}];</script>
+    <script>window.__POSTS=[{"slug":"p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记","title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","date":"2026-09-27","category":"Dev Environment","tags":["Win11","WSL2","Ubuntu24.04"],"readMins":7,"chars":3411,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239fa79a%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239fa79a%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23848c7e%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23848c7e%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c4%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23636a5e%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23636a5e%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p4%29%27%2F%3E%3Ccircle%20cx%3D%27237%27%20cy%3D%27117%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%234a5a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M602%20486%20v-52%27%2F%3E%3Cpath%20d%3D%27M616%20486%20v-42%27%2F%3E%3Cpath%20d%3D%27M592%20456%20q10%20-6%2020%20-2%27%2F%3E%3Cpath%20d%3D%27M608%20460%20q10%20-6%2020%20-2%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27237%27%20cy%3D%27117%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27515%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27740%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20329%200%20360%20Q%20300%20305%20200%20355%20Q%20500%20337%20400%20355%20Q%20700%20276%20600%20342%20Q%20900%20314%20800%20335%20Q%201100%20241%201000%20325%20Q%201300%20313%201200%20342%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a4%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20417%200%20452%20Q%20360%20412%20240%20450%20Q%20600%20416%20480%20432%20Q%20840%20409%20720%20445%20Q%201080%20428%20960%20446%20Q%201320%20396%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b4%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20503%200%20520%20Q%20225%20469%20150%20512%20Q%20375%20496%20300%20514%20Q%20525%20476%20450%20502%20Q%20675%20504%20600%20515%20Q%20825%20470%20750%20519%20Q%20975%20508%20900%20511%20Q%201125%20499%201050%20513%20Q%201275%20498%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c4%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-08-Bandizip_授权验证算法解剖报告","title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","date":"2026-09-24","category":"Licensing Algorithms","tags":["Licensing","Reverse Engineering","Android"],"readMins":61,"chars":29309,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p0%29%27%2F%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M398%20506%20q26%2012%2052%200%27%2F%3E%3Cpath%20d%3D%27M424%20506%20v-22%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27396%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27842%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20313%200%20360%20Q%20300%20242%20200%20352%20Q%20500%20328%20400%20321%20Q%20700%20254%20600%20359%20Q%20900%20325%20800%20327%20Q%201100%20243%201000%20353%20Q%201300%20316%201200%20319%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a0%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20411%200%20452%20Q%20360%20372%20240%20445%20Q%20600%20418%20480%20442%20Q%20840%20367%20720%20451%20Q%201080%20412%20960%20430%20Q%201320%20407%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b0%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20504%200%20520%20Q%20225%20489%20150%20516%20Q%20375%20494%20300%20500%20Q%20525%20491%20450%20511%20Q%20675%20495%20600%20518%20Q%20825%20475%20750%20508%20Q%20975%20509%20900%20513%20Q%201125%20479%201050%20517%20Q%201275%20502%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c0%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-03-Safengine_验证服务器解剖报告","title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","date":"2026-09-24","category":"Reverse Engineering","tags":["Reverse Engineering","Server"],"readMins":42,"chars":20200,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23a2a0ab%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a2a0ab%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2385838d%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2385838d%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c3%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2364626b%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2364626b%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p3%29%27%2F%3E%3Ccircle%20cx%3D%27185%27%20cy%3D%27149%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M701%20471%20h40%27%2F%3E%3Cpath%20d%3D%27M707%20455%20h28%27%2F%3E%3Cpath%20d%3D%27M697%20455%20l24%20-16%20l24%2016%27%2F%3E%3Cpath%20d%3D%27M711%20471%20v-16%20M731%20471%20v-16%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27185%27%20cy%3D%27149%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27336%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27766%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20316%200%20360%20Q%20300%20309%20200%20354%20Q%20500%20334%20400%20336%20Q%20700%20270%20600%20357%20Q%20900%20308%20800%20333%20Q%201100%20261%201000%20343%20Q%201300%20340%201200%20357%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a3%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20436%200%20452%20Q%20360%20402%20240%20448%20Q%20600%20423%20480%20443%20Q%20840%20414%20720%20430%20Q%201080%20431%20960%20450%20Q%201320%20384%201200%20421%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b3%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20507%200%20520%20Q%20225%20483%20150%20518%20Q%20375%20508%20300%20510%20Q%20525%20470%20450%20509%20Q%20675%20502%20600%20516%20Q%20825%20481%20750%20516%20Q%20975%20508%20900%20511%20Q%201125%20466%201050%20519%20Q%201275%20495%201200%20505%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c3%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-09-ZY影视","title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","date":"2026-09-24","category":"Tech Notes","tags":["Android"],"readMins":107,"chars":51208,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2398a6ad%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2398a6ad%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c8a91%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c8a91%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c5%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b6970%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b6970%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p5%29%27%2F%3E%3Ccircle%20cx%3D%27289%27%20cy%3D%2785%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%236f8b8a%27%20stroke-opacity%3D%27.45%27%20fill%3D%27none%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M483%20431%20q4%2034%20-2%2070%27%2F%3E%3Cpath%20d%3D%27M495%20437%20q3%2030%20-2%2064%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27289%27%20cy%3D%2785%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27395%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27715%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20307%200%20360%20Q%20300%20301%20200%20356%20Q%20500%20339%20400%20332%20Q%20700%20281%20600%20327%20Q%20900%20319%20800%20337%20Q%201100%20299%201000%20350%20Q%201300%20321%201200%20327%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a5%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20425%200%20452%20Q%20360%20362%20240%20451%20Q%20600%20435%20480%20422%20Q%20840%20405%20720%20427%20Q%201080%20425%20960%20442%20Q%201320%20408%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b5%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20498%200%20520%20Q%20225%20492%20150%20506%20Q%20375%20500%20300%20517%20Q%20525%20482%20450%20515%20Q%20675%20506%20600%20514%20Q%20825%20497%20750%20501%20Q%20975%20508%20900%20510%20Q%201125%20494%201050%20507%20Q%201275%20501%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c5%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-04-奥维VIP_去更新_完整补丁文档","title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","date":"2026-09-24","category":"Patch Mods","tags":["Patch Mods","Android"],"readMins":27,"chars":12794,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23a49f96%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a49f96%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2387837b%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2387837b%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c6%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2366625b%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2366625b%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p6%29%27%2F%3E%3Ccircle%20cx%3D%27341%27%20cy%3D%27144%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Ccircle%20cx%3D%27364%27%20cy%3D%27476%27%20r%3D%2726%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27575%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27989%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20319%200%20360%20Q%20300%20297%20200%20357%20Q%20500%20341%20400%20351%20Q%20700%20287%20600%20355%20Q%20900%20325%20800%20339%20Q%201100%20278%201000%20332%20Q%201300%20328%201200%20353%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a6%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20434%200%20452%20Q%20360%20372%20240%20420%20Q%20600%20428%20480%20444%20Q%20840%20401%20720%20441%20Q%201080%20422%20960%20438%20Q%201320%20361%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b6%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20511%200%20520%20Q%20225%20478%20150%20500%20Q%20375%20505%20300%20500%20Q%20525%20488%20450%20507%20Q%20675%20508%20600%20514%20Q%20825%20486%20750%20504%20Q%20975%20507%20900%20510%20Q%201125%20490%201050%20501%20Q%201275%20504%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c6%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-05-激活算法解析日志","title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","date":"2026-09-24","category":"Licensing Algorithms","tags":["Licensing","Reverse Engineering","Android"],"readMins":40,"chars":19341,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%238fa3a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2375918f%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c0%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2352706f%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p0%29%27%2F%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M398%20506%20q26%2012%2052%200%27%2F%3E%3Cpath%20d%3D%27M424%20506%20v-22%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27869%27%20cy%3D%27154%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27396%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27842%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20313%200%20360%20Q%20300%20242%20200%20352%20Q%20500%20328%20400%20321%20Q%20700%20254%20600%20359%20Q%20900%20325%20800%20327%20Q%201100%20243%201000%20353%20Q%201300%20316%201200%20319%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a0%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20411%200%20452%20Q%20360%20372%20240%20445%20Q%20600%20418%20480%20442%20Q%20840%20367%20720%20451%20Q%201080%20412%20960%20430%20Q%201320%20407%201200%20429%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b0%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20504%200%20520%20Q%20225%20489%20150%20516%20Q%20375%20494%20300%20500%20Q%20525%20491%20450%20511%20Q%20675%20495%20600%20518%20Q%20825%20475%20750%20508%20Q%20975%20509%20900%20513%20Q%201125%20479%201050%20517%20Q%201275%20502%201200%20510%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c0%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-06-红果短剧_去更新_完整解剖文档","title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","date":"2026-09-24","category":"Patch Mods","tags":["Patch Mods","Reverse Engineering","Android"],"readMins":67,"chars":31946,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p1%29%27%2F%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M279%20481%20v-34%27%2F%3E%3Cpath%20d%3D%27M263%20459%20q16%20-8%2032%200%27%2F%3E%3Cpath%20d%3D%27M257%20451%20q22%20-10%2044%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27576%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27816%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20326%200%20360%20Q%20300%20316%20200%20353%20Q%20500%20330%20400%20340%20Q%20700%20259%20600%20344%20Q%20900%20331%20800%20329%20Q%201100%20301%201000%20335%20Q%201300%20324%201200%20345%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a1%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20420%200%20452%20Q%20360%20382%20240%20446%20Q%20600%20437%20480%20431%20Q%20840%20362%20720%20434%20Q%201080%20436%20960%20426%20Q%201320%20419%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b1%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20500%200%20520%20Q%20225%20475%20150%20510%20Q%20375%20499%20300%20503%20Q%20525%20497%20450%20504%20Q%20675%20498%20600%20517%20Q%20825%20465%20750%20510%20Q%20975%20509%20900%20512%20Q%201125%20474%201050%20511%20Q%201275%20505%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c1%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-07-解剖报告_26.0.0","title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","date":"2026-09-24","category":"Reverse Engineering","tags":["Patch Mods","Reverse Engineering","Android"],"readMins":29,"chars":13826,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p2%29%27%2F%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.4%27%3E%3Cpath%20d%3D%27M840%20496%20q8%20-6%2016%200%20q8%20-6%2016%200%27%2F%3E%3Cpath%20d%3D%27M868%20482%20q7%20-5%2014%200%20q7%20-5%2014%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27456%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27791%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20339%200%20360%20Q%20300%20313%20200%20354%20Q%20500%20332%20400%20359%20Q%20700%20265%20600%20329%20Q%20900%20337%20800%20331%20Q%201100%20281%201000%20318%20Q%201300%20332%201200%20330%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a2%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20428%200%20452%20Q%20360%20392%20240%20447%20Q%20600%20430%20480%20421%20Q%20840%20418%20720%20448%20Q%201080%20434%20960%20422%20Q%201320%20372%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b2%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20495%200%20520%20Q%20225%20498%20150%20504%20Q%20375%20503%20300%20507%20Q%20525%20465%20450%20517%20Q%20675%20500%20600%20516%20Q%20825%20492%20750%20513%20Q%20975%20508%20900%20512%20Q%201125%20470%201050%20505%20Q%201275%20508%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c2%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-02-README","title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","date":"2026-09-22","category":"Tech Notes","tags":["Licensing","macOS"],"readMins":28,"chars":13551,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2393a79b%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237c9186%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c2%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235b7168%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p2%29%27%2F%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.5%27%20fill%3D%27none%27%20stroke-width%3D%271.4%27%3E%3Cpath%20d%3D%27M840%20496%20q8%20-6%2016%200%20q8%20-6%2016%200%27%2F%3E%3Cpath%20d%3D%27M868%20482%20q7%20-5%2014%200%20q7%20-5%2014%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27973%27%20cy%3D%2790%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27456%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27791%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20339%200%20360%20Q%20300%20313%20200%20354%20Q%20500%20332%20400%20359%20Q%20700%20265%20600%20329%20Q%20900%20337%20800%20331%20Q%201100%20281%201000%20318%20Q%201300%20332%201200%20330%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a2%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20428%200%20452%20Q%20360%20392%20240%20447%20Q%20600%20430%20480%20421%20Q%20840%20418%20720%20448%20Q%201080%20434%20960%20422%20Q%201320%20372%201200%20445%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b2%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20495%200%20520%20Q%20225%20498%20150%20504%20Q%20375%20503%20300%20507%20Q%20525%20465%20450%20517%20Q%20675%20500%20600%20516%20Q%20825%20492%20750%20513%20Q%20975%20508%20900%20512%20Q%201125%20470%201050%20505%20Q%201275%20508%201200%20500%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c2%29%27%2F%3E%3C%2Fsvg%3E"},{"slug":"p-01-CodeRunner4.5_授权算法解剖与验证报告","title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","desc":"| Core magic number | q = k·0x11D7B6F5 &gt;&gt;&gt; 40 ≡ k / 3673 (k = n&gt;&gt;&gt;3, n = v1+1) r = n - q·0x72C…","date":"2026-09-19","category":"Licensing Algorithms","tags":["Licensing","Reverse Engineering","Android"],"readMins":51,"chars":24414,"cover":"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f8faf9%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23eef2f1%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27a1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.80%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239aa0a6%27%20stop-opacity%3D%27.06%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27b1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.74%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%237d8288%27%20stop-opacity%3D%27.05%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27c1%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.68%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235c6165%27%20stop-opacity%3D%27.04%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27url%28%23p1%29%27%2F%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%27120%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.5%27%2F%3E%3Cg%20stroke%3D%27%233f4a4a%27%20stroke-opacity%3D%27.55%27%20fill%3D%27none%27%20stroke-width%3D%271.6%27%3E%3Cpath%20d%3D%27M279%20481%20v-34%27%2F%3E%3Cpath%20d%3D%27M263%20459%20q16%20-8%2032%200%27%2F%3E%3Cpath%20d%3D%27M257%20451%20q22%20-10%2044%200%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27921%27%20cy%3D%27122%27%20r%3D%2730%27%20fill%3D%27%23fdfcf7%27%20opacity%3D%27.85%27%2F%3E%3Cg%20fill%3D%27%23ffffff%27%20opacity%3D%27.62%27%3E%3Cellipse%20cx%3D%27576%27%20cy%3D%27330%27%20rx%3D%27300%27%20ry%3D%2716%27%2F%3E%3Cellipse%20cx%3D%27816%27%20cy%3D%27288%27%20rx%3D%27240%27%20ry%3D%2713%27%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%27M0%20360%20Q%200%20326%200%20360%20Q%20300%20316%20200%20353%20Q%20500%20330%20400%20340%20Q%20700%20259%20600%20344%20Q%20900%20331%20800%20329%20Q%201100%20301%201000%20335%20Q%201300%20324%201200%20345%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23a1%29%27%2F%3E%3Cpath%20d%3D%27M0%20452%20Q%200%20420%200%20452%20Q%20360%20382%20240%20446%20Q%20600%20437%20480%20431%20Q%20840%20362%20720%20434%20Q%201080%20436%20960%20426%20Q%201320%20419%201200%20437%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23b1%29%27%2F%3E%3Cpath%20d%3D%27M0%20520%20Q%200%20500%200%20520%20Q%20225%20475%20150%20510%20Q%20375%20499%20300%20503%20Q%20525%20497%20450%20504%20Q%20675%20498%20600%20517%20Q%20825%20465%20750%20510%20Q%20975%20509%20900%20512%20Q%201125%20474%201050%20511%20Q%201275%20505%201200%20515%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27url%28%23c1%29%27%2F%3E%3C%2Fsvg%3E"}];</script>
 <link rel="stylesheet" href="./assets/terminal.css">
 </head>
 <body data-depth="0">
@@ -1077,72 +1077,72 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="./index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="./index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle theme">Light</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Close">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="./index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="./tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="./categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="./archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="./about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="./contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="./friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="./index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="./tags.html?v=muimg3a0"><i class="ch">T</i><span class="lb">Tags</span></a>
+    <a href="./categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="./archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="./about.html?v=muimg3a0"><i class="ch">A</i><span class="lb">About</span></a>
+    <a href="./contact.html?v=muimg3a0"><i class="ch">G</i><span class="lb">Guestbook</span></a>
+    <a href="./friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">G</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
   </div>
 </aside>
 <main class="container page-main" id="main">
-  <div class="page-head"><h1>友情链接</h1><p class="tip">欢迎交换友链，在留言板留下你的站点即可</p></div>
+  <div class="page-head"><h1>Friends</h1><p class="tip">Happy to swap links — just leave your site in the guestbook</p></div>
   <div class="wall">
     <a class="wall-item" href="https://github.com/JM-919" target="_blank" rel="noopener"><span>GitHub · JM-919</span></a>
     <a class="wall-item" href="https://pages.github.com/" target="_blank" rel="noopener"><span>GitHub Pages</span></a>
-    <a class="wall-item" href="https://github.com/JM-919#友链" target="_blank" rel="noopener"><span>你的站点（待添加）</span></a>
+    <a class="wall-item" href="https://github.com/JM-919#友链" target="_blank" rel="noopener"><span>Your site (coming soon)</span></a>
   </div>
 </main>
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>Page views <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Type keywords, e.g. licensing / patch / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Type keywords to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script>/* */
+/* */
+/* */
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+/* */
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+/* */
+/* */
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1188,7 +1188,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+/* */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1295,7 +1295,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+/* */
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1304,15 +1304,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','N'],
+    'Security Research': ['#f0ebe1','#e4ddce','S']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+  /* */
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1330,7 +1330,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+  /* */
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1344,18 +1344,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+  /* */
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+  /* */
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1370,11 +1370,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+  /* */
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+  /* */
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1385,7 +1385,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1404,8 +1404,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          '　<a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1418,7 +1418,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1429,8 +1429,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' chars</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1439,27 +1439,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+  /* */
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts · newest first';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+  /* */
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1481,7 +1481,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+  /* */
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1492,7 +1492,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Type keywords to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1507,11 +1507,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Type keywords to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1519,29 +1519,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+  /* */
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+/* */
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+  /* */
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1549,10 +1549,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);   /* */
   })();
 
-  /* ---- 在线留言 ---- */
+  /* */
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1567,7 +1567,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+  /* */
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1579,11 +1579,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet — be the first</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1595,7 +1595,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+  /* */
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>

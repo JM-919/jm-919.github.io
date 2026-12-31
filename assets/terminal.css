@@ -1,4 +1,4 @@
-/* ZY驿站 · terminal theme overlay
+/* Nothing · terminal theme overlay
    Loaded after the inline theme on every page; restyles the existing DOM
    without touching article content. Companion: assets/terminal.js */
 :root{
@@ -116,7 +116,7 @@ main.container{box-sizing:border-box}
   font-family:var(--t-mono)!important;font-size:14px!important;color:var(--t-body)!important;
   min-height:1.8em;margin:0 0 28px!important;word-break:break-all;
 }
-.typed-wrap::before{content:"zy@felixdsh2:~$ ";color:var(--t-lime)}
+.typed-wrap::before{content:"alex@felixdsh2:~$ ";color:var(--t-lime)}
 .typed-cursor{background:var(--t-lime)!important;width:8px!important}
 .banner-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start!important}
 .btn-round,html[data-theme="dark"] .btn-round{
@@ -360,7 +360,7 @@ main.container{box-sizing:border-box}
 .term-shell-out{padding:16px 16px 6px;max-height:420px;overflow-y:auto;color:var(--t-body)}
 .term-shell-out .ln{white-space:pre-wrap;word-break:break-word}
 .term-shell-out .cmd{color:var(--t-fg)}
-.term-shell-out .cmd::before{content:"zy@felixdsh2:~$ ";color:var(--t-lime)}
+.term-shell-out .cmd::before{content:"alex@felixdsh2:~$ ";color:var(--t-lime)}
 .term-shell-out .dim{color:var(--t-dim)}
 .term-shell-out .lime{color:var(--t-lime)}
 .term-shell-out .coral{color:var(--t-coral)}
@@ -464,3 +464,150 @@ a.tl-title,.tl-title a{color:var(--t-fg)!important}
 a.tl-title:hover,.tl-title a:hover{color:var(--t-lime)!important}
 
 /* rebuild trigger 2026-12-31 */
+
+/* ================= v2 polish ================= */
+:root{--t-bg:#090A07;--t-panel:#101208;--t-panel2:#15180E;--t-line:#262B1E;--t-line2:#39402C}
+body{letter-spacing:.01em}
+:focus-visible{outline:1px solid var(--t-lime);outline-offset:2px}
+
+/* header: brand left, nav truly centered (hexbin), status right */
+.site-header{height:54px!important}
+@media(min-width:861px){
+  .term-nav{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+  .term-clock{margin-left:auto}
+}
+.term-nav a{position:relative;padding:7px 12px}
+.term-nav a.on{color:var(--t-lime)}
+.term-nav a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:1px;background:var(--t-lime)}
+.menu-btn{width:34px;height:34px;display:grid;place-items:center;border:1px solid transparent;border-radius:4px}
+.menu-btn:hover{border-color:var(--t-line)}
+.header-icons a{width:34px;height:34px;display:grid;place-items:center}
+
+/* ---------- sidebar: full terminal, kill paper/seal theme ---------- */
+.sidebar,html[data-theme="dark"] .sidebar,html[data-theme="light"] .sidebar{
+  width:262px!important;background:#0C0E09!important;background-image:none!important;
+  border-right:1px solid var(--t-line)!important;box-shadow:24px 0 60px rgba(0,0,0,.5)!important;
+  color:var(--t-body)!important;font-family:var(--t-mono)!important;
+  scrollbar-width:thin;scrollbar-color:#333927 transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar-mask,html[data-theme] .sidebar-mask{background:rgba(4,5,3,.72)!important;backdrop-filter:blur(3px)}
+.sidebar-close{
+  top:14px!important;right:14px!important;width:30px!important;height:30px!important;
+  display:grid!important;place-items:center;color:var(--t-muted)!important;
+  border:1px solid var(--t-line)!important;border-radius:4px!important;
+  font-family:var(--t-mono);font-size:15px!important;background:transparent!important;
+}
+.sidebar-close:hover{color:var(--t-lime)!important;border-color:var(--t-line2)!important;background:var(--t-panel2)!important}
+.sidebar-profile,html[data-theme] .sidebar-profile{
+  background:transparent!important;background-image:none!important;text-align:left!important;
+  padding:30px 22px 20px!important;border-bottom:1px solid var(--t-line)!important;
+}
+.sidebar-profile::before{
+  content:"alex@felixdsh2:~$ whoami";display:block;font-family:var(--t-mono);
+  font-size:11px;color:var(--t-dim);letter-spacing:.04em;margin-bottom:16px;
+}
+.sidebar-profile .seal,.sidebar-profile .cloud-rule,.sidebar-foot .cloud-rule{display:none!important}
+.sidebar-profile h3,html[data-theme] .sidebar-profile h3{
+  font-family:var(--t-mono)!important;font-size:19px!important;font-weight:700!important;
+  letter-spacing:.02em!important;text-indent:0!important;color:var(--t-fg)!important;margin:0 0 7px!important;
+}
+.sidebar-profile h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--t-lime);margin-right:10px;vertical-align:2px}
+.sidebar-profile p,html[data-theme] .sidebar-profile p{
+  font-family:var(--t-mono)!important;font-size:11.5px!important;letter-spacing:.06em!important;
+  color:var(--t-muted)!important;margin:0!important;line-height:1.7;
+}
+.sidebar-menu{padding:14px 12px 8px!important}
+.sidebar-menu::before{
+  content:"// NAVIGATION";display:block;padding:2px 10px 12px;
+  font-size:10.5px;letter-spacing:.24em;color:var(--t-dim);
+}
+.sidebar-menu a,html[data-theme] .sidebar-menu a{
+  display:flex!important;align-items:center;gap:12px!important;
+  padding:11px 10px!important;margin:0 0 2px;border:1px solid transparent!important;
+  border-left:2px solid transparent!important;border-bottom:1px solid transparent!important;
+  border-radius:4px!important;background:transparent!important;box-shadow:none!important;
+  color:var(--t-body)!important;font-family:var(--t-mono)!important;font-size:13.5px!important;
+  font-weight:400!important;letter-spacing:.05em!important;opacity:1!important;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.sidebar-menu a .ch,html[data-theme] .sidebar-menu a .ch{
+  width:24px!important;height:auto!important;flex:0 0 24px!important;display:block!important;
+  font-family:var(--t-mono)!important;font-style:normal;font-size:11px!important;font-weight:400!important;
+  color:var(--t-dim)!important;background:none!important;border:none!important;border-radius:0!important;
+  transform:none!important;opacity:1!important;text-align:left;
+}
+.sidebar-menu a .lb{flex:1}
+.sidebar-menu a .path{font-size:10.5px;color:var(--t-dim);letter-spacing:0}
+.sidebar-menu a:hover,html[data-theme] .sidebar-menu a:hover{
+  background:var(--t-panel2)!important;color:var(--t-fg)!important;padding-left:10px!important;
+  border-left-color:var(--t-line2)!important;
+}
+.sidebar-menu a:hover .ch{color:var(--t-lime)!important;background:none!important}
+.sidebar-menu a.active,html[data-theme] .sidebar-menu a.active{
+  background:rgba(215,246,81,.07)!important;color:var(--t-lime)!important;
+  border-color:rgba(215,246,81,.22)!important;border-left:2px solid var(--t-lime)!important;
+}
+.sidebar-menu a.active .ch{color:var(--t-lime)!important;background:none!important}
+.sidebar-menu a.active .path{color:rgba(215,246,81,.55)}
+.sidebar-foot{padding:16px 22px 26px!important;text-align:left!important;border-top:1px solid var(--t-line);margin:10px 12px 0}
+.sidebar-foot .term-side-status{font-family:var(--t-mono);font-size:11px;color:var(--t-dim);line-height:2;letter-spacing:.05em}
+.sidebar-foot .term-side-status b{color:var(--t-lime);font-weight:400}
+.sidebar-foot p{color:var(--t-dim)!important;font-family:var(--t-mono);font-size:11px}
+/* fixed-side desktop: align offsets to 262px sidebar */
+body.fixed-side .sidebar{transform:none!important;box-shadow:none!important}
+body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,
+body.fixed-side .banner,body.fixed-side .term-ticker,body.fixed-side .term-shell-wrap{margin-left:262px!important}
+body.fixed-side .banner-inner{margin-left:auto!important}
+body.fixed-side .sidebar-close{display:none!important}
+body.fixed-side .menu-btn{display:none!important}
+@media(max-width:900px){body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,
+  body.fixed-side .banner,body.fixed-side .term-ticker,body.fixed-side .term-shell-wrap{margin-left:0!important}}
+
+/* ---------- hero rhythm ---------- */
+.banner{padding-top:122px!important}
+.banner-inner{gap:56px;padding-bottom:52px!important}
+.term-eyebrow{margin-bottom:22px}
+.banner-inner h1{font-size:clamp(46px,6.4vw,72px)!important}
+.typed-wrap{font-size:13.5px!important;margin-bottom:32px!important}
+.btn-round{border-radius:3px!important;padding:11px 22px!important}
+.term-panel{border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.term-panel-head,.term-shell-head{background:rgba(255,255,255,.015)}
+.term-ticker{padding:11px 0;color:#565D45}
+
+/* ---------- list refinement ---------- */
+.term-sec-head{margin:52px 0 20px;font-size:12.5px}
+.cat-pill,.tag-pill{border-radius:3px!important}
+.post-list{border-radius:4px}
+.post-card{transition:background .15s,box-shadow .15s}
+.post-card:hover{box-shadow:inset 2px 0 0 var(--t-lime)}
+.post-card .card-body{padding:22px 26px 20px 68px!important}
+.term-idx{left:26px;top:26px}
+.post-card h2{font-size:17.5px!important;letter-spacing:.01em}
+.excerpt{font-size:13.5px!important;color:#9AA184!important}
+.card-meta{gap:8px 18px}
+.card-tags{margin-top:13px}
+
+/* ---------- footer / search / misc remnants ---------- */
+.foot-rule,.cover-grad,.hero-card{display:none!important}
+.site-footer{margin-top:72px}
+.search-modal{backdrop-filter:blur(4px)}
+.search-box{border-radius:4px!important;box-shadow:0 24px 70px rgba(0,0,0,.55)!important}
+.sr-item{padding:13px 16px!important}
+.to-top{width:38px;height:38px;border-radius:4px!important;font-family:var(--t-mono)}
+.progress{top:54px!important}
+.cat-badge{display:none!important}
+.comments .ut-box{border-radius:4px}
+.pn-item{border-radius:4px!important;transition:border-color .15s,background .15s}
+.pn-item:hover{background:var(--t-panel2)!important}
+.term-shell{border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.wall .wall-item,.about-card,.panel-card,.msg-item{border-radius:4px!important}
+@media(max-width:640px){
+  .sidebar{width:min(84vw,300px)!important}
+  .banner-inner{gap:36px}
+  .post-card .card-body{padding:19px 18px 17px!important}
+}
+.term-clock{margin-left:auto}
+.header-icons{margin-left:8px}
+.sidebar-menu a{padding:10px!important}

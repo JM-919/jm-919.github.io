@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Win11 + WSL2 + Ubuntu 24.04：DeepSeek Harness 插件折腾记 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>/* Alex · classic ink-wash theme */
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+/* Flowing-light canvas: follows mouse / touch globally */
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+/* ================= VARIABLE FALLBACK (theme-layer fallback, do not delete) ================= */
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+/* ==================== Theme layer (layout / components) ==================== */
+/* ================= Nothing · theme layer (layout / components) ================= */
 
-/* ---------- 顶部导航 ---------- */
+/* ---------- Top navigation ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+/* ---------- Sidebar ---------- */
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+/* ---------- Home banner ---------- */
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+/* ---------- Main container ---------- */
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+/* ---------- Category strip ---------- */
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+/* ---------- Post cards ---------- */
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+/* ---------- Archive timeline ---------- */
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+/* ---------- Tag / category wall ---------- */
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+/* ---------- About / guestbook ---------- */
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+/* ---------- Footer ---------- */
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+/* ---------- Search modal ---------- */
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+/* ---------- Back to top ---------- */
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+/* ---------- Article body typography ---------- */
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+/* ---------- Fixed sidebar on desktop ---------- */
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+/* ---------- Very short screens (<680px tall): tighten one more notch ---------- */
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+/* ---------- Compact mode for home card list ---------- */
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+/* ================= Size tiers: compact on mobile first, roomier on desktop ================= */
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+/* ---------- Filter notice bar ---------- */
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+/* ---------- Gradient covers (stand in for images, avoids broken images) ---------- */
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+/* ---------- Background canvas must leave the document flow (otherwise it stretches a full blank screen) ---------- */
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+/* ==================== Classic ink-wash theme layer (overrides, do not delete) ==================== */
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+/* Top bar: rice paper + hairline */
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+/* Banner: ink-wash distant mountains */
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+/* Categories/tags: thin outline, vermilion when selected */
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+/* Cards: rice paper */
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+/* Archive timeline: ink dots + thin line */
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+/* Filter bar */
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+/* Search modal: rice paper */
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+/* Sidebar: scroll */
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+/* Footer: plain paper + vermilion dot */
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+/* Back to top */
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+/* Body: rice-paper typography + ink-wash headings */
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+/* Code blocks: pale ink */
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+/* Progress bar: a thin vermilion line */
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+/* About / guestbook cards */
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+/* ==================== Long-text overflow guard (key fix) ==================== */
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+/* ---------- Effects toggle (canvas hidden when off) ---------- */
+/* Fallback: cover/card image areas always fill, never squeezed by aspect-ratio */
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+/* ==================== Wuxia ink-wash additions ==================== */
+/* Vermilion seal */
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+/* Brush-stroke divider */
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+/* Top-bar icons: monochrome lines + text glyphs */
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+/* Sidebar: plain paper + seal, no colour gradients */
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+/* Banner: centred seal + three monochrome icons in flow */
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+/* Separators and notes for body and footer */
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+/* Vermilion dot on article title */
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+/* Category badge: square corners, ink background */
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+/* Brush stroke under the main title */
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+/* ==================== Xianxia layer (sea of clouds · immortal mountains · gold tracing) ==================== */
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+/* Cloud-pattern divider (ruyi motif) */
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+/* Gold-traced hairline */
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+/* Jade-plaque cards */
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+/* Links and accents: teal / gold tracing */
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+/* Night scene: ink night + pale gold */
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+/* Cloud-and-mist easing */
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+/* ==================== Sidebar redo (xianxia scroll) ==================== */
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+/* Menu: single seal-script-style glyph + ink text */
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+/* ==================== Cover and icon polish + online guestbook ==================== */
+/* Cover: silk rubbing -- inner gold frame + cloud-pattern ground + pale-ink glyph + small vermilion seal */
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+/* Meta mini-icons */
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+/* Online guestbook */
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+/* Snow always on: clear the old off rules */
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+/* ==================== Ink-wash landscape cover / preview image ==================== */
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+/* Preview image at top of article page */
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+/* ==================== Dark-mode contrast fixes (filled in after audit) ==================== */
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+/* ==================== Dark-mode "fuse" (written last, !important to guarantee it applies) ==================== */
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+/* ==================== Final style: steady and substantial · grand and elegant ==================== */
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+/* Dark mirror (keeps high contrast) */
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+/* ==================== Final version: steady and substantial · grand and elegant (strong overrides, applies last) ==================== */
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+/* ==================== Card cover: twin swords (tips facing) ==================== */
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+/* ==================== Unified top-bar colours (brand / seal / icons on one scale) ==================== */
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+/* Same colour scale at sidebar top */
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+/* ==================== Article figures: .post-figure (image + caption) ==================== */
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1077,31 +1077,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle theme">☀</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Collapse">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="../index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="../tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="../categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="../archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="../about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="../contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="../friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="../index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="../tags.html?v=muimg3a0"><i class="ch">#</i><span class="lb">Tags</span></a>
+    <a href="../categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="../archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="../about.html?v=muimg3a0"><i class="ch">@</i><span class="lb">About</span></a>
+    <a href="../contact.html?v=muimg3a0"><i class="ch">✎</i><span class="lb">Guestbook</span></a>
+    <a href="../friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">G</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
@@ -1110,83 +1110,83 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <main>
   <div class="post-cover" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27%23f7f4ec%27%2F%3E%3Cpath%20d%3D%27M0%20470%20C%20180%20420%20320%20460%20470%20424%20C%20620%20388%20780%20448%20940%20420%20C%201060%20400%201140%20424%201200%20412%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27%238fa3a6%27%20fill-opacity%3D%27.14%27%2F%3E%3Crect%20x%3D%27376%27%20y%3D%2776%27%20width%3D%27448%27%20height%3D%27448%27%20fill%3D%27%23e8d9b6%27%20stroke%3D%27%23b08d57%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M402%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20102H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M424%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20124H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M446%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20146H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M468%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20168H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M490%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20190H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M512%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20212H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M534%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20234H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M556%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20256H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M578%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20278H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M600%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20300H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M622%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20322H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M644%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20344H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M666%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20366H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M688%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20388H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M710%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20410H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M732%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20432H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M754%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20454H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M776%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20476H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M798%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20498H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27556%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27553%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27256%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27252.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27234%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27531%27%20cy%3D%27230.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27465%27%20cy%3D%27164.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Crect%20x%3D%271080%27%20y%3D%27470%27%20width%3D%2752%27%20height%3D%2752%27%20fill%3D%27%239d2933%27%20opacity%3D%27.9%27%2F%3E%3Crect%20x%3D%271084%27%20y%3D%27474%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27%23f8f5ef%27%20stroke-opacity%3D%27.5%27%2F%3E%3C%2Fsvg%3E)"></div>
   <div class="post-header">
-    <h1>Win11 + WSL2 + Ubuntu 24.04：DeepSeek Harness 插件折腾记</h1>
+    <h1>Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins</h1>
     <div class="post-meta">
-      <span>作者 ZY</span><i>·</i>
+      <span>By Alex</span><i>·</i>
       <span>2026-09-27</span><i>·</i>
-      <span>开发环境</span><i>·</i>
-      <span>3411 字</span><i>·</i>
-      <span>约 7 分钟</span>
+      <span>Dev Environment</span><i>·</i>
+      <span>3,411 chars</span><i>·</i>
+      <span>7 min read</span>
     </div>
     <div class="post-tags"><a class="tag-pill" href="../index.html?tag=Win11&v=muimg3a0">#Win11</a><a class="tag-pill" href="../index.html?tag=WSL2&v=muimg3a0">#WSL2</a><a class="tag-pill" href="../index.html?tag=Ubuntu24.04&v=muimg3a0">#Ubuntu24.04</a></div>
   </div>
   <div class="post-wrap">
     <article class="article-body">
-<blockquote>省流：Win11 负责日常，WSL2 + Ubuntu 24.04 负责跑服务，VS2022 社区版 + VSCode + Python 环境已经全部配好。插件折腾的坑，主要集中在 PowerShell、Node/npm、路径不一致和安装后不生效这几件事上。</blockquote>
-<h2>一、环境矩阵</h2>
-<div class="table-wrap"><table><thead><tr><th>项目</th><th>配置</th></tr></thead><tbody><tr><td>主机系统</td><td>Windows 11</td></tr><tr><td>虚拟化环境</td><td>WSL2</td></tr><tr><td>Linux 发行版</td><td>Ubuntu 24.04</td></tr><tr><td>Windows 端 IDE</td><td>VS2022 社区版、VS Code</td></tr><tr><td>Linux/远程 IDE</td><td>VS Code + Remote WSL / SSH</td></tr><tr><td>Python 环境</td><td>本机与 Ubuntu 远程环境均已配置完成</td></tr><tr><td>主要用途</td><td>Win11 跑日常任务，Ubuntu 跑服务</td></tr><tr><td>插件环境</td><td>DeepSeek Harness 桌面版插件折腾记录</td></tr></tbody></table></div>
-<p>一句话概括：</p>
-<blockquote>Windows 负责生活，Ubuntu 负责干活，插件负责让人怀疑人生。</blockquote>
+<blockquote>TL;DR: Win11 handles daily use, WSL2 + Ubuntu 24.04 runs the services, and VS2022 Community + VS Code + the Python environment are all set up. The plugin pitfalls mainly come down to PowerShell, Node/npm, path mismatches, and plugins not taking effect after installation.</blockquote>
+<h2>1. Environment Matrix</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Setup</th></tr></thead><tbody><tr><td>Host OS</td><td>Windows 11</td></tr><tr><td>Virtualisation</td><td>WSL2</td></tr><tr><td>Linux distribution</td><td>Ubuntu 24.04</td></tr><tr><td>Windows-side IDEs</td><td>VS2022 Community, VS Code</td></tr><tr><td>Linux / remote IDE</td><td>VS Code + Remote WSL / SSH</td></tr><tr><td>Python environment</td><td>Configured both locally and in the remote Ubuntu environment</td></tr><tr><td>Main use</td><td>Win11 for everyday tasks, Ubuntu for running services</td></tr><tr><td>Plugin environment</td><td>Notes on tinkering with DeepSeek Harness desktop plugins</td></tr></tbody></table></div>
+<p>In one sentence:</p>
+<blockquote>Windows handles life, Ubuntu does the work, and the plugins make you question your life choices.</blockquote>
 <hr>
-<h2>二、为什么是 Win11 + WSL2 + Ubuntu 24.04</h2>
-<p>这套组合的好处很明显：</p>
-<ul><li><strong>Win11</strong>：办公、聊天、浏览器、日常软件最方便。</li><li><strong>WSL2 + Ubuntu 24.04</strong>：跑服务、写脚本、配 Python 环境更接近 Linux 生产环境。</li><li><strong>VS2022 社区版</strong>：Windows 端开发、调试、C++/C# 项目更方便。</li><li><strong>VS Code</strong>：连接 WSL / SSH，远程写 Python、改配置、跑服务很顺手。</li><li><strong>Python env</strong>：本机与 Ubuntu 两边都配置完成，避免"本机跑得通、远程跑不通"的尴尬。</li></ul>
-<p>这套环境本身不折腾，折腾的是插件依赖、路径和玄学生效。</p>
+<h2>2. Why Win11 + WSL2 + Ubuntu 24.04</h2>
+<p>The benefits of this combination are obvious:</p>
+<ul><li><strong>Win11</strong>: the most convenient option for office work, chat, the browser, and everyday software.</li><li><strong>WSL2 + Ubuntu 24.04</strong>: running services, writing scripts, and setting up Python environments is closer to a Linux production environment.</li><li><strong>VS2022 Community</strong>: more convenient for Windows-side development, debugging, and C++/C# projects.</li><li><strong>VS Code</strong>: connects to WSL / SSH, making it smooth to write Python remotely, edit configs, and run services.</li><li><strong>Python env</strong>: configured on both the local machine and Ubuntu, avoiding the embarrassment of "works locally, breaks remotely".</li></ul>
+<p>The environment itself is not the hassle; the hassle is plugin dependencies, paths, and things mysteriously not taking effect.</p>
 <hr>
-<h2>三、插件折腾踩坑复盘</h2>
-<h3>1. PowerShell 版本与环境变量</h3>
-<p>很多新脚本默认的运行环境是 PowerShell 7.x，而 Windows 自带的可能还是 5.1。先升级 PowerShell，再检查环境变量顺序，确保终端优先调用新版。</p>
-<p>验证命令：</p>
+<h2>3. Plugin Pitfalls: A Post-Mortem</h2>
+<h3>1. PowerShell Version and Environment Variables</h3>
+<p>Many new scripts assume PowerShell 7.x by default, while the copy bundled with Windows may still be 5.1. Upgrade PowerShell first, then check the order of your environment variables to make sure the terminal picks the new version first.</p>
+<p>Verification command:</p>
 <figure class="code lang-powershell"><figcaption>powershell</figcaption><pre><code>$PSVersionTable.PSVersion</code></pre></figure>
-<p>版本不对就先别急着装插件，先把 PowerShell 理顺。</p>
-<blockquote>经验：版本不对，后面全乱。先 pwsh，再插件。</blockquote>
-<h3>2. Node.js 与 npm</h3>
-<p>Node.js 建议使用官方安装包、按默认路径安装，减少后续路径识别问题。安装后验证：</p>
+<p>If the version is wrong, do not rush to install plugins; get PowerShell sorted first.</p>
+<blockquote>Lesson: get the version wrong and everything downstream falls apart. pwsh first, plugins second.</blockquote>
+<h3>2. Node.js and npm</h3>
+<p>For Node.js, use the official installer and the default install path to reduce later path-detection problems. Verify after installing:</p>
 <figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="k">node</span> -v
 <span class="k">npm</span> -v</code></pre></figure>
-<p>如果 npm 安装慢、失败、超时，大概率不是技术问题，而是网络问题。可以使用合规的镜像源或代理方案，但一定要注意来源安全。</p>
-<blockquote>经验：Node 装完不算完，npm 能用才算过关。</blockquote>
-<h3>3. 最坑的一步：脚本路径和桌面版实际目录对不上</h3>
-<p>这是整轮唯一真正卡住的地方：第三方插件包里的安装脚本，写死的默认安装目录和桌面版实际目录不一致。</p>
-<p>解压插件包后先别双击一键安装。先打开脚本文件，核对里面的默认安装目录与实际目录是否一致 —— 桌面版更新后目录命名会变，常见的不一致有四类：</p>
-<ul><li>连字符与空格不一致（<code>a-b</code> 与 <code>a b</code>）</li><li>大小写不一致</li><li>脚本里写死的默认路径与当前实际安装路径不一致</li><li>用户目录（<code>%LOCALAPPDATA%</code>）与 <code>Program Files</code> 目录混用</li></ul>
-<p>脚本还按旧目录写，就会出现三种典型症状：</p>
-<ul><li>脚本一闪而过，不报任何错</li><li>显示安装成功，实际没有生效</li><li>主程序重启后状态依然不亮</li></ul>
-<h4>实机案例：破甲插件包 0.4 的 .ps1 路径改写</h4>
-<p>在 Windows 上从插件官方渠道下载「破甲插件包 0.4」并解压，包里是一个 PowerShell 安装脚本（<code>.ps1</code>），处理过程如下：</p>
-<ol><li>解压后先别运行，用编辑器打开这个 <code>.ps1</code> 文件；</li><li>按 <code>Ctrl+F</code> 搜索 <code>prog</code>，定位到写安装目录的那一行（<code>ProgramFiles</code> / <code>InstallDir</code> 一类变量附近）；</li><li>那一行写的是 <code>…\deepseek-harness\…</code>，而桌面版的实际目录是 <code>…\deepseek harness\…</code>；</li><li>差别只有一个字符：<strong>连字符 <code>-</code> 变成了空格</strong>。把 <code>deepseek-harness</code> 改成 <code>deepseek harness</code>，保存；</li><li>再运行这个一键安装脚本；装完完全退出 DeepSeek Harness 重新打开，必要时新建一个对话或工作区等它初始化。</li></ol>
-<p>这里要说明的是：<strong>这不是插件作者写错了，而是桌面版把安装目录从 <code>deepseek-harness</code> 改成了 <code>deepseek harness</code></strong>，脚本还停留在旧命名上。所以遇到"安装成功却没反应"，第一反应应该是去脚本里核对那串路径，而不是先怀疑自己的环境。</p>
-<p>改脚本的边界也说清楚：先备份，只动路径这一处；其它逻辑看不懂就别碰，先查官方文档和 issue。</p>
-<blockquote>经验：路径不一致（尤其是一个连字符、一个空格的差别）是"安装成功但不生效"的第一嫌疑。<br>改脚本前先备份；看不懂的路径，先查官方文档和 issue。</blockquote>
-<h3>4. 安装完成 ≠ 立即生效</h3>
-<p>最后一步也很容易让人崩溃：插件装完了，界面没反应。这时候按顺序试：</p>
-<ol><li>完全退出主程序；</li><li>重新打开；</li><li>新建一个对话或工作区；</li><li>稍等一会儿，让它完成初始化。</li></ol>
-<p>有时候不是没装好，只是它还没加载出来。</p>
-<blockquote>经验：重启解决 50% 的问题，新建工作区解决另外 30%。</blockquote>
-<h3>5. 桌面版与手机版体验不同</h3>
-<p>手机版通常是打包好的，开箱即用；桌面版更依赖本地环境，于是更容易遇到：</p>
-<ul><li>依赖缺失</li><li>路径不一致</li><li>权限问题</li><li>环境变量顺序问题</li><li>安装后不生效</li></ul>
-<p>这也是"手机版顺滑、桌面版折腾"的由来。</p>
+<p>If npm installs are slow, failing, or timing out, it is most likely a network problem rather than a technical one. You can use a compliant mirror or proxy setup, but always mind the safety of the source.</p>
+<blockquote>Lesson: installing Node is not the finish line; npm working is what counts as passing.</blockquote>
+<h3>3. The Worst Pitfall: The Script Path Does Not Match the Desktop App's Actual Directory</h3>
+<p>This was the only place I truly got stuck in the whole round: the install script in a third-party plugin pack had a hard-coded default install directory that did not match the desktop app's actual directory.</p>
+<p>After extracting a plugin pack, do not double-click the one-click installer right away. Open the script file first and check whether its default install directory matches the actual one -- directory naming can change after a desktop app update, and the mismatches usually fall into four kinds:</p>
+<ul><li>Hyphen vs. space mismatch (<code>a-b</code> vs. <code>a b</code>)</li><li>Case mismatch</li><li>The hard-coded default path in the script does not match the current actual install path</li><li>Mixing up the user directory (<code>%LOCALAPPDATA%</code>) with the <code>Program Files</code> directory</li></ul>
+<p>If the script still points at the old directory, three classic symptoms show up:</p>
+<ul><li>The script flashes by and reports no error at all</li><li>It says the install succeeded, but nothing actually takes effect</li><li>The status indicator still does not light up after restarting the main program</li></ul>
+<h4>Real-World Case: Rewriting the .ps1 Path in the Pojia (Armor-Breaker) Plugin Pack 0.4</h4>
+<p>On Windows, I downloaded the "Pojia (Armor-Breaker) Plugin Pack 0.4" from the plugin's official channel and extracted it; inside was a PowerShell install script (<code>.ps1</code>). Here is how it went:</p>
+<ol><li>After extracting, do not run it yet; open the <code>.ps1</code> file in an editor;</li><li>Press <code>Ctrl+F</code> and search for <code>prog</code> to locate the line that sets the install directory (near variables like <code>ProgramFiles</code> / <code>InstallDir</code>);</li><li>That line said <code>…\deepseek-harness\…</code>, while the desktop app's actual directory was <code>…\deepseek harness\…</code>;</li><li>The difference is a single character: <strong>the hyphen <code>-</code> had become a space</strong>. Change <code>deepseek-harness</code> to <code>deepseek harness</code> and save;</li><li>Then run the one-click install script; once it finishes, fully quit DeepSeek Harness and reopen it, creating a new conversation or workspace if needed and waiting for it to initialise.</li></ol>
+<p>To be clear: <strong>this was not the plugin author's mistake -- the desktop app had renamed its install directory from <code>deepseek-harness</code> to <code>deepseek harness</code></strong>, while the script was still on the old naming. So when you hit "install succeeded but nothing happens", your first move should be to check that path string in the script, not to suspect your own environment.</p>
+<p>Be clear about the boundaries of editing the script, too: back it up first, and touch only that one path; if you do not understand the rest of the logic, leave it alone and check the official docs and issues first.</p>
+<blockquote>Lesson: a path mismatch (especially a single hyphen vs. space) is suspect number one for "install succeeded but nothing took effect".<br>Back up before editing a script; for paths you do not understand, check the official docs and issues first.</blockquote>
+<h3>4. Installed ≠ In Effect Immediately</h3>
+<p>The last step can also drive you up the wall: the plugin is installed, but the UI does not react. In that case, try these in order:</p>
+<ol><li>Fully quit the main program;</li><li>Reopen it;</li><li>Create a new conversation or workspace;</li><li>Wait a moment for it to finish initialising.</li></ol>
+<p>Sometimes it is not that the install failed -- it just has not loaded yet.</p>
+<blockquote>Lesson: restarting fixes 50% of problems, and a new workspace fixes another 30%.</blockquote>
+<h3>5. Desktop and Mobile Are Different Experiences</h3>
+<p>The mobile version is usually pre-packaged and works out of the box; the desktop version depends more on the local environment, so it is more likely to run into:</p>
+<ul><li>Missing dependencies</li><li>Path mismatches</li><li>Permission problems</li><li>Environment-variable ordering problems</li><li>Not taking effect after installation</li></ul>
+<p>That is where "smooth on mobile, a hassle on desktop" comes from.</p>
 <hr>
-<h2>四、坑点雷达</h2>
-<div class="table-wrap"><table><thead><tr><th>坑点</th><th>表现</th><th>解决思路</th></tr></thead><tbody><tr><td>PowerShell 版本旧</td><td>脚本行为异常</td><td>升级到 7.x，检查 PATH</td></tr><tr><td>Node/npm 安装慢</td><td>下载失败、超时</td><td>用合规镜像或代理，装完验证版本</td></tr><tr><td>插件脚本路径不一致</td><td>找不到目录、安装无效</td><td>对照桌面版实际目录改脚本，改前备份（见上节实机案例）</td></tr><tr><td>安装后不生效</td><td>状态不亮、界面没变化</td><td>完全退出重启，新建工作区</td></tr><tr><td>桌面版 vs 手机版</td><td>手机顺滑，桌面折腾</td><td>桌面版依赖本地环境，问题天然更多</td></tr></tbody></table></div>
+<h2>4. Pitfall Radar</h2>
+<div class="table-wrap"><table><thead><tr><th>Pitfall</th><th>Symptoms</th><th>How to deal with it</th></tr></thead><tbody><tr><td>Old PowerShell version</td><td>Scripts behave strangely</td><td>Upgrade to 7.x and check PATH</td></tr><tr><td>Slow Node/npm installs</td><td>Downloads fail or time out</td><td>Use a compliant mirror or proxy, and verify the version afterwards</td></tr><tr><td>Plugin script path mismatch</td><td>Directory not found, install has no effect</td><td>Edit the script against the desktop app's actual directory, backing up first (see the real-world case above)</td></tr><tr><td>Not taking effect after install</td><td>Status indicator does not light up, UI unchanged</td><td>Fully quit and restart, then create a new workspace</td></tr><tr><td>Desktop vs. mobile</td><td>Smooth on mobile, a hassle on desktop</td><td>The desktop version depends on the local environment, so problems are naturally more common</td></tr></tbody></table></div>
 <hr>
-<h2>五、这次折腾教会我的事</h2>
-<ol><li><strong>版本先行</strong>：PowerShell、Node、npm 的版本与路径优先级不对，后面全是坑。</li><li><strong>默认路径能省很多事</strong>：默认路径不是万能，但至少能减少路径识别问题。</li><li><strong>环境变量顺序很关键</strong>：新版程序装好了，不代表终端会用新版，PATH 顺序一定要看。</li><li><strong>脚本安装前必须备份</strong>：尤其是第三方插件、一键安装脚本、路径修改脚本。</li><li><strong>官方文档永远比瞎猜靠谱</strong>：路径不一致、目录改名、变量变化，优先查官方说明和 issue。</li><li><strong>手机版和桌面版不是一个体验</strong>：手机版开箱即用，桌面版依赖本地环境。</li></ol>
+<h2>5. What This Round of Tinkering Taught Me</h2>
+<ol><li><strong>Versions first</strong>: if the versions and path priority of PowerShell, Node, and npm are wrong, everything after that is a pitfall.</li><li><strong>Default paths save a lot of trouble</strong>: they are not a silver bullet, but they at least reduce path-detection problems.</li><li><strong>Environment-variable order matters</strong>: having the new version installed does not mean the terminal will use it -- always check the PATH order.</li><li><strong>Always back up before running an install script</strong>: especially third-party plugins, one-click installers, and path-modifying scripts.</li><li><strong>Official docs always beat guessing</strong>: for path mismatches, directory renames, and variable changes, check the official notes and issues first.</li><li><strong>Mobile and desktop are not the same experience</strong>: mobile works out of the box, desktop depends on the local environment.</li></ol>
 <hr>
-<h2>六、合规提醒</h2>
-<p>本文只记录环境配置与排错思路，不展开涉及绕过安全限制、越狱或破解类插件的具体安装步骤。</p>
-<p>引入第三方插件前，先确认四件事：</p>
-<ul><li>来源是否可信（优先官方渠道）</li><li>许可证是否允许当前用途</li><li>是否会修改系统关键路径</li><li>是否有回滚方案（安装前备份脚本与配置）</li></ul>
-<p>生产环境或长期使用的环境，建议保留安装记录与备份。</p>
+<h2>6. A Note on Compliance</h2>
+<p>This post only records environment setup and troubleshooting ideas; it does not go into specific installation steps for plugins that bypass security restrictions, jailbreak, or crack anything.</p>
+<p>Before bringing in a third-party plugin, confirm four things first:</p>
+<ul><li>Whether the source is trustworthy (prefer official channels)</li><li>Whether the licence permits your intended use</li><li>Whether it modifies critical system paths</li><li>Whether you have a rollback plan (back up scripts and configs before installing)</li></ul>
+<p>For production environments or setups you use long-term, keep install records and backups.</p>
 <hr>
-<h2>七、一句话总结</h2>
-<p>Win11 + WSL2 + Ubuntu 24.04 本身不折腾，折腾的是插件依赖、路径和玄学生效。先把 PowerShell、Node、npm 理顺，再碰第三方脚本，能少掉一半头发。</p>
+<h2>7. One-Sentence Summary</h2>
+<p>Win11 + WSL2 + Ubuntu 24.04 itself is not the hassle; the hassle is plugin dependencies, paths, and things mysteriously not taking effect. Get PowerShell, Node, and npm sorted before touching third-party scripts, and you will lose half as much hair.</p>
     </article>
-    <div class="prev-next"><a class="pn-item" href="p-08-Bandizip_授权验证算法解剖报告.html?v=muimg3a0"><div class="pn-label">上一篇</div><div>Bandizip 7.46 安装包 + 授权验证算法 · 完整解剖 / 再验证 / 注册机实现报告</div></a><div class="pn-item disabled"><div class="pn-label">下一篇</div><div>已无更多</div></div></div>
-    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← 返回首页</a></p>
+    <div class="prev-next"><a class="pn-item" href="p-08-Bandizip_授权验证算法解剖报告.html?v=muimg3a0"><div class="pn-label">Previous</div><div>Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report</div></a><div class="pn-item disabled"><div class="pn-label">Next</div><div>No more posts</div></div></div>
+    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← Back to Home</a></p>
     <section class="comments">
-      <div class="panel-head">评论</div>
+      <div class="panel-head">Comments</div>
       <div class="ut-box" id="ut-box"></div>
     </section>
   </div>
@@ -1194,31 +1194,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Page views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>This page <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Enter keywords, e.g. licensing / patches / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Enter keywords to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script>/* app.js -- ink snow / ink trail / sidebar / search / lists / stats / guestbook (zero dependencies) */
+/* Effects toggle (remembered in localStorage, one-click off in the top bar) */
+/* Effects always on: ink snow and ink trail keep running (no toggle any more) */
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+/* Build version stamp: matches the window.__VQ injected into the page, so dynamically rendered links are cache-busted too */
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+/* app.js -- falling snow / pointer light trail / sidebar / search / list rendering / stats / guestbook (combined, zero dependencies) */
+/* snow.js -- falling-snow ambience layer (auto-off when the system prefers reduced motion) */
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1264,7 +1264,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+/* dream.js -- global pointer light trail + stardust (Canvas 2D, no dependencies) */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1371,7 +1371,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+/* ui.js -- sidebar / top bar / typewriter / search / post list / archive / timer */
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1380,15 +1380,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','N'],
+    'Security Research': ['#f0ebe1','#e4ddce','S'], 'Dev Environment': ['#f2eee6','#e6e0d3','D']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+  /* ---- Sidebar drawer ---- */
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1406,7 +1406,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+  /* ---- Top bar turns solid on scroll ---- */
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1420,18 +1420,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+  /* ---- Theme ---- */
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀' : '☾'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+  /* ---- Typewriter ---- */
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1446,11 +1446,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+  /* ---- Data: post list ---- */
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+  /* ---- Home list + category filter ---- */
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1461,7 +1461,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1480,8 +1480,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          ' <a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1494,7 +1494,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1505,8 +1505,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' chars</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1515,27 +1515,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+  /* ---- Archive timeline ---- */
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts in total';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+  /* ---- Tag wall / category wall ---- */
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1557,7 +1557,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+  /* ---- Search modal (explicit style control, so a broken hidden cannot block the page) ---- */
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1568,7 +1568,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Enter keywords to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1583,11 +1583,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();            // allow the default navigation, just close the modal
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Enter keywords to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1595,29 +1595,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+  /* ---- Footer uptime ---- */
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+/* main.js -- visit stats / guestbook / year / progress-bar fallback */
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+  /* ---- Page views / visitors / this-page reads (Busuanzi 2.4, writes into busuanzi_value_* elements) ---- */
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1625,10 +1625,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);   /* The script writes directly into the three elements above; stays as -- when unavailable */
   })();
 
-  /* ---- 在线留言 ---- */
+  /* ---- Online guestbook ---- */
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1643,7 +1643,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+  /* ---- Guestbook (local) ---- */
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1655,11 +1655,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet -- be the first to leave one</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1671,7 +1671,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+  /* ---- "Back to top" icon at the bottom of the home banner ---- */
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>

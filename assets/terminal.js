@@ -1,4 +1,4 @@
-/* ZY驿站 · terminal theme companion
+/* Nothing · terminal theme companion
    Adds top-bar nav/clock, hero panel, ticker and an interactive shell.
    Article data comes from posts.json (fallback: window.__POSTS). */
 (function () {
@@ -43,6 +43,27 @@
     tick(); setInterval(tick, 1000);
   }
 
+
+  /* ---------- sidebar: terminal numbering, paths, active state ---------- */
+  var here = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".sidebar-menu a").forEach(function (a, i) {
+    var ch = a.querySelector(".ch");
+    if (ch) ch.textContent = (i + 1 < 10 ? "0" : "") + (i + 1);
+    var href = a.getAttribute("href") || "";
+    var file = href.split("/").pop().split("?")[0];
+    var path = /^https?:/.test(href) ? "ext ↗" : "~/" + (file || "index.html").replace(".html", "");
+    a.appendChild(el("span", "path", esc(path)));
+    if (file === here || (inPosts && file === "index.html")) a.classList.add("active");
+  });
+  var sideFoot = document.querySelector(".sidebar-foot");
+  if (sideFoot) sideFoot.appendChild(el("div", "term-side-status",
+    "STATUS <b>● ONLINE</b><br>POSTS 10 · CHARS 220,000"));
+  document.querySelectorAll(".term-nav a").forEach(function (a) {
+    var file = (a.getAttribute("href") || "").split("/").pop();
+    if (file === here || (inPosts && file === "ARCHIVE.html")) a.classList.add("on");
+    if (file === here) a.classList.add("on");
+  });
+
   /* ---------- hero (index only) ---------- */
   var bannerInner = document.querySelector(".banner-inner");
   var isIndex = !!bannerInner;
@@ -54,7 +75,7 @@
     bannerInner.appendChild(main);
 
     var rows = [
-      ["0x0000", "push", "rbp ; ZY驿站"],
+      ["0x0000", "push", "rbp ; Nothing"],
       ["0x0004", "mov", "rdi, [posts] ; 10 entries"],
       ["0x000B", "call", "analyze_license"],
       ["0x0010", "cmp", "eax, 0x220000 ; chars"],
@@ -64,7 +85,7 @@
     ];
     var panel = el("div", "term-panel");
     panel.innerHTML =
-      '<div class="term-panel-head"><b>binary.view</b><span>zy_blog.bin · x86_64</span></div>' +
+      '<div class="term-panel-head"><b>binary.view</b><span>alex_blog.bin · x86_64</span></div>' +
       '<div class="term-panel-body">' +
       rows.map(function (r) {
         return '<div class="row"><span class="addr">' + r[0] + '</span>' +
@@ -84,8 +105,8 @@
       setInterval(step, 900);
 
     var banner = document.querySelector(".banner");
-    var words = ["ANDROID", "DEX", "授权算法", "逆向分析", "补丁改造", "ARM64",
-      "KEYSTORE", "WSL2", "注册机", "HOOK", "SMALI", "IDA"];
+    var words = ["ANDROID", "DEX", "LICENSING", "REVERSE ENGINEERING", "PATCH MODS", "ARM64",
+      "KEYSTORE", "WSL2", "KEYGEN", "HOOK", "SMALI", "IDA"];
     var seq = words.map(function (w) {
       return "<span>" + esc(w) + " <b>//</b></span>";
     }).join("");
@@ -119,7 +140,7 @@
   if (postHeader) {
     var file = decodeURIComponent(location.pathname.split("/").pop() || "");
     postHeader.insertBefore(
-      el("p", "term-file", "zy@felixdsh2:~/posts$ cat <b>" + esc(file) + "</b>"),
+      el("p", "term-file", "alex@felixdsh2:~/posts$ cat <b>" + esc(file) + "</b>"),
       postHeader.firstChild);
   }
 
@@ -155,9 +176,9 @@
     '</span><span>// TERMINAL</span><span class="rule"></span>' +
     '<span class="hint">type `help`</span></div>' +
     '<div class="term-shell">' +
-    '<div class="term-shell-head"><b>zy@felixdsh2: ~</b><span>bash · utf-8</span></div>' +
+    '<div class="term-shell-head"><b>alex@felixdsh2: ~</b><span>bash · utf-8</span></div>' +
     '<div class="term-shell-out" aria-live="polite"></div>' +
-    '<form class="term-shell-form"><span class="prompt">zy@felixdsh2:~$</span>' +
+    '<form class="term-shell-form"><span class="prompt">alex@felixdsh2:~$</span>' +
     '<input class="term-shell-input" type="text" autocomplete="off" ' +
     'autocapitalize="off" spellcheck="false" aria-label="terminal input"></form>' +
     '<div class="term-shell-pills">' +
@@ -200,25 +221,25 @@
     var parts = line.split(/\s+/), cmd = parts[0].toLowerCase();
     var arg = parts.slice(1).join(" ");
     if (cmd === "help") {
-      print('<span class="lime">help</span>          显示这份帮助\n' +
-        '<span class="lime">ls</span>            列出全部文章\n' +
-        '<span class="lime">cat</span> &lt;n&gt;       查看第 n 篇摘要\n' +
-        '<span class="lime">open</span> &lt;n&gt;      打开第 n 篇文章\n' +
-        '<span class="lime">about</span>         关于本站\n' +
+      print('<span class="lime">help</span>          show this help\n' +
+        '<span class="lime">ls</span>            list all posts\n' +
+        '<span class="lime">cat</span> &lt;n&gt;       show the summary of post n\n' +
+        '<span class="lime">open</span> &lt;n&gt;      open post n\n' +
+        '<span class="lime">about</span>         about this site\n' +
         '<span class="lime">whoami</span> / <span class="lime">date</span> / <span class="lime">clear</span>');
     } else if (cmd === "clear") {
       out.innerHTML = "";
     } else if (cmd === "whoami") {
-      print("zy — 代码 · 逆向 · 一直在路上");
+      print("alex — Code · Reverse Engineering · Always on the road");
     } else if (cmd === "date") {
       print(esc(new Date().toString()));
     } else if (cmd === "about") {
-      print("ZY驿站 · felixdsh2.eu.cc\n" +
-        "这里记录 Android 逆向、授权算法分析、补丁改造与各种折腾笔记。\n" +
+      print("Nothing · felixdsh2.eu.cc\n" +
+        "Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering.\n" +
         '<span class="dim">github:</span> <a href="https://github.com/JM-919" target="_blank" rel="noopener">github.com/JM-919</a>');
     } else if (cmd === "ls") {
       loadPosts().then(function (ps) {
-        if (!ps.length) { print('<span class="coral">ls: 读不到文章索引</span>'); return; }
+        if (!ps.length) { print('<span class="coral">ls: could not read the post index</span>'); return; }
         var rowsHtml = ps.map(function (p, i) {
           return "<tr><td class=\"n\">[" + (i + 1 < 10 ? "0" : "") + (i + 1) + "]</td>" +
             '<td class="d">' + esc(p.date || "") + "</td>" +
@@ -226,7 +247,7 @@
             '<td><a href="' + postUrl(p) + '">' + esc(p.title) + "</a></td></tr>";
         }).join("");
         print("<table>" + rowsHtml + "</table>" +
-          '<span class="dim">共 ' + ps.length + " 篇 · open &lt;n&gt; 打开</span>");
+          '<span class="dim">' + ps.length + " posts · open &lt;n&gt; to read</span>");
       });
     } else if (cmd === "cat" || cmd === "open") {
       if (!arg) { print('<span class="coral">usage: ' + cmd + " &lt;n&gt;</span>"); return; }
@@ -234,7 +255,7 @@
         var hit = findPost(arg, ps);
         if (!hit) {
           print('<span class="coral">' + cmd + ": " + esc(arg) +
-            ": 没有这篇文章（先 ls 看编号）</span>");
+            ": no such post (run ls for numbers)</span>");
           return;
         }
         var p = hit.p;
@@ -244,21 +265,21 @@
         } else {
           print('<span class="lime">[' + hit.n + "] " + esc(p.title) + "</span>\n" +
             '<span class="dim">' + esc(p.date || "") + " · " + esc(p.category || "") +
-            " · " + (p.chars ? p.chars.toLocaleString("en-US") + " 字" : "") +
-            (p.readMins ? " · 约 " + p.readMins + " 分钟" : "") + "</span>\n" +
+            " · " + (p.chars ? p.chars.toLocaleString("en-US") + " chars" : "") +
+            (p.readMins ? " · " + p.readMins + " min read" : "") + "</span>\n" +
             esc(p.desc || "") + "\n" +
             '<span class="dim">tags:</span> ' + esc((p.tags || []).join(" / ")) + "\n" +
-            '<span class="dim">→</span> <a href="' + postUrl(p) + '">open ' + hit.n + " 打开全文</a>");
+            '<span class="dim">→</span> <a href="' + postUrl(p) + '">open ' + hit.n + " — read the full post</a>");
         }
       });
     } else {
       print('<span class="coral">bash: ' + esc(cmd) +
-        ": command not found</span> <span class=\"dim\">（试试 help）</span>");
+        ": command not found</span> <span class=\"dim\">(try help)</span>");
     }
   }
 
-  print('<span class="dim">ZY驿站 terminal — 输入</span> <span class="lime">help</span> ' +
-    '<span class="dim">查看命令，</span><span class="lime">ls</span> <span class="dim">列文章。</span>');
+  print('<span class="dim">Alex\'s Blog terminal — type</span> <span class="lime">help</span> ' +
+    '<span class="dim">for commands,</span> <span class="lime">ls</span> <span class="dim">to list posts.</span>');
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     run(input.value);

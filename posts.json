@@ -4,10 +4,10 @@
   {
    "slug": "p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记",
    "base": "Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记",
-   "title": "Win11 + WSL2 + Ubuntu 24.04：DeepSeek Harness 插件折腾记",
-   "desc": "Win11 跑日常，WSL2 + Ubuntu 24.04 跑服务，VS2022 社区版 + VSCode + Python 环境全部就绪。记录一次 DeepSeek Harness 插件折腾…",
+   "title": "Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins",
+   "desc": "Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…",
    "date": "2026-09-27",
-   "category": "开发环境",
+   "category": "Dev Environment",
    "tags": [
     "Win11",
     "WSL2",
@@ -20,13 +20,13 @@
   {
    "slug": "p-08-Bandizip_授权验证算法解剖报告",
    "base": "Bandizip_授权验证算法解剖报告",
-   "title": "Bandizip 7.46 安装包 + 授权验证算法 · 完整解剖 / 再验证 / 注册机实现报告",
-   "desc": "框架指纹：ADVINSTSFX0x1D0E1A3、GeneralOptions0x1D0DB73、Software\\Caphyon\\Advanced Installer\\、\\extractlz…",
+   "title": "Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report",
+   "desc": "Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…",
    "date": "2026-09-24",
-   "category": "授权算法",
+   "category": "Licensing Algorithms",
    "tags": [
-    "授权算法",
-    "逆向分析",
+    "Licensing",
+    "Reverse Engineering",
     "Android"
    ],
    "readMins": 61,
@@ -36,13 +36,13 @@
   {
    "slug": "p-03-Safengine_验证服务器解剖报告",
    "base": "Safengine_验证服务器解剖报告",
-   "title": "Safengine Shielden 2.4 —— 验证服务器地址解剖报告",
-   "desc": "分析环境：aarch64 / Android，无 wine / mono / mysql / php / docker。Shielden.exe 是 x86 Windows PE —— 在本机…",
+   "title": "Safengine Shielden 2.4 — Anatomy of the Verification Server Address",
+   "desc": "Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…",
    "date": "2026-09-24",
-   "category": "逆向分析",
+   "category": "Reverse Engineering",
    "tags": [
-    "逆向分析",
-    "服务器"
+    "Reverse Engineering",
+    "Server"
    ],
    "readMins": 42,
    "chars": 20200,
@@ -51,10 +51,10 @@
   {
    "slug": "p-09-ZY影视",
    "base": "ZY影视",
-   "title": "PikachuTV —— 手机端影视聚合播放器（基于 videodl 的改造版）",
-   "desc": "走国内影视 App 通用做法：苹果CMSmaccms 标准采集接口 api.php/provide/vod。当前 collect/Vod.java 里内置了实测可用的 9 个源（可直接增删）：",
+   "title": "PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)",
+   "desc": "Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):",
    "date": "2026-09-24",
-   "category": "技术笔记",
+   "category": "Tech Notes",
    "tags": [
     "Android"
    ],
@@ -65,12 +65,12 @@
   {
    "slug": "p-04-奥维VIP_去更新_完整补丁文档",
    "base": "奥维VIP_去更新_完整补丁文档",
-   "title": "奥维互动地图 VIP/SVIP 完美版 —— 完整补丁文档",
-   "desc": "为什么是 6 而不是 GetMaxVipLevel：GetMaxVipLevel（JNIODef，native，反汇编 = mov w0,0xa; ret）返回 10，是开区间上界。qc.vI…",
+   "title": "Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation",
+   "desc": "Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…",
    "date": "2026-09-24",
-   "category": "补丁改造",
+   "category": "Patch Mods",
    "tags": [
-    "补丁改造",
+    "Patch Mods",
     "Android"
    ],
    "readMins": 27,
@@ -80,13 +80,13 @@
   {
    "slug": "p-05-激活算法解析日志",
    "base": "激活算法解析日志",
-   "title": "通知滤盒 3.6.0 激活算法解析日志",
-   "desc": "通知滤盒 Notification Filter Box 3.6.0 —— 激活算法完整解析日志",
+   "title": "Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log",
+   "desc": "Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis",
    "date": "2026-09-24",
-   "category": "授权算法",
+   "category": "Licensing Algorithms",
    "tags": [
-    "授权算法",
-    "逆向分析",
+    "Licensing",
+    "Reverse Engineering",
     "Android"
    ],
    "readMins": 40,
@@ -96,13 +96,13 @@
   {
    "slug": "p-06-红果短剧_去更新_完整解剖文档",
    "base": "红果短剧_去更新_完整解剖文档",
-   "title": "红果短剧（红果免费短剧 / 果短剧）去更新 —— 完整解剖文档（终版）",
-   "desc": "这个魔改包里有 三套彼此独立 的\"更新/升级\"通道并行工作，前两轮各只打掉一套，所以弹窗一直在。本轮把 全部 4 个注入钩子 + 字节官方升级链路 一次性清干净，并在真机验证通过。",
+   "title": "Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)",
+   "desc": "This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.",
    "date": "2026-09-24",
-   "category": "补丁改造",
+   "category": "Patch Mods",
    "tags": [
-    "补丁改造",
-    "逆向分析",
+    "Patch Mods",
+    "Reverse Engineering",
     "Android"
    ],
    "readMins": 67,
@@ -112,13 +112,13 @@
   {
    "slug": "p-07-解剖报告_26.0.0",
    "base": "解剖报告_26.0.0",
-   "title": "XP Hero 25.3.0 内置 MOD —— 打怪经验 + 通行证购买 解剖报告",
-   "desc": "目标包：io.supercent.weaponrpg 25.3.075 元数据：v31 / 19473 类型 / 134481 方法分析日期：2026-09-14 构建：3.9-exp100-…",
+   "title": "XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report",
+   "desc": "Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…",
    "date": "2026-09-24",
-   "category": "逆向分析",
+   "category": "Reverse Engineering",
    "tags": [
-    "补丁改造",
-    "逆向分析",
+    "Patch Mods",
+    "Reverse Engineering",
     "Android"
    ],
    "readMins": 29,
@@ -128,13 +128,13 @@
   {
    "slug": "p-02-README",
    "base": "README",
-   "title": "WinZip Mac Edition 12 12.0.7282 授权机制分析与授权服务程序",
-   "desc": "样本: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 字节目标: 逆向授权/注册机制, 并实现可签发合法注册码的 …",
+   "title": "WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server",
+   "desc": "Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …",
    "date": "2026-09-22",
-   "category": "技术笔记",
+   "category": "Tech Notes",
    "tags": [
-    "授权算法",
-    "Mac平台"
+    "Licensing",
+    "macOS"
    ],
    "readMins": 28,
    "chars": 13551,
@@ -143,13 +143,13 @@
   {
    "slug": "p-01-CodeRunner4.5_授权算法解剖与验证报告",
    "base": "CodeRunner4.5_授权算法解剖与验证报告",
-   "title": "CodeRunner 4.5 授权机制解剖 · 算法定位与实现验证报告",
-   "desc": "| 核心魔数 | q = k·0x11D7B6F5 &gt;&gt;&gt; 40 ≡ k / 3673（k = n&gt;&gt;&gt;3，n = v1+1）r = n - q·0x72C…",
+   "title": "CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation",
+   "desc": "| Core magic number | q = k·0x11D7B6F5 &gt;&gt;&gt; 40 ≡ k / 3673 (k = n&gt;&gt;&gt;3, n = v1+1) r = n - q·0x72C…",
    "date": "2026-09-19",
-   "category": "授权算法",
+   "category": "Licensing Algorithms",
    "tags": [
-    "授权算法",
-    "逆向分析",
+    "Licensing",
+    "Reverse Engineering",
     "Android"
    ],
    "readMins": 51,

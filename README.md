@@ -1,275 +1,317 @@
-# ZY驿站
+# Nothing
 
-纯静态、零依赖的个人技术博客：原生 HTML / CSS / JavaScript 手写，无框架、无第三方构建链。
-样式、脚本、文章数据与全部插画**内联进页面**，每个 HTML 都是自包含单文件，可直接部署到
-GitHub Pages 或任意静态托管。
+A purely static, zero-dependency personal tech blog: hand-written native HTML / CSS / JavaScript,
+no framework and no third-party build chain. Styles, scripts, post data, and all illustrations are
+**inlined into each page**, so every HTML file is a self-contained single file that can be deployed
+directly to GitHub Pages or any static host.
 
-线上地址：<https://felixdsh2.eu.cc>
+Live site: <https://felixdsh2.eu.cc>
 
-## 特性
+## Features
 
-- **全屏水墨 Banner**：自绘云海仙山 SVG（淡月 + 三重远山 + 云带 + 仙鹤）+ 打字机副标题 + 圆形按钮
-- **文章卡片**：程序生成的水墨山水封面 + 双剑剑光 + 描金内框 + 墨底分类角标，摘要 / 日期 / 字数 / 阅读时长 / 标签
-- **文章页顶图**：19×19 木色围棋盘对弈画面（39 道格线 + 9 星位 + 14~20 颗黑白子），按文章序号取种子，每篇棋形不同
-- **标签墙 / 分类墙 / 归档时间轴**：构建期直出 HTML，禁用 JS 或离线也完整可见
-- **搜索弹窗**：全站文章实时检索（标题 / 摘要 / 标签 / 分类），回车与点击均可跳转
-- **侧栏抽屉 + 桌面固定侧栏**：首页 / 标签 / 分类 / 归档 / 关于 / 留言板 / 友链 / GitHub，单字篆意标记
-- **昼夜主题**：墨夜与宣纸两套，localStorage 记忆，全套镜像配色
-- **氛围特效**：墨雪（canvas，≤42 片）与墨迹拖尾常开，尊重系统「减少动态效果」自动关闭
-- 阅读进度条、上一篇 / 下一篇、回到顶部
-- 页脚：站点运行时间实时滴答 / 浏览量 / 访客数
-- 评论区：utterances（挂在 GitHub Issues 上，按 `pathname` 归属）
-- 全站 `noindex` + `robots.txt` 禁止收录
+- **Full-screen ink-wash banner**: hand-drawn SVG sea of clouds and fairy mountains (pale moon +
+  triple distant peaks + cloud bands + cranes) + typewriter subtitle + round buttons
+- **Post cards**: procedurally generated ink-landscape covers + twin sword glints + gilt inner frame +
+  ink category badge, with excerpt / date / character count / reading time / tags
+- **Post header art**: a 19×19 wooden Go board mid-game (39 grid lines + 9 star points + 14–20
+  black/white stones), seeded by post number so every post has a different position
+- **Tag wall / category wall / archive timeline**: rendered to HTML at build time, fully visible
+  with JS disabled or offline
+- **Search modal**: live full-site search over posts (title / excerpt / tags / category);
+  Enter and click both navigate
+- **Sidebar drawer + fixed desktop sidebar**: Home / Tags / Categories / Archive / About /
+  Guestbook / Friends / GitHub, with single-character seal-style markers
+- **Day/night themes**: ink-night and rice-paper palettes, remembered in localStorage,
+  fully mirrored color schemes
+- **Ambient effects**: ink snow (canvas, ≤42 flakes) and ink-trail always on; automatically
+  disabled when the system prefers reduced motion
+- Reading progress bar, previous / next post, back to top
+- Footer: live site uptime ticker / page views / visitor count
+- Comments: utterances (backed by GitHub Issues, keyed by `pathname`)
+- Site-wide `noindex` + `robots.txt` blocking indexing
 
-## 目录结构
+## Layout
 
 ```
-index.html               首页（Banner + 分类筛选 + 卡片列表）
-archive.html             归档时间轴
-tags.html                标签墙
-categories.html          分类墙
-about.html               关于
-contact.html             留言板
-friends.html             友情链接
-sitemap.xml              站点地图
-robots.txt               全站禁止收录
-posts.json               文章数据（构建期产物，页面运行时不依赖）
-posts/*.html             文章页（每篇一个自包含单文件）
+index.html               Home (banner + category filter + card list)
+archive.html             Archive timeline
+tags.html                Tag wall
+categories.html          Category wall
+about.html               About
+contact.html             Guestbook
+friends.html             Friends (link exchange)
+sitemap.xml              Sitemap
+robots.txt               Blocks all indexing
+posts.json               Post data (build artifact; pages do not depend on it at runtime)
+posts/*.html             Post pages (one self-contained file each)
 
-assets/css/style.css     全部样式（构建时内联进页面）
-assets/js/app.js         全部脚本（构建时内联进页面）
+assets/css/style.css     All styles (inlined into pages at build time)
+assets/js/app.js         All scripts (inlined into pages at build time)
 
-build_lib.js             页面模板库（head / 顶栏 / 侧栏 / Banner / 页脚 / 弹窗 / 文章页）
-build_posts.js           Markdown → 文章页 + posts.json
-build_site.js            生成首页 / 归档 / 标签 / 分类 / 关于 / 留言板 / 友链 / sitemap
-ink_cover.js             7 套水墨山水封面（内联 SVG，程序生成）
-board_cover.js           围棋盘文章顶图 + cssUri() 转义工具
-deploy_github.js         用 GitHub Contents API 发布（自动比对远端，增量上传/删除）
-devserver.js             本地预览服务器
-.slugmap.json            线上路径映射：老文章 URL 永不变化（评论与计数不失效）
-.buildstamp              每次构建的版本戳，写进所有站内链接的 ?v=
+build_lib.js             Page template library (head / top bar / sidebar / banner / footer / modal / post page)
+build_posts.js           Markdown → post pages + posts.json
+build_site.js            Generates home / archive / tags / categories / about / guestbook / friends / sitemap
+ink_cover.js             7 ink-landscape covers (inline SVG, procedurally generated)
+board_cover.js           Go-board post header art + cssUri() escaping helper
+deploy_github.js         Publishes via the GitHub Contents API (diffs against remote, incremental upload/delete)
+devserver.js             Local preview server
+.slugmap.json            Live path mapping: old post URLs never change (comments and counters stay valid)
+.buildstamp              Per-build version stamp, written into every internal link as ?v=
 ```
 
-## 本地预览
+## Local preview
 
 ```bash
 node devserver.js 8152
-# 浏览器打开 http://127.0.0.1:8152/
+# open http://127.0.0.1:8152/ in a browser
 ```
 
-## 发布新文章
+## Publishing a new post
 
 ```bash
-# 1) 把 .md 放进 /storage/emulated/0/MD文件
+# 1) Put the .md file in /storage/emulated/0/MD文件
 node build_posts.js "/storage/emulated/0/MD文件" .
 node build_site.js
 
-# 2) 上传（令牌只从环境变量读，不落盘）
+# 2) Upload (the token is read only from the environment, never written to disk)
 GH_TOKEN=xxxxx node deploy_github.js
 ```
 
-构建是**预渲染**的：`.nojekyll` 关闭 Jekyll，直接上传 `.md` 不会生成页面 —— 首页 / 归档 / 标签 /
-分类 / sitemap 都是构建期产物，必须走上面的两步。
+The build is **pre-rendered**: `.nojekyll` disables Jekyll, so uploading a `.md` file directly
+does not create a page — home / archive / tags / categories / sitemap are all build artifacts
+and must go through the two steps above.
 
-### md 的两种开头
+### Two ways a Markdown file can start
 
-1. **纯 Markdown**：首行的 `# 标题` 作为文章标题，日期取文件修改时间；
-2. **Jekyll front matter**（现成草稿常见，推荐）：
+1. **Plain Markdown**: the first `# Title` line is the post title; the date comes from the
+   file's modification time;
+2. **Jekyll front matter** (common in existing drafts, recommended):
 
 ```markdown
 ---
-title: "Win11 + WSL2 + Ubuntu 24.04：DeepSeek Harness 插件折腾记"
+title: "Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins"
 date: 2026-09-27 10:00:00 +0800
-categories: [开发环境, Windows]
+categories: [Dev Environment, Windows]
 tags: [Win11, WSL2, Ubuntu24.04]
-description: "首页卡片上的摘要"
+description: "The excerpt shown on the home-page card"
 ---
 
-正文……
+Body……
 ```
 
-构建器会把 `title / date / categories / tags / description` 取成文章元数据（标题、日期、分类取第一项、
-标签最多 3 个、摘要），`permalink` `layout` 这类键忽略；Jekyll 的 `<!--more-->` 摘要标记直接丢掉 ——
-都不会被渲染进正文。
+The builder extracts `title / date / categories / tags / description` as post metadata (title,
+date, first category, up to 3 tags, excerpt); keys like `permalink` and `layout` are ignored,
+and Jekyll's `<!--more-->` excerpt marker is simply dropped — none of them are rendered into
+the body.
 
-### 文章 URL 为什么不会变
+### Why post URLs never change
 
-`p-0N-xxx` 是文章的永久路径，评论与浏览量都按 `pathname` 归属。构建时 slug 映射从**三处**合并
-（`.slugmap.json` → `posts.json` → 现存 `posts/*.html` 文件名，先到先得、绝不覆盖），构建结束后
-**写回 `.slugmap.json`**，并删掉不再使用的陈旧文章页。
+`p-0N-xxx` is a post's permanent path; comments and view counts are keyed by `pathname`.
+At build time the slug mapping is merged from **three sources** (`.slugmap.json` → `posts.json`
+→ existing `posts/*.html` filenames; first one wins, never overwritten), then **written back to
+`.slugmap.json`** after the build, and stale post pages that are no longer used are deleted.
 
-这样新增文章不会再按目录顺序"抢号"把已上线文章挤成新编号（踩过一次：新文章抢走 `p-09`，
-把 ZY影视 顶到 `p-10`，老链接直接失效）。
+This way a new post never "steals a number" by directory order and pushes an already-live post
+to a new number (this happened once: a new post took `p-09`, pushed the PikachuTV post to
+`p-10`, and the old link broke immediately).
 
-## 文章配图
+## Images in posts
 
-图片按 Markdown 标准写法即可，**本地图片由构建自动处理**，不需要手改 HTML、也不需要单独上传：
+Standard Markdown image syntax works; **local images are handled automatically by the build** —
+no manual HTML edits and no separate upload needed:
 
-- **小图（≤ 400KB）**：内联成 data URI，文章页保持单文件自包含；
-- **大图（> 400KB）**：自动复制到 `assets/img/` 并以 `../assets/img/…` 引用，构建日志会写明
-  `配图改为外链（xxxKB > 400KB）`，页面体积不受影响，`deploy_github.js` 会把图片一起上传。
+- **Small images (≤ 400KB)**: inlined as data URIs, keeping the post page a single
+  self-contained file;
+- **Large images (> 400KB)**: copied to `assets/img/` and referenced as `../assets/img/…`;
+  the build log notes the switch to an external file (with the size in KB), page weight is
+  unaffected, and `deploy_github.js` uploads the image along with everything else.
 
 ```markdown
-独占一行（推荐）：变成描金相框插图 + 楷体图注
-![图 1 · 协议交互时序](shot-01.png)
+On its own line (recommended): becomes a gilt-framed illustration + caption
+![Figure 1 · Protocol interaction sequence](shot-01.png)
 
-指定宽度：
-![图 2 · 控制流对比](diagram.svg =60%)
+With a width:
+![Figure 2 · Control-flow comparison](diagram.svg =60%)
 
-行内小图：
-日志见 ![](icon.png 120px) 这一段。
+Inline small image:
+see the log ![](icon.png 120px) in this paragraph.
 
-网络图片（原样引用，不内联）：
-![图 3 · 官方文档](https://example.com/doc.png)
+Remote image (referenced as-is, not inlined):
+![Figure 3 · Official docs](https://example.com/doc.png)
 ```
 
-- **图片放哪里**：与 md 同一目录，或 md 目录下的 `img/`、`images/` 子目录；也支持 `assets/img/`。
-  构建日志会打印 `配图 N 张（内联 M，xxKB）`；文件缺失时原样保留相对路径并给出 `! 配图未找到` 提示。
-- **宽度写法**：`=60%` 或 `320px`（写在地址后面、括号内）。
-- **图注**：方括号里的文字即图注，留空则只出图不出图注。
-- **体积**：内联后 base64 约 +33%，所以超过 400KB 的图一律走外链模式，避免单页被撑到几 MB。
-- **也可以手动外链**：把图直接放进 `assets/img/`，在 md 里用相对路径引用即可，deploy 会一并上传。
+- **Where images live**: next to the Markdown file, or in an `img/` or `images/` subfolder
+  beside it; `assets/img/` also works. The build log prints how many images were found
+  (inlined count and total KB); a missing file keeps its relative path and raises a
+  "image not found" warning.
+- **Width syntax**: `=60%` or `320px` (after the URL, inside the parentheses).
+- **Captions**: the bracketed text is the caption; leave it empty for an image with no caption.
+- **Size**: inlining adds roughly +33% (base64), so anything over 400KB always goes external
+  to keep a single page from ballooning to several MB.
+- **Manual external hosting also works**: drop the image into `assets/img/` and reference it
+  with a relative path; deploy uploads it too.
 
-## 构建管线
+## Build pipeline
 
-| 步骤 | 做什么 |
+| Step | What it does |
 |---|---|
-| `build_posts.js` | 读取 md → 自写转换器转 HTML → 套 `postPage` 模板 → 写 `posts/*.html` 与 `posts.json`；同时写入 `.buildstamp` |
-| `build_site.js` | 读 `posts.json` → 生成首页卡片、归档、标签墙、分类墙、关于、留言板、友链、sitemap |
-| `deploy_github.js` | GitHub Contents API 逐文件比对 sha，只上传变化文件；远端多余文件删除 |
-| `ink_cover.js` / `board_cover.js` | 生成卡片封面与文章顶图的内联 SVG data URI |
+| `build_posts.js` | Reads Markdown → converts to HTML with the in-house converter → applies the `postPage` template → writes `posts/*.html` and `posts.json`; also writes `.buildstamp` |
+| `build_site.js` | Reads `posts.json` → generates home cards, archive, tag wall, category wall, about, guestbook, friends, sitemap |
+| `deploy_github.js` | Compares each file's sha via the GitHub Contents API; uploads only changed files; deletes extra remote files |
+| `ink_cover.js` / `board_cover.js` | Generate the inline SVG data URIs for card covers and post header art |
 
-## 设计规范
+## Design spec
 
-**四色体系**：宣纸 `#f5f2ea` · 墨 `#23201a` · 朱砂 `#9d2933` · 描金 `#b08d57`（青碧 `#4f7d78` 用于链接）。
+**Four-color system**: rice paper `#f5f2ea` · ink `#23201a` · vermilion `#9d2933` · gilt
+`#b08d57` (teal `#4f7d78` for links).
 
-| 部位 | 处理 |
+| Part | Treatment |
 |---|---|
-| 顶栏 | 实心墨底 + 宣纸白字 + 描金下边线，站名加粗、字距 .18em |
-| Banner | 画框式：山水图独立成 3px 墨框 + 9px 硬投影的画片 |
-| 卡片 | 3px 墨框 + 10px 描金硬投影，悬停换朱砂硬投影 |
-| 按钮 / 胶囊 | 2px 方角墨边，选中朱砂实底白字 |
-| 正文块 | 3px 墨框，h2 前 6px 朱砂竖条 + 2px 墨下划线 |
-| 表格 | 2px 墨边，表头墨底白字 |
-| 侧栏 | 顶部实心墨块 + 单字方牌，激活项 5px 朱砂左条 |
-| 页脚 | 实心墨底浅字 + 描金双线压顶 |
-| 印章 | 方角 + 3px 硬投影（钤印质感），单字 **Z** |
-| 整体 | 字号 16.5、行高 2.0，圆角统一为 **0**（方正稳当） |
+| Top bar | Solid ink background + rice-paper white text + gilt bottom rule; bold site name, .18em letter spacing |
+| Banner | Picture-frame style: the landscape is its own picture with a 3px ink frame + 9px hard shadow |
+| Cards | 3px ink frame + 10px gilt hard shadow; vermilion hard shadow on hover |
+| Buttons / pills | 2px square ink border; selected state is solid vermilion with white text |
+| Body blocks | 3px ink frame; h2 preceded by a 6px vermilion bar + 2px ink underline |
+| Tables | 2px ink borders; ink header row with white text |
+| Sidebar | Solid ink block on top + single-character plaques; active item gets a 5px vermilion left bar |
+| Footer | Solid ink background, pale text, double gilt rule on top |
+| Seal | Square corners + 3px hard shadow (stamped-seal feel), single character **A** |
+| Overall | 16.5px type, 2.0 line height, border radius uniformly **0** (square and steady) |
 
-字体：标题楷体（STKaiti / KaiTi），正文宋体；界面图标全部是 `stroke: currentColor` 的内联 SVG，
-**零彩色 emoji**（文章正文里的 ✅/❌/⚠ 在构建时规整为单色 ✓/✗/!）。
+Type: KaiTi (STKaiti / KaiTi) for headings, Songti for body text; all interface icons are
+inline SVG with `stroke: currentColor` — **zero color emoji** (✅/❌/⚠ in post bodies are
+normalized to monochrome ✓/✗/! at build time).
 
-## 命名规则
+## Naming rules
 
-| 位置 | 用哪个 |
+| Where | What to use |
 |---|---|
-| 浏览器标题 / 顶栏品牌 / 侧栏与关于页标题 | **ZY驿站**（顶栏前挂印章 Z） |
-| 卡片作者 / 文章页「作者 ZY」/ 主页脚版权 | **ZY** |
-| 印章（顶栏小印 / Banner 大印 / favicon） | **Z** |
-| 域名 / GitHub / 邮箱 | felixdsh2.eu.cc · JM-919 · xyxf13@gmail.com |
+| Browser title / top-bar brand / sidebar and about-page heading | **Nothing** (seal A before the top-bar name) |
+| Card author / "by Alex" on post pages / home footer copyright | **Alex** |
+| Seal (top-bar mini seal / banner large seal / favicon) | **A** |
+| Domain / GitHub / email | felixdsh2.eu.cc · JM-919 · xyxf13@gmail.com |
 
-## 工程记录
+## Engineering notes
 
-### 1. 自写 Markdown → HTML 转换器
+### 1. In-house Markdown → HTML converter
 
-支持围栏与缩进代码块、表格、有序/无序列表、引用、行内代码与加粗，代码块按语言做关键字 /
-字符串 / 数字 / 注释着色（`.k` `.s` `.n` `.c`），不引入任何第三方依赖。
+Supports fenced and indented code blocks, tables, ordered/unordered lists, blockquotes,
+inline code and bold; code blocks get keyword / string / number / comment coloring by
+language (`.k` `.s` `.n` `.c`). No third-party dependencies.
 
-### 2. SVG data URI 里的括号必须转义
+### 2. Parentheses inside SVG data URIs must be escaped
 
-封面与横幅 SVG 内部有 `url(#渐变)`，而 `encodeURIComponent` **不转义 `( ) '`**。这样的 data URI
-放进 CSS 的 `url(...)` 时，**第一个 `)` 就把地址截断**，图片静默不加载（表现为文章顶图空白、
-卡片只剩底纹）。修复：统一走 `cssUri()`（`board_cover.js`），把 `( ) '` 转成 `%28 %29 %27`；
-Banner、favicon、卡片封面、文章顶图全部改用它，14 个 data URI 已逐个校验合法可渲染。
+Cover and banner SVGs contain `url(#gradient)` internally, and `encodeURIComponent` does
+**not** escape `( ) '`. Put such a data URI in a CSS `url(...)` and the **first `)` truncates
+the address**; the image silently fails to load (blank post header art, cards left with only
+the background texture). Fix: everything goes through `cssUri()` (`board_cover.js`), which
+turns `( ) '` into `%28 %29 %27`; banner, favicon, card covers, and post header art all use
+it, and all 14 data URIs were individually verified as valid and renderable.
 
-### 3. 深色模式「保险丝」
+### 3. Dark-mode "fuse"
 
-水墨配色最初只写了浅色一套，深色下正文 / 引用 / 代码几乎不可见。处理方式：样式表末尾追加
-深色覆盖层，对每个内容选择器用 `!important` 强制高对比（55 条），并把 15 组关键配色逐一算过
-对比度，全部 ≥5.0；深色下另有一套浅色剑、浅字深底的完整镜像。
+The ink-wash palette was first written for light mode only; in dark mode body text, quotes,
+and code were nearly invisible. The fix appends a dark override layer at the end of the
+stylesheet, forcing high contrast on every content selector with `!important` (55 rules),
+with contrast ratios computed for 15 key color pairings, all ≥5.0; dark mode also has a
+complete mirrored scheme (pale swords, pale text on dark ground).
 
-### 4. 构建版本戳：每次部署都换缓存键
+### 4. Build version stamp: a fresh cache key on every deploy
 
-GitHub Pages 给 HTML 的缓存是 `max-age=600`，刚部署完访客可能仍拿到上一版页面。做法：
-`build_posts.js` 开头写入 `.buildstamp`，`build_lib.js` 读取它并给**所有站内链接**加上
-`?v=<戳>`（首页、归档、标签墙、卡片、上下篇、标签胶囊，含 JS 动态渲染的链接）。
-评论与计数按 `pathname` 归属，不受 query 影响。
+GitHub Pages serves HTML with `max-age=600`, so right after a deploy visitors may still get
+the previous page. `build_posts.js` writes `.buildstamp` first, and `build_lib.js` reads it
+and appends `?v=<stamp>` to **every internal link** (home, archive, tag wall, cards,
+previous/next, tag pills, including JS-rendered links). Comments and counters are keyed by
+`pathname`, so the query string does not affect them.
 
-### 5. URL 稳定与正文绑定
+### 5. URL stability and body binding
 
-`.slugmap.json` 保存线上实际路径，构建时优先复用同名文章的编号，**老文章 URL 永不变化**，
-评论与浏览量不会失联。正文在按 md 生成时**与文章对象一一绑定**后统一写回，
-不按文件下标做二次配对 —— 顺序与编号不一致时那样会串文。
+`.slugmap.json` records the paths actually live; at build time existing post numbers are
+reused first, so **old post URLs never change** and comments and view counts never lose
+their anchor. Bodies are **bound one-to-one to their post objects** when generated from
+Markdown and written back together — no secondary pairing by file index, which would
+scramble posts whenever order and numbering disagree.
 
-### 6. 正文里的字面量 `<br>`
+### 6. Literal `<br>` in body text
 
-段落拼接若写成 `inline(para.join('<br>'))`，会先插标签再转义，每一处换行都变成可见的 `<br>`
-文字。正确写法是先逐行转义再插真换行（`para.map(inline).join('<br>')`），另外把作者手写的
-`<br>` / `</br>` 统一折叠成空行。
+Joining paragraphs as `inline(para.join('<br>'))` inserts the tag first and escapes after,
+turning every line break into visible `<br>` text. The correct order is escape each line
+first, then insert real breaks (`para.map(inline).join('<br>')`); hand-written `<br>` /
+`</br>` in the source is also folded into blank lines.
 
-### 7. 卡片封面宽度
+### 7. Card cover width
 
-封面在网格里若带 `aspect-ratio`，会被锁成固定像素宽、右侧留白。改为 `width:100%;aspect-ratio:auto`，
-实测撑满整卡。
+If a cover carries `aspect-ratio` inside the grid, it gets locked to a fixed pixel width
+and leaves blank space on the right. Changed to `width:100%;aspect-ratio:auto`, verified to
+fill the whole card.
 
-### 8. 搜索弹窗
+### 8. Search modal
 
-弹窗用 `.search-modal[hidden]{display:none!important}` 加内联 `display` 双保险，
-避免 `display:grid` 覆盖 `[hidden]` 导致弹窗常驻遮住整页、链接点不动。
+The modal uses `.search-modal[hidden]{display:none!important}` plus an inline `display`
+as a double safeguard, so `display:grid` cannot override `[hidden]` and leave the modal
+permanently covering the page with unclickable links.
 
-## 内容规范（写作 · 配图 · 提交）
+## Content rules (writing · images · submission)
 
-站内文章一律以**独立完成的工程文档**呈现：只写事实、数据、结论与实现，不出现任何对话式表述
-——不引用他人反馈、不复述需求来源、不用「你 / 您」指代读者。文章配图按上一节自动内联，
-页面保持单文件自包含。
+Posts on this site are presented as **standalone engineering documents**: facts, data,
+conclusions, and implementation only, with no conversational phrasing — no quoting other
+people's feedback, no restating where a request came from, no addressing the reader as
+"you". Post images are inlined automatically as described above, keeping each page a
+single self-contained file.
 
-> **长期规则**：无论以后再上传任何新的 md 文档，全部遵循由你独立完成，取消所有对话式内容，
-> 你自己修改自己上传，记得清理无效文件。
+> **Standing rule**: any new Markdown document uploaded in the future follows the same
+> approach — completed independently, all conversational content removed, edited and
+> uploaded by the author, with dead files cleaned up.
 
-一次完整的发布流程：
+One complete publishing flow:
 
 ```bash
-# 1) 新 md 放进 /storage/emulated/0/MD文件/（配图放同目录 img/）
+# 1) Put the new .md in /storage/emulated/0/MD文件/ (images in the img/ folder beside it)
 cd /storage/emulated/0/脚本/github-blog
 
-# 2) 构建（会打印每篇的字数 / 代码块 / 表格 / 配图内联情况，并给缺失图片告警）
+# 2) Build (prints each post's character count / code blocks / tables / inlined images,
+#    and warns about missing images)
 node build_posts.js "/storage/emulated/0/MD文件" . && node build_site.js
 
-# 3) 部署（自动比对远端 sha，只传变化的文件）
+# 3) Deploy (compares remote shas automatically; uploads only changed files)
 GH_TOKEN=xxxxx node deploy_github.js
 ```
 
-提交前自检：
+Pre-submission checks:
 
-| 检查项 | 要求 |
+| Check | Requirement |
 |---|---|
-| 对话式内容 | 0 处（无「你 / 您」，无反馈复述） |
-| 配图 | 构建日志出现 `配图 N 张（内联 M，xxKB）`，无 `! 配图未找到` |
-| 无效文件 | 构建残留（`.cssbak` 等）、临时脚本、远端多余文件已清理 |
-| 页面 | 首页卡片 / 归档 / 标签 / 分类数量与 posts.json 一致，老文章路径不变 |
+| Conversational content | 0 occurrences (no "you", no restated feedback) |
+| Images | Build log shows the image count (inlined count, total KB); no "image not found" warnings |
+| Dead files | Build leftovers (`.cssbak`, etc.), temp scripts, and extra remote files cleaned up |
+| Pages | Home cards / archive / tags / categories counts match posts.json; old post paths unchanged |
 
-## 评论区
+## Comments
 
-评论区使用 **utterances**，评论存成 GitHub issue，按文章路径（`pathname`）归属，主题随站点昼夜切换。
+Comments use **utterances**, stored as GitHub issues and keyed by post path (`pathname`);
+the theme follows the site's day/night mode.
 
-- **看评论**：任何人可看
-- **发评论**：需用 GitHub 账号登录（防垃圾）
-- 依赖：仓库启用 Issues（Discussions 亦可），并在仓库上安装 utterances App
+- **Reading comments**: anyone can
+- **Posting comments**: requires signing in with a GitHub account (spam prevention)
+- Requirements: Issues enabled on the repository (Discussions also works) and the
+  utterances app installed on the repository
 
-## 访问统计
+## Analytics
 
-页脚接入不蒜子（busuanzi）统计站点浏览量、访客数与单篇阅读量。取不到数据时显示 `—`，
-不显示任何本机假数字。
+The footer uses busuanzi for site page views, visitor count, and per-post reads. When data
+cannot be fetched it shows `—`, never any locally fabricated number.
 
-## 部署
+## Deployment
 
 ```bash
-GH_TOKEN=<classic token, repo 权限> node deploy_github.js
+GH_TOKEN=<classic token, repo scope> node deploy_github.js
 ```
 
-脚本会列出「上传 / 删除 / 跳过」三类结果，令牌只从环境变量或 `.blogbuild/tok`（chmod 600）读取，
-不写入仓库、不落日志。
+The script lists three categories of results — upload / delete / skip. The token is read
+only from the environment or `.blogbuild/tok` (chmod 600); it is never written into the
+repository or the logs.
 
-## 声明
+## Disclaimer
 
-站内文章均为个人对公开样本的技术研究与记录；站点已设置 `noindex` 与 `robots.txt` 全站禁止收录。
+All posts are personal technical research and notes on publicly available samples. The site
+sets `noindex` and a `robots.txt` that blocks all indexing.

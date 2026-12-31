@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>通知滤盒 3.6.0 激活算法解析日志 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style> 
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+ 
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+ 
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+ 
+ 
 
-/* ---------- 顶部导航 ---------- */
+ 
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+ 
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+ 
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+ 
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+ 
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+ 
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+ 
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+ 
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+ 
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+ 
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+ 
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+ 
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+ 
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+ 
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+ 
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+ 
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+ 
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+ 
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+ 
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+ 
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+ 
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+ 
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+ 
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+ 
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+ 
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+ 
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+ 
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+ 
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+ 
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+ 
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+ 
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+ 
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+ 
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+ 
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+ 
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+ 
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+ 
+ 
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+ 
+ 
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+ 
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+ 
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+ 
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+ 
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+ 
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+ 
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+ 
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+ 
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+ 
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+ 
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+ 
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+ 
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+ 
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+ 
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+ 
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+ 
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+ 
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+ 
+ 
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+ 
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+ 
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+ 
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+ 
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+ 
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+ 
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+ 
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+ 
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+ 
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+ 
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+ 
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+ 
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+ 
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+ 
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1077,31 +1077,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle light/dark theme">☀</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Close">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="../index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="../tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="../categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="../archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="../about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="../contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="../friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="../index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="../tags.html?v=muimg3a0"><i class="ch">T</i><span class="lb">Tags</span></a>
+    <a href="../categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="../archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="../about.html?v=muimg3a0"><i class="ch">A</i><span class="lb">About</span></a>
+    <a href="../contact.html?v=muimg3a0"><i class="ch">G</i><span class="lb">Guestbook</span></a>
+    <a href="../friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">G</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
@@ -1110,86 +1110,86 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <main>
   <div class="post-cover" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27%23f7f4ec%27%2F%3E%3Cpath%20d%3D%27M0%20470%20C%20180%20420%20320%20460%20470%20424%20C%20620%20388%20780%20448%20940%20420%20C%201060%20400%201140%20424%201200%20412%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27%238fa3a6%27%20fill-opacity%3D%27.14%27%2F%3E%3Crect%20x%3D%27376%27%20y%3D%2776%27%20width%3D%27448%27%20height%3D%27448%27%20fill%3D%27%23e8d9b6%27%20stroke%3D%27%23b08d57%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M402%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20102H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M424%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20124H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M446%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20146H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M468%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20168H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M490%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20190H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M512%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20212H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M534%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20234H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M556%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20256H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M578%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20278H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M600%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20300H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M622%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20322H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M644%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20344H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M666%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20366H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M688%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20388H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M710%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20410H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M732%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20432H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M754%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20454H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M776%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20476H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M798%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20498H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27556%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27553%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27256%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27252.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27234%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27531%27%20cy%3D%27230.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27465%27%20cy%3D%27164.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27729%27%20cy%3D%27428.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%271080%27%20y%3D%27470%27%20width%3D%2752%27%20height%3D%2752%27%20fill%3D%27%239d2933%27%20opacity%3D%27.9%27%2F%3E%3Crect%20x%3D%271084%27%20y%3D%27474%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27%23f8f5ef%27%20stroke-opacity%3D%27.5%27%2F%3E%3C%2Fsvg%3E)"></div>
   <div class="post-header">
-    <h1>通知滤盒 3.6.0 激活算法解析日志</h1>
+    <h1>Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log</h1>
     <div class="post-meta">
-      <span>作者 ZY</span><i>·</i>
+      <span>By Alex</span><i>·</i>
       <span>2026-09-24</span><i>·</i>
-      <span>授权算法</span><i>·</i>
-      <span>19341 字</span><i>·</i>
-      <span>约 40 分钟</span>
+      <span>Licensing Algorithms</span><i>·</i>
+      <span>19,341 chars</span><i>·</i>
+      <span>40 min read</span>
     </div>
-    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=%E6%8E%88%E6%9D%83%E7%AE%97%E6%B3%95&v=muimg3a0">#授权算法</a><a class="tag-pill" href="../index.html?tag=%E9%80%86%E5%90%91%E5%88%86%E6%9E%90&v=muimg3a0">#逆向分析</a><a class="tag-pill" href="../index.html?tag=Android&v=muimg3a0">#Android</a></div>
+    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=Licensing&v=muimg3a0">#Licensing</a><a class="tag-pill" href="../index.html?tag=Reverse%20Engineering&v=muimg3a0">#Reverse Engineering</a><a class="tag-pill" href="../index.html?tag=Android&v=muimg3a0">#Android</a></div>
   </div>
   <div class="post-wrap">
     <article class="article-body">
-<blockquote>产物目录：<code>/storage/emulated/0/tmp/nfbox/</code><br>注册机工程：<code>/storage/emulated/0/tmp/nfbox/KeyGenFB/</code>（AIDE Pro 直接打开）<br>Frida 解锁脚本：<code>/storage/emulated/0/tmp/nfbox/frida_hook.js</code></blockquote>
-<p>通知滤盒 (Notification Filter Box) 3.6.0 —— 激活算法完整解析日志</p>
+<blockquote>Output directory: <code>/storage/emulated/0/tmp/nfbox/</code><br>Keygen project: <code>/storage/emulated/0/tmp/nfbox/KeyGenFB/</code> (open directly in AIDE Pro)<br>Frida unlock script: <code>/storage/emulated/0/tmp/nfbox/frida_hook.js</code></blockquote>
+<p>通知滤盒 (Notification Filter Box) 3.6.0 — Complete Activation Algorithm Analysis Log</p>
 <blockquote>================================================================================</blockquote>
-<p>样本 : /storage/emulated/0/Crack/通知滤盒_3.6.0.apk<br>大小 : 25,976,781 B<br>SHA256: e35e2a627545714e4548c2d7fbf3c8559ecb447f444dc1618821f6686b91a5b5<br>包名 : com.catchingnow.np        版本: 3.6.0<br>架构 : arm64-v8a（libLiteRt.so / libLiteRtClGlAccelerator.so / liblitert_jni.so / libmmkv.so）<br>DEX  : classes.dex 7,382,764 B (9054 个类) + classes2.dex 472,456 B<br>资源 : resources.arsc 1,125,924 B（7,666 条字符串池）<br>混淆 : R8/ProGuard，-repackageclasses 生效。应用自身逻辑被塞进</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>   A0/A1/A2/A4/A6/LF1/LU3/LV3/Lf3/LH3/LD3/LW2/LJ3/I3 等短包名；
-   com/catchingnow/** 保留包名但类名被压缩。Play Billing 亦被整体改名
-   （com.android.billingclient.api.BillingClient -&gt; com.android.billingclient.api.a/b/c...）。</code></pre></figure>
-<h2>0. 工具链（本机无 java / apktool / jadx，全部用纯 Python 自建）</h2>
-<p>dexstrings.py       DEX 字符串池提取（uleb128 长度前缀 + MUTF-8）<br>arsc_strings.py     resources.arsc ResStringPool 提取（不依赖 aapt）<br>nearby.py           字符串池邻接探测（池内有序，同模块名聚集）<br>dexparse.py         方法级扫描：const-string / invoke-* 反射定位<br>build_index2.py     全量方法索引 index2.tsv</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>                → 44,137 个方法 × (类名 | 方法名 | code_off | 字面量 | 调用目标)</code></pre></figure>
-<p>annodump.py         DEX 注解目录解析（Retrofit 路径类注解存放处）<br>产出文件：all_strings.txt(41,275) / arsc_strings.txt(7,666) / index2.tsv(7.0MB)</p>
-<h2>1. 激活体系总览（客户端）</h2>
-<p>付费渠道：Google Play Billing + 支付宝 SDK + 微信 SDK，三选一。<br>激活方式：① Google Play 购买/订阅  ② 支付宝/微信付款后拿「订单号」在应用内激活</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>      ③ 看广告临时解锁（(Or watch an ad to temporarily unlock)）</code></pre></figure>
-<p>本地态  ：全部落在 MMKV（libmmkv.so / com.tencent.mmkv.MMKV）。<br>服务端  ：<a href="https://napp.catchingnow.com" target="_blank" rel="noopener">https://napp.catchingnow.com</a>   （备用 <a href="https://napp.catchingnow.cn）" target="_blank" rel="noopener">https://napp.catchingnow.cn）</a><br>唯一付费位：MMKV boolean 键  18292197380L</p>
-<h2>2. 证据链（逐段）</h2>
-<h2>2.1 【唯一付费位】LU3/d;-&gt;d</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>反汇编特征:  const-string "18292197380L"
+<p>Sample   : /storage/emulated/0/Crack/通知滤盒_3.6.0.apk<br>Size     : 25,976,781 B<br>SHA256   : e35e2a627545714e4548c2d7fbf3c8559ecb447f444dc1618821f6686b91a5b5<br>Package  : com.catchingnow.np        Version: 3.6.0<br>Arch     : arm64-v8a (libLiteRt.so / libLiteRtClGlAccelerator.so / liblitert_jni.so / libmmkv.so)<br>DEX      : classes.dex 7,382,764 B (9,054 classes) + classes2.dex 472,456 B<br>Resources: resources.arsc 1,125,924 B (7,666 strings in the pool)<br>Obfuscation: R8/ProGuard, -repackageclasses in effect. The app's own logic is stuffed into</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>   short package names such as A0/A1/A2/A4/A6/LF1/LU3/LV3/Lf3/LH3/LD3/LW2/LJ3/I3;
+   com/catchingnow/** keeps its package name but class names are compressed. Play Billing is likewise renamed wholesale
+   (com.android.billingclient.api.BillingClient -&gt; com.android.billingclient.api.a/b/c...).</code></pre></figure>
+<h2>0. Toolchain (no java / apktool / jadx on this device; everything home-built in pure Python)</h2>
+<p>dexstrings.py       DEX string pool extraction (uleb128 length prefix + MUTF-8)<br>arsc_strings.py     resources.arsc ResStringPool extraction (no aapt dependency)<br>nearby.py           String-pool adjacency probing (the pool is ordered; names from the same module cluster together)<br>dexparse.py         Method-level scan: const-string / invoke-* reference location<br>build_index2.py     Full method index index2.tsv</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>                → 44,137 methods × (class name | method name | code_off | literals | call targets)</code></pre></figure>
+<p>annodump.py         DEX annotation directory parsing (where Retrofit-style path annotations live)<br>Output files: all_strings.txt (41,275) / arsc_strings.txt (7,666) / index2.tsv (7.0MB)</p>
+<h2>1. Activation System Overview (Client Side)</h2>
+<p>Payment channels: Google Play Billing + Alipay SDK + WeChat SDK — pick any one.<br>Activation methods: ① Buy/subscribe via Google Play  ② Pay via Alipay/WeChat, then enter the "order ID" in the app to activate</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>      ③ Watch an ad to temporarily unlock ("Or watch an ad to temporarily unlock")</code></pre></figure>
+<p>Local state: everything lives in MMKV (libmmkv.so / com.tencent.mmkv.MMKV).<br>Server: <a href="https://napp.catchingnow.com" target="_blank" rel="noopener">https://napp.catchingnow.com</a>   (fallback <a href="https://napp.catchingnow.cn）" target="_blank" rel="noopener">https://napp.catchingnow.cn)</a><br>The one and only paid flag: MMKV boolean key  18292197380L</p>
+<h2>2. The Evidence Chain (Step by Step)</h2>
+<h2>2.1 [The One Paid Flag] LU3/d;-&gt;d</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Disassembly signature:  const-string "18292197380L"
              invoke-static Lcom/tencent/mmkv/MMKV;-&gt;getBoolean(Ljava/lang/String;)Z
              return
-含义: 读取 Pro 状态。全应用共 15 处调用点（节选出代码偏移）：
-    LD3/u;-&gt;onClick        (Clip Cloud 云同步 —— 高级功能，点击时判定)
-    LB3/d;-&gt;accept         (购买结果广播接收)
+Meaning: reads the Pro state. 15 call sites across the whole app (code offsets excerpted):
+    LD3/u;-&gt;onClick        (Clip Cloud sync — a premium feature, checked on tap)
+    LB3/d;-&gt;accept         (purchase-result broadcast receiver)
     LD3/f1;-&gt;accept
     LH3/g;-&gt;get
-    LU3/b;-&gt;accept         (productType == "inapp" / "subs" 分支)
-    Lf3/J;-&gt;a              (Play Integrity 校验后刷新付费态)
-    Lf3/i;-&gt;a              (上报服务端校验状态)
-    Lf3/j;-&gt;a              (Retrofit 客户端构造)
-    LW2/b;-&gt;onCreate       (Application 启动初始化)
-    LD3/H0;-&gt;A0 / o0 / z0  (首页/设置 UI)
+    LU3/b;-&gt;accept         (productType == "inapp" / "subs" branch)
+    Lf3/J;-&gt;a              (refreshes the paid state after Play Integrity verification)
+    Lf3/i;-&gt;a              (reports the verification state to the server)
+    Lf3/j;-&gt;a              (Retrofit client construction)
+    LW2/b;-&gt;onCreate       (Application startup initialization)
+    LD3/H0;-&gt;A0 / o0 / z0  (home/settings UI)
     LD3/I0;-&gt;z0 / u0
     LO3/a;-&gt;o0
-→ 这 15 个点全部读同一枚布尔位，改一处即全解锁。</code></pre></figure>
-<h2>2.2 【状态写入】LU3/f;-&gt;accept</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>一次写入全部激活字段，字面量集合:
+→ All 15 sites read the same boolean; flip it in one place and everything unlocks.</code></pre></figure>
+<h2>2.2 [State Write] LU3/f;-&gt;accept</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Writes all activation fields in one go; the literal set:
     032FA6 | 12BB8D | 18292197380L | 33DK0A | 93LF2i | OOFQnP
-调用: MMKV.putBoolean / putInt / putLong / putString / remove
-→ 这是「激活成功」的唯一提交函数（Commit）。</code></pre></figure>
-<h2>2.3 【订单号摄入】LU3/h;-&gt;accept  →  LU3/k;-&gt;j(Lorg/json/JSONObject;)V</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>LU3/k;-&gt;j 关键指令与字面量:
+Calls: MMKV.putBoolean / putInt / putLong / putString / remove
+→ This is the sole commit function for "activation succeeded".</code></pre></figure>
+<h2>2.3 [Order ID Intake] LU3/h;-&gt;accept  →  LU3/k;-&gt;j(Lorg/json/JSONObject;)V</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Key instructions and literals in LU3/k;-&gt;j:
     const-string "orderId"   →  JSONObject.optString("orderId")
     const-string "951115a"   →  MMKV.putString
     const-string "33DK0A"    →  MMKV.getString
     invoke-static Landroid/text/TextUtils;-&gt;isEmpty
-    invoke-static Lcom/catchingnow/base/util/B;-&gt;c   ← 规范化（trim/小写/空值归零）
-→ 服务端返回的 JSON 里 orderId 被规范化后落到 MMKV。
-配套: LU3/k;-&gt;c  → MMKV.putString("47a966")
-      LU3/k;-&gt;h  → MMKV.putInt("92910E")        （订单类型 1=inapp 2=subs）
-      LU3/k;-&gt;k  → MMKV.getString("47a966"/"951115a")  （读回订单号）
+    invoke-static Lcom/catchingnow/base/util/B;-&gt;c   ← normalization (trim / lowercase / empty-to-zero)
+→ The orderId in the JSON returned by the server is normalized, then stored in MMKV.
+Companions: LU3/k;-&gt;c  → MMKV.putString("47a966")
+      LU3/k;-&gt;h  → MMKV.putInt("92910E")        (order type 1=inapp 2=subs)
+      LU3/k;-&gt;k  → MMKV.getString("47a966"/"951115a")  (reads the order ID back)
       LU3/k;-&gt;f  → MMKV.getString("33DK0A")</code></pre></figure>
-<h2>2.4 【设备绑定】LU3/k;-&gt;p</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>字面量: 0#Kjfe | fewva$        调用: MMKV.getLong
-        Context.getPackageName + Lcom/catchingnow/base/util/w;-&gt;a（安装标识）
-→ 订单号与设备绑定：一个订单号一台设备，换机需重新激活。</code></pre></figure>
-<h2>2.5 【服务端校验】</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>主机: Lf3/j;-&gt;a  const-string "napp.catchingnow.com"
+<h2>2.4 [Device Binding] LU3/k;-&gt;p</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Literals: 0#Kjfe | fewva$        Calls: MMKV.getLong
+        Context.getPackageName + Lcom/catchingnow/base/util/w;-&gt;a (install identifier)
+→ The order ID is bound to the device: one order ID, one device; switching devices requires re-activation.</code></pre></figure>
+<h2>2.5 [Server-Side Verification]</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Host: Lf3/j;-&gt;a  const-string "napp.catchingnow.com"
       LH3/g     const-string "napp.catchingnow.cn" / "napp.catchingnow.com"
-                （含 retrofit2 的 "baseUrl must end in /" 校验串）
-请求体字段（Lf3/i;-&gt;a 字面量全量）:
+                (including retrofit2's "baseUrl must end in /" validation string)
+Request-body fields (all literals in Lf3/i;-&gt;a):
     uid, package_name, version_code, version_name, release_type,
     android_version, locale, tz, source, app, current_timestamp, init_time,
     gp_available_order_type, gp_subs,
     alipay / alipay_sdk / wechatpay / wechatpay_sdk / wechat_subscribe,
     icebox_version, com.catchingnow.icebox, com.eg.android.AlipayGphone, com.tencent.mm
-Play Integrity 令牌键（Lf3/J;-&gt;a）:
-    play_iv, play_ibts, play_ibtss, play_r     并且内部调用 LU3/d;-&gt;d
-UI 侧佐证（resources.arsc 字符串池）:
+Play Integrity token keys (Lf3/J;-&gt;a):
+    play_iv, play_ibts, play_ibtss, play_r     and it internally calls LU3/d;-&gt;d
+UI-side corroboration (resources.arsc string pool):
     "From Alipay, Wechat pay? Enter order ID "
     "Please search FilterBox in the Alipay, Wechat bill and find the order ID
      with the status of Transaction Successful"
@@ -1197,173 +1197,173 @@ UI 侧佐证（resources.arsc 字符串池）:
      re-verify your order ID."
     "It can be activated repeatedly during the validity period, the old device
      will automatically go offline after activation."
-→ 订单号必须回源到 napp.catchingnow.com 由服务端向支付渠道核验。</code></pre></figure>
-<h2>2.6 【支付渠道 SDK】</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>Google Play Billing: com.android.billingclient.api.* （已被 R8 改名为 a/b/c/d...）
-    LF1/o 里保留 "BillingClient" / "inapp" / "subs" 字符串
-    LU3/b;-&gt;accept 里比较 productType == "highlight_settings" / "inapp" / "subs"
-支付宝: com.alipay.sdk.* / TYPE_ALIPAY / wappaygw.alipay.com
-微信  : com.tencent.mm.opensdk / LC3/k 里 "Sign=WXPay" / "order" / "payInfo"</code></pre></figure>
-<h2>3. 激活算法（完整时序，客户端视角）</h2>
-<p>S1. 用户在 Google Play / 支付宝 / 微信完成付款，拿到凭证</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>（Play → purchaseToken；支付宝 → 28 位交易号 trade_no；微信 → 28 位支付订单号）</code></pre></figure>
-<p>S2. 用户把订单号粘贴进应用的激活框（"Order ID"）<br>S3. LU3/h;-&gt;accept 触发，调用 LU3/k;-&gt;j(JSONObject)<br>S4. 应用经 OkHttp/Retrofit 请求 <a href="https://napp.catchingnow.com" target="_blank" rel="noopener">https://napp.catchingnow.com</a></p>
-<figure class="code"><figcaption>text</figcaption><pre><code>携带: orderId + uid + package_name + version_code + 设备标识 + Play Integrity 令牌</code></pre></figure>
-<p>S5. 服务端向支付渠道回源核验订单号真伪 → 返回 {"orderId": "...", "orderType": "inapp|subs"}<br>S6. LU3/k;-&gt;j 规范化后落盘（951115a / 47a966 / 92910E），并做设备绑定（0#Kjfe / fewva$）<br>S7. LU3/f;-&gt;accept 提交：MMKV.putBoolean("18292197380L", true) + 其余状态字段<br>S8. LU3/d;-&gt;d() 之后恒返回 true，15 处门禁全部放行 → Pro 生效</p>
-<blockquote>★ 关键结论：订单号是支付平台签发的交易号，真伪判定 100% 在服务端。</blockquote>
-<p>客户端不存在「本地按公式算出订单号即通过」的算法——订单号长度/前缀可以伪造，<br>但缺少支付渠道的核验回源，服务端不会下发 orderId。<br>因此「注册机」的正确形态是：(a) 结构合规订单号生成（用于格式面测试/回填），<br>(b) 直接把已经判定完成的本地态（付费位）写回去（离线激活）。</p>
-<h2>4. MMKV 键全表（逆向所得，可直接用于离线激活）</h2>
-<p>键名            类型     含义/写入点<br>18292197380L    boolean  付费位（Pro）    LU3/d;-&gt;d 读 / LU3/f;-&gt;accept 写<br>33DK0A          String   订单号镜像        LU3/k;-&gt;f 读<br>951115a         String   订单号           LU3/k;-&gt;j 写<br>47a966          String   订单号           LU3/k;-&gt;c 写 / LU3/k;-&gt;k 读<br>92910E          Int      订单类型 1/2     LU3/k;-&gt;h 写<br>12BB8D          Int      订阅状态         LU3/f;-&gt;accept 写<br>032FA6          Int      杂项状态         LU3/f;-&gt;accept 写<br>93LF2i          Long     时间戳           LU3/f;-&gt;accept 写<br>OOFQnP          Long     到期时间         LU3/f;-&gt;accept 写<br>0#Kjfe          Long     设备绑定         LU3/k;-&gt;p<br>fewva$          Long     设备绑定         LU3/k;-&gt;p<br>play_iv         String   Play Integrity 令牌  Lf3/J;-&gt;a<br>play_ibts       String   Play Integrity 令牌  Lf3/J;-&gt;a<br>play_ibtss      String   Play Integrity 令牌  Lf3/J;-&gt;a<br>play_r          Int      服务端校验结果      Lf3/J;-&gt;a<br>92910E          Int      订单类型<br>gGbr66          Long     LU3/n<br>92DD2E01        Long     LU3/n<br>6180cb          Int      LJ3/h<br>DA883B          Int      La3/h$a（通知历史）<br>highlight_settings / napp_default / inkGP2   —— 设置类实例名</p>
-<h2>5. 三条可用破解路径</h2>
-<h3>【A】运行时 Hook（最稳，不碰 APK 签名）——frida_hook.js</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>Hook LU3/d;-&gt;d 恒返回 true；顺带 Hook LU3/k;-&gt;f / LU3/f;-&gt;accept
+→ The order ID must go back to napp.catchingnow.com, where the server verifies it against the payment channel.</code></pre></figure>
+<h2>2.6 [Payment Channel SDKs]</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>Google Play Billing: com.android.billingclient.api.* (renamed by R8 to a/b/c/d...)
+    LF1/o still retains the "BillingClient" / "inapp" / "subs" strings
+    LU3/b;-&gt;accept compares productType == "highlight_settings" / "inapp" / "subs"
+Alipay: com.alipay.sdk.* / TYPE_ALIPAY / wappaygw.alipay.com
+WeChat: com.tencent.mm.opensdk / "Sign=WXPay" / "order" / "payInfo" in LC3/k</code></pre></figure>
+<h2>3. The Activation Algorithm (Full Sequence, Client's View)</h2>
+<p>S1. The user pays via Google Play / Alipay / WeChat and receives a credential</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>(Play → purchaseToken; Alipay → 28-digit trade_no; WeChat → 28-digit payment order ID)</code></pre></figure>
+<p>S2. The user pastes the order ID into the app's activation box ("Order ID")<br>S3. LU3/h;-&gt;accept fires, calling LU3/k;-&gt;j(JSONObject)<br>S4. The app requests <a href="https://napp.catchingnow.com" target="_blank" rel="noopener">https://napp.catchingnow.com</a> via OkHttp/Retrofit</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Carrying: orderId + uid + package_name + version_code + device identifier + Play Integrity token</code></pre></figure>
+<p>S5. The server verifies the order ID against the payment channel → returns {"orderId": "...", "orderType": "inapp|subs"}<br>S6. LU3/k;-&gt;j normalizes and persists it (951115a / 47a966 / 92910E), and binds the device (0#Kjfe / fewva$)<br>S7. LU3/f;-&gt;accept commits: MMKV.putBoolean("18292197380L", true) + the remaining state fields<br>S8. LU3/d;-&gt;d() returns true from then on; all 15 gates open → Pro takes effect</p>
+<blockquote>★ Key conclusion: the order ID is a transaction number issued by the payment platform, and the authenticity decision is 100% server-side.</blockquote>
+<p>There is no client-side "compute the order ID from a formula and pass" algorithm — the length/prefix of an order ID can be forged,<br>but without verification against the payment channel, the server will not issue an orderId.<br>So the correct shape of a "keygen" is: (a) generate structurally valid order IDs (for format-level testing/backfilling),<br>(b) write back the already-decided local state (the paid flag) directly (offline activation).</p>
+<h2>4. Full MMKV Key Table (From Reverse Engineering; Directly Usable for Offline Activation)</h2>
+<p>Key             Type     Meaning / write site<br>18292197380L    boolean  Paid flag (Pro)    read by LU3/d;-&gt;d / written by LU3/f;-&gt;accept<br>33DK0A          String   Order ID mirror     read by LU3/k;-&gt;f<br>951115a         String   Order ID            written by LU3/k;-&gt;j<br>47a966          String   Order ID            written by LU3/k;-&gt;c / read by LU3/k;-&gt;k<br>92910E          Int      Order type 1/2      written by LU3/k;-&gt;h<br>12BB8D          Int      Subscription state  written by LU3/f;-&gt;accept<br>032FA6          Int      Misc. state         written by LU3/f;-&gt;accept<br>93LF2i          Long     Timestamp           written by LU3/f;-&gt;accept<br>OOFQnP          Long     Expiry time         written by LU3/f;-&gt;accept<br>0#Kjfe          Long     Device binding      LU3/k;-&gt;p<br>fewva$          Long     Device binding      LU3/k;-&gt;p<br>play_iv         String   Play Integrity token  Lf3/J;-&gt;a<br>play_ibts       String   Play Integrity token  Lf3/J;-&gt;a<br>play_ibtss      String   Play Integrity token  Lf3/J;-&gt;a<br>play_r          Int      Server verification result  Lf3/J;-&gt;a<br>92910E          Int      Order type<br>gGbr66          Long     LU3/n<br>92DD2E01        Long     LU3/n<br>6180cb          Int      LJ3/h<br>DA883B          Int      La3/h$a (notification history)<br>highlight_settings / napp_default / inkGP2   —— settings instance names</p>
+<h2>5. Three Workable Cracking Paths</h2>
+<h3>[A] Runtime Hook (most stable; doesn't touch the APK signature) — frida_hook.js</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>Hook LU3/d;-&gt;d to always return true; also hook LU3/k;-&gt;f / LU3/f;-&gt;accept
 frida -U -f com.catchingnow.np -l frida_hook.js
-（R8 改名后这些类名仍然是真实类名，可直接 Java.use）</code></pre></figure>
-<h3>【B】APK 静态补丁（免 root 运行时依赖，需重签名）</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>反编译: apktool d 通知滤盒_3.6.0.apk
-目标        smali/LU3/d.smali   方法 d()Z
-原           const/4 v0, 0x0
+(After R8 renaming these are still the real class names, so Java.use works directly)</code></pre></figure>
+<h3>[B] Static APK Patch (no root runtime dependency; requires re-signing)</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>Decompile: apktool d 通知滤盒_3.6.0.apk
+Target       smali/LU3/d.smali   method d()Z
+Original     const/4 v0, 0x0
              return v0
-改           const/4 v0, 0x1
+Patched      const/4 v0, 0x1
              return v0
-可选加固     smali/LU3/k;-&gt;f 同样置 1；smali/LU3/f;-&gt;accept 置为直接 return-void
-重建重签:  apktool b 通知滤盒_3.6.0 -o unsigned.apk
+Optional hardening  set smali/LU3/k;-&gt;f to 1 as well; make smali/LU3/f;-&gt;accept return-void directly
+Rebuild &amp; re-sign:  apktool b 通知滤盒_3.6.0 -o unsigned.apk
            zipalign -p -f 4 unsigned.apk aligned.apk
            apksigner sign --ks crack.keystore --out 通知滤盒_3.6.0_patched.apk aligned.apk
-注意: 重签名后 Google Play 购买链路失效（签名校验），但本地付费位已置位，功能全开。</code></pre></figure>
-<h3>【C】MMKV 离线写入（本注册机 App 已实现，需 root）</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>目标容器: /data/data/com.catchingnow.np/{files/mmkv|pref}/&lt;实例名&gt;
-写入:     18292197380L = true
-          951115a / 47a966 = &lt;订单号&gt;
+Note: after re-signing, the Google Play purchase path breaks (signature check), but the local paid flag is already set, so all features are unlocked.</code></pre></figure>
+<h3>[C] Offline MMKV Write (already implemented in this keygen app; requires root)</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>Target container: /data/data/com.catchingnow.np/{files/mmkv|pref}/&lt;instance name&gt;
+Write:    18292197380L = true
+          951115a / 47a966 = &lt;order ID&gt;
           92910E = 1
-流程:     am force-stop com.catchingnow.np → 备份 → 重写容器 + .crc → 启动应用
-风险:     若目标用加密 MMKV 实例，明文写入无效 —— 此时改用路径 A。</code></pre></figure>
-<h2>6. 证据文件清单（本次分析产出）</h2>
-<p>Crack/../tmp/nfbox/all_strings.txt      41,275 条 DEX 字符串<br>Crack/../tmp/nfbox/arsc_strings.txt      7,666 条资源字符串<br>Crack/../tmp/nfbox/index2.tsv           44,137 个方法的 类|方法|字面量|调用 索引<br>Crack/../tmp/nfbox/app_classes.txt       183 个保留包名的应用类<br>Crack/../tmp/nfbox/dexparse.py           纯 Python DEX 逆向器</p>
+Flow:     am force-stop com.catchingnow.np → back up → rewrite container + .crc → launch the app
+Risk:     if the target uses an encrypted MMKV instance, plaintext writes won't take effect — use path A instead.</code></pre></figure>
+<h2>6. Evidence File List (Produced by This Analysis)</h2>
+<p>Crack/../tmp/nfbox/all_strings.txt      41,275 DEX strings<br>Crack/../tmp/nfbox/arsc_strings.txt      7,666 resource strings<br>Crack/../tmp/nfbox/index2.tsv           class|method|literal|call index for 44,137 methods<br>Crack/../tmp/nfbox/app_classes.txt       183 app classes with retained package names<br>Crack/../tmp/nfbox/dexparse.py           pure-Python DEX reverser</p>
 <blockquote>--------------------------------------------------------------------------------</blockquote>
-<ol><li>napp 订单号格式（实测样本，追加）</li></ol>
+<ol><li>napp order ID format (measured sample, appended)</li></ol>
 <hr>
-<p>实测样本: napp_wp_xyhdab_2dwr1l0_42f6x3        全长 29</p>
-<p>段位      内容        长度   取值空间<br>napp      命名空间     4    固定（= 后端 napp.catchingnow.com）<br>wp        渠道码       2    wp=Wechat Pay / ap=Alipay / gp=Google Play<br>xyhdab    随机体①     6     [0-9a-z] 36 字母表<br>2dwr1l0   随机体②     7     [0-9a-z] 36 字母表<br>42f6x3    随机体③     6     [0-9a-z] 36 字母表</p>
-<p>判定依据：<br>a) 三段随机体字符集全部落在 [0-9a-z]，无大写、无分隔符外符号<br>b) 三段各自「零重复字符」（xyhdab / 2dwr1l0 / 42f6x3 每段内无重复），熵满格 → 均匀随机<br>c) 三段按 base36 解码分别为 2053301123 / 5194634436 / 245932743，</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> 换算成秒/毫秒/微秒时间戳全部落在 1970~1977 或越界 → 不是时间戳编码</code></pre></figure>
-<p>d) 长度 6/7/6 + 纯小写 alnum = 服务端 Math.random().toString(36).substr(2,N) 的典型指纹<br>e) 决定性证据：all_strings.txt(41,275 条字面量) 中 "napp" / "wp" / "gp" / "ap"</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> 四个字面量精确匹配计数均为 0，只有资源里的
- napp://app_settings、napp://debug、napp://mail 与主机 napp.catchingnow.com
- → 客户端从不构造、也不解析订单号，只做原样转发</code></pre></figure>
-<p>配套客户端行为（见第 2 节）：<br>LU3/h;-&gt;accept → LU3/k;-&gt;j(JSONObject) → optString("orderId") → 规范化(B;-&gt;c)<br>→ MMKV 落盘 951115a / 47a966 / 92910E，再由 LU3/f;-&gt;accept 置位 18292197380L</p>
-<p>结论：该订单号是服务端签发并写入其订单库的凭据，无校验位、无时间戳、</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>  无本地可验证的数学关系 → 本地生成的同构字符串无法通过服务端核验。
-  可行激活通路仍为：
-    · 本地态直写（MMKV 付费位 18292197380L=true）—— keygen.py activate / 注册机 App
-    · Frida hook LU3/d;-&gt;d 恒真 —— frida_hook.js
-    · smali 补丁 LU3/d.smali 的 const/4 v0,0x0 → 0x1 + 重签名
-  生成器（keygen.py gen / App 按钮①）用于格式面测试与回填，不作为激活手段。</code></pre></figure>
+<p>Measured sample: napp_wp_xyhdab_2dwr1l0_42f6x3        total length 29</p>
+<p>Segment   Content        Length   Value space<br>napp      Namespace      4    Fixed (= the backend napp.catchingnow.com)<br>wp        Channel code   2    wp=WeChat Pay / ap=Alipay / gp=Google Play<br>xyhdab    Random body ①  6    [0-9a-z] 36-symbol alphabet<br>2dwr1l0   Random body ②  7    [0-9a-z] 36-symbol alphabet<br>42f6x3    Random body ③  6    [0-9a-z] 36-symbol alphabet</p>
+<p>Reasoning:<br>a) All three random bodies use only [0-9a-z] — no uppercase, no symbols outside the separators<br>b) Each of the three bodies has "zero repeated characters" (xyhdab / 2dwr1l0 / 42f6x3 have no repeats within a segment), entropy maxed out → uniformly random<br>c) Decoded as base36, the three bodies are 2053301123 / 5194634436 / 245932743 respectively,</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> and converted to second/millisecond/microsecond timestamps they all land in 1970–1977 or out of range → not a timestamp encoding</code></pre></figure>
+<p>d) Lengths 6/7/6 + pure lowercase alphanumerics = the classic fingerprint of server-side Math.random().toString(36).substr(2,N)<br>e) Decisive evidence: among the 41,275 literals in all_strings.txt, "napp" / "wp" / "gp" / "ap"</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> all have an exact-match count of 0; only the resources contain
+ napp://app_settings, napp://debug, napp://mail and the host napp.catchingnow.com
+ → the client never constructs or parses order IDs; it forwards them verbatim</code></pre></figure>
+<p>Matching client behavior (see section 2):<br>LU3/h;-&gt;accept → LU3/k;-&gt;j(JSONObject) → optString("orderId") → normalization (B;-&gt;c)<br>→ persisted to MMKV as 951115a / 47a966 / 92910E, then LU3/f;-&gt;accept sets 18292197380L</p>
+<p>Conclusion: this order ID is a credential issued by the server and written into its order database — no check digit, no timestamp,</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>  and no locally verifiable mathematical relation → a locally generated look-alike string cannot pass server verification.
+  The viable activation routes remain:
+    · Direct local-state write (MMKV paid flag 18292197380L=true) — keygen.py activate / the keygen app
+    · Frida hook making LU3/d;-&gt;d always true — frida_hook.js
+    · smali patch of LU3/d.smali's const/4 v0,0x0 → 0x1 + re-signing
+  The generator (keygen.py gen / app button ①) is for format-level testing and backfilling, not an activation method.</code></pre></figure>
 <hr>
-<ol><li>关于「起始序号」——它不来自 APK</li></ol>
+<ol><li>About the "starting serial number" — it doesn't come from the APK</li></ol>
 <hr>
-<p>结论：真实订单号里【没有序号字段】，「起始序号」是本注册机自己引入的本地参数。</p>
-<p>证据：<br>a) napp 订单号 napp_wp_xyhdab_2dwr1l0_42f6x3 的三段随机体各自独立随机</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> （段内零重复字符、熵满格、base36 时间戳全部越界），无递增/计数结构</code></pre></figure>
-<p>b) dex 全量 41,275 条字面量中 napp / wp / gp / ap 精确匹配计数全为 0；</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> 客户端不构造订单号，不存在订单号计数器</code></pre></figure>
-<p>c) 无任何 seq / serial / counter 字面量挂在订单链路上</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> （唯一的 sequence_num 是 Firebase 的 event_payloads 表）</code></pre></figure>
-<p>d) MMKV 键表里没有计数器键：LU3/n;-&gt;a 做的是</p>
+<p>Conclusion: real order IDs have [no serial-number field]; the "starting serial number" is a local parameter introduced by this keygen itself.</p>
+<p>Evidence:<br>a) The three random bodies of the napp order ID napp_wp_xyhdab_2dwr1l0_42f6x3 are each independently random</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> (zero repeated characters within a segment, entropy maxed out, base36 timestamps all out of range), with no incrementing/counter structure</code></pre></figure>
+<p>b) Among all 41,275 DEX literals, exact matches for napp / wp / gp / ap are all 0;</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> the client doesn't construct order IDs, and there is no order-ID counter</code></pre></figure>
+<p>c) No seq / serial / counter literal is attached to the order path</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> (the only sequence_num is Firebase's event_payloads table)</code></pre></figure>
+<p>d) There is no counter key in the MMKV key table: what LU3/n;-&gt;a does is</p>
 <figure class="code"><figcaption>text</figcaption><pre><code> MMKV.getLong("gGbr66") + Math.max(..., System.currentTimeMillis())
- —— 这是「单调时间戳护栏」（记录上次校验时间），不是序号</code></pre></figure>
-<p>本生成器里「序号」的两处真实用途：</p>
-<ol><ol><li>备用 28 位平台交易号格式：第 11-24 位（支付宝）/ 6-18 位（微信）是流水号，</li></ol></ol>
-<p>实测样本不足，故用「起始序号 + i」作可控填充值</p>
-<ol><ol><li>napp 格式 + 给出 --seed 时：第 i 个码由 seed + 起始序号 + i 派生，</li></ol></ol>
-<p>保证「同序号同码」，便于批量回填与复测；不给 --seed 则为真随机，<br>与真实签发方式一致</p>
-<p>已实现并验证：<br>gen --qty 3 --seed 42 --seq 1000    两次运行结果逐字节一致  → 复现性 PASS<br>seq 1001 的第 1 个码 == seq 1000 的第 2 个码                 → 序号语义正确</p>
+ — a "monotonic timestamp guard" (recording the last verification time), not a serial number</code></pre></figure>
+<p>The two real uses of the "serial number" in this generator:</p>
+<ol><ol><li>Fallback 28-digit platform transaction-number format: digits 11–24 (Alipay) / 6–18 (WeChat) are the serial,</li></ol></ol>
+<p>and with too few measured samples, "starting serial + i" serves as a controllable filler value</p>
+<ol><ol><li>napp format with --seed given: the i-th code is derived from seed + starting serial + i,</li></ol></ol>
+<p>guaranteeing "same serial, same code" for batch backfilling and re-testing; without --seed it's truly random,<br>matching how real ones are issued</p>
+<p>Implemented and verified:<br>gen --qty 3 --seed 42 --seq 1000    two runs byte-identical  → reproducibility PASS<br>code #1 at seq 1001 == code #2 at seq 1000                 → serial semantics correct</p>
 <hr>
-<ol><li>订单号验证流程 —— 客户端校验 + 在线服务器验证（baksmali 精确反编译）</li></ol>
+<ol><li>Order ID verification flow — client checks + online server verification (precise baksmali decompilation)</li></ol>
 <hr>
-<p>工具升级：openjdk 17.0.20（手动解包绕过 dpkg PATH 问题）+ baksmali 2.5.2</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>      → 9054 个 smali 文件；注意 sdcard 是大小写不敏感 FUSE，Lf3/ 与 LF3/
-        会撞名，必须反编译到 ext4 路径（/data/.../files/smali）。</code></pre></figure>
-<p>【9.1 客户端本地校验：只有两条，无任何格式/校验位/算法】<br>方法: LU3/k;-&gt;j(LF1/d;Ljava/lang/String;)Z      (smali: U3/k.smali:816)<br>p1 = LF1/d  = Google Play Purchase 包装</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>   .a = purchaseData JSON 原文
+<p>Toolchain upgrade: openjdk 17.0.20 (manually unpacked to bypass the dpkg PATH problem) + baksmali 2.5.2</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>      → 9,054 smali files; note that sdcard is a case-insensitive FUSE mount, so Lf3/ and LF3/
+        would collide — must decompile to an ext4 path (/data/.../files/smali).</code></pre></figure>
+<p>[9.1 Client-side local checks: only two, no format/check-digit/algorithm at all]<br>Method: LU3/k;-&gt;j(LF1/d;Ljava/lang/String;)Z      (smali: U3/k.smali:816)<br>p1 = LF1/d  = Google Play Purchase wrapper</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>   .a = raw purchaseData JSON
    .b = signature
-   .c = 解析后的 JSONObject
-   a() = c.optInt("purchaseState", 1)      ← 0=已购 1=已取消 2=待处理
-   b() = c.optString("purchaseToken")      ← 注意：不是 orderId</code></pre></figure>
-<p>逻辑:</p>
-<ol><ol><li>token = p1.b();  if (com.catchingnow.base.util.B;-&gt;c(token) 为空) return false</li><li>if (p1.a() == 2) return false                       ← 拒绝 PENDING（未完成付款）</li><li>MMKV.putString("33DK0A", p2)                        ← 存 purchaseData 原文</li><li>LU3/k;-&gt;h(1)  → MMKV.putInt("92910E", 1)            ← 订单类型 = 1 (inapp)</li><li>orderId = p1.c.optString("orderId"); 空则置 null</li></ol></ol>
-<p>MMKV.putString("951115a", orderId)                  ← 存 Play 的 GPA 订单号</p>
-<ol><ol><li>LU3/k;-&gt;c(p1.b()) → MMKV.putString("47a966", token) ← 存 purchaseToken return true ★ 客户端不做任何订单号格式校验 —— 只有「非空 + 未处于 PENDING」。</li></ol></ol>
-<p>（之前把 47a966 当成订单号是错的：47a966 存的是 purchaseToken。）</p>
-<p>调用点: LU3/h;-&gt;accept(Ljava/lang/Object;Ljava/lang/Object;)V  (implements Ls7/a = BiConsumer)<br>if (LU3/k;-&gt;j(purchase, json)) LU3/k;-&gt;i(Z)   ← 成功则进服务端同步<br>else 构造 LW3/a(type=1, message=...) 报错</p>
-<p>【9.2 在线服务器验证：存在，且是真正的判定方】<br>服务接口（自家注解版 Retrofit，非标准 retrofit2）:<br>LX3/a  (smali: X3/a.smali)</p>
+   .c = parsed JSONObject
+   a() = c.optInt("purchaseState", 1)      ← 0=purchased 1=cancelled 2=pending
+   b() = c.optString("purchaseToken")      ← note: not orderId</code></pre></figure>
+<p>Logic:</p>
+<ol><ol><li>token = p1.b();  if (com.catchingnow.base.util.B;-&gt;c(token) is empty) return false</li><li>if (p1.a() == 2) return false                       ← rejects PENDING (payment not completed)</li><li>MMKV.putString("33DK0A", p2)                        ← stores the raw purchaseData</li><li>LU3/k;-&gt;h(1)  → MMKV.putInt("92910E", 1)            ← order type = 1 (inapp)</li><li>orderId = p1.c.optString("orderId"); if empty, set null</li></ol></ol>
+<p>MMKV.putString("951115a", orderId)                  ← stores Play's GPA order ID</p>
+<ol><ol><li>LU3/k;-&gt;c(p1.b()) → MMKV.putString("47a966", token) ← stores the purchaseToken; return true ★ The client performs no order-ID format check whatsoever — only "non-empty + not PENDING".</li></ol></ol>
+<p>(Treating 47a966 as the order ID earlier was wrong: 47a966 stores the purchaseToken.)</p>
+<p>Call site: LU3/h;-&gt;accept(Ljava/lang/Object;Ljava/lang/Object;)V  (implements Ls7/a = BiConsumer)<br>if (LU3/k;-&gt;j(purchase, json)) LU3/k;-&gt;i(Z)   ← on success, proceed to server sync<br>else construct LW3/a(type=1, message=...) and report an error</p>
+<p>[9.2 Online server verification: it exists, and it is the real decision-maker]<br>Service interface (home-grown annotated Retrofit, not standard retrofit2):<br>LX3/a  (smali: X3/a.smali)</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>a()                                          @LH8/f("10202be9") → LY3/a
 b(Z from_resume, String order_id, int order_type)
-                                             @LH8/f("101f4cd2") → LW3/b   ← 订单验证
-c()                                          @LH8/o("101f8798") → LY3/b   ← 心跳</code></pre></figure>
+                                             @LH8/f("101f4cd2") → LW3/b   ← order verification
+c()                                          @LH8/o("101f8798") → LY3/b   ← heartbeat</code></pre></figure>
 <p>Ly3/a  (smali: y3/a.smali)</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>a()                                          @LH8/f("2001e44e") → Lv3/c</code></pre></figure>
-<p>注解体系（自家混淆）:<br>LH8/f  value = 8 位十六进制端点 ID   → 解析为 path，HTTP 方法 "GET"<br>LH8/g  value = ...                   → 另一 HTTP 方法注解<br>LH8/o  value = 8 位十六进制端点 ID<br>LH8/t  value = 参数名（from_resume / order_id / order_type），encoded 标志<br>解析器: F8/G（自家迷你 Retrofit 的 ServiceMethod，反射读注解拼 URL）</p>
-<p>Base URL（由 LH3/g 拼接）:<br>"<a href="https://"" target="_blank" rel="noopener">https://"</a> + (中文环境或 LU3/e;-&gt;g 条件成立 ? "napp.catchingnow.cn" : "napp.catchingnow.com") + "/api/"<br>→ <a href="https://napp.catchingnow.com/api/" target="_blank" rel="noopener">https://napp.catchingnow.com/api/</a><br>实际请求 = baseUrl + 端点ID + 查询参数，例如:<br><a href="https://napp.catchingnow.com/api/101f4cd2?from_resume=..&amp;order_id=..&amp;order_type=.." target="_blank" rel="noopener">https://napp.catchingnow.com/api/101f4cd2?from_resume=..&amp;order_id=..&amp;order_type=..</a></p>
-<p>请求参数注入（OkHttp 拦截器 Lf3/i，implements Lg8/r）:<br>current_timestamp, uid, source, init_time, package_name, version_code,<br>version_name, android_version, locale, tz, release_type, app,<br>gp_available_order_type, gp_subs, alipay_sdk, wechatpay_sdk, wechat_subscribe<br>另一拦截器 Lf3/j 把请求 host 强制改写为 "napp.catchingnow.com"。</p>
-<p>响应契约 LW3/b（Gson, LY0/b = @SerializedName）:<br>remain_duration   Long   → MMKV "93LF2i"   剩余有效期<br>purchase_timestamp Long  → MMKV "OOFQnP"   购买时间<br>cfg               Object → MMKV "12BB8D"   （JSON 串）功能开关:</p>
+<p>Annotation system (home-grown obfuscation):<br>LH8/f  value = 8-hex-digit endpoint ID   → resolved to a path, HTTP method "GET"<br>LH8/g  value = ...                   → another HTTP method annotation<br>LH8/o  value = 8-hex-digit endpoint ID<br>LH8/t  value = parameter name (from_resume / order_id / order_type), encoded flag<br>Parser: F8/G (the home-grown mini-Retrofit's ServiceMethod; reads annotations via reflection to assemble the URL)</p>
+<p>Base URL (assembled by LH3/g):<br>"<a href="https://"" target="_blank" rel="noopener">https://"</a> + (Chinese locale or the LU3/e;-&gt;g condition holds ? "napp.catchingnow.cn" : "napp.catchingnow.com") + "/api/"<br>→ <a href="https://napp.catchingnow.com/api/" target="_blank" rel="noopener">https://napp.catchingnow.com/api/</a><br>Actual request = baseUrl + endpoint ID + query parameters, e.g.:<br><a href="https://napp.catchingnow.com/api/101f4cd2?from_resume=..&amp;order_id=..&amp;order_type=.." target="_blank" rel="noopener">https://napp.catchingnow.com/api/101f4cd2?from_resume=..&amp;order_id=..&amp;order_type=..</a></p>
+<p>Request-parameter injection (OkHttp interceptor Lf3/i, implements Lg8/r):<br>current_timestamp, uid, source, init_time, package_name, version_code,<br>version_name, android_version, locale, tz, release_type, app,<br>gp_available_order_type, gp_subs, alipay_sdk, wechatpay_sdk, wechat_subscribe<br>Another interceptor, Lf3/j, force-rewrites the request host to "napp.catchingnow.com".</p>
+<p>Response contract LW3/b (Gson, LY0/b = @SerializedName):<br>remain_duration   Long   → MMKV "93LF2i"   remaining validity<br>purchase_timestamp Long  → MMKV "OOFQnP"   purchase time<br>cfg               Object → MMKV "12BB8D"   (JSON string) feature switches:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>                          show_purchase_parallax / show_rate / show_rewarded_ad /
                           allow_web_rule / show_release_notice</code></pre></figure>
-<p>delete_order      Bool   → true 时清本地: LV3/b;-&gt;h(int) + LV3/b;-&gt;c(String)<br>orders            List   → 可购买项 {id,title,description,price_text,url,type}</p>
+<p>delete_order      Bool   → when true, clears local state: LV3/b;-&gt;h(int) + LV3/b;-&gt;c(String)<br>orders            List   → purchasable items {id,title,description,price_text,url,type}</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>                          type: 0=GENERAL 1=ALIPAY 2=GPLAY 3=WECHATPAY</code></pre></figure>
-<p>messages / dialog_info / purchased_ui<br>→ 另有 MMKV "032FA6" 被服务端结果覆盖（int 状态）</p>
-<p>【9.3 关键：本地付费位为真时，整段在线校验被跳过】<br>Lf3/j;-&gt;a 与 Lf3/J;-&gt;a 开头完全一致:</p>
+<p>messages / dialog_info / purchased_ui<br>→ Additionally, MMKV "032FA6" is overwritten by the server result (int state)</p>
+<p>[9.3 Key point: when the local paid flag is true, the entire online verification is skipped]<br>Lf3/j;-&gt;a and Lf3/J;-&gt;a start out identically:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>invoke-static  LU3/d;-&gt;d()        ← MMKV.getBoolean("18292197380L")
 invoke-interface LU3/e;-&gt;b()
 const/4 v1, #1
-if-ne v? , v1  → 跳到方法末尾（返回 v5），跳过后续全部 napp 请求
+if-ne v? , v1  → jump to the end of the method (return v5), skipping all subsequent napp requests
 const-string "napp.catchingnow.com"</code></pre></figure>
-<p>同理 LU3/k;-&gt;m(Context, X3/a) 里: if (MMKV.b()) 跳过 10202be9 启动查询。<br>★ 这正是「本地写付费位 = 离线激活生效」的直接证据，也是 Frida/smali 补丁的着力点。</p>
-<p>【9.4 完整时序】<br>A. Google Play 购买</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> Play 返回 INAPP_PURCHASE_DATA → LF1/n;-&gt;call 解析 → 构造 LF1/d
- → LU3/h;-&gt;accept → LU3/k;-&gt;j  (本地两条校验 + 落 MMKV)
+<p>Likewise in LU3/k;-&gt;m(Context, X3/a): if (MMKV.b()) skips the 10202be9 startup query.<br>★ This is direct evidence that "writing the paid flag locally = offline activation works", and also the leverage point for the Frida/smali patches.</p>
+<p>[9.4 Full sequence]<br>A. Google Play purchase</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> Play returns INAPP_PURCHASE_DATA → LF1/n;-&gt;call parses it → constructs LF1/d
+ → LU3/h;-&gt;accept → LU3/k;-&gt;j  (two local checks + persist to MMKV)
  → LU3/k;-&gt;i(Z) → LX3/a;-&gt;b(from_resume, MMKV["47a966"], MMKV["92910E"])
  → POST/GET https://napp.catchingnow.com/api/101f4cd2?order_id=...&amp;order_type=2
- → 服务端核验 → LW3/b{remain_duration, purchase_timestamp, cfg, delete_order, orders}
- → C3/n 落地: MMKV 93LF2i / OOFQnP / 12BB8D / 032FA6，必要时清本地订单</code></pre></figure>
-<p>B. 支付宝 / 微信订单号（napp_wp_... / napp_ap_...）</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> 同一 101f4cd2 接口，order_type = 1(支付宝) / 3(微信)，order_id = 用户输入的订单号
- 客户端同样不做格式校验，完全由服务端订单库判定</code></pre></figure>
-<p>C. 启动时</p>
-<figure class="code"><figcaption>text</figcaption><pre><code> LU3/k;-&gt;m(Context, X3/a): 若本地标记未置位 → LX3/a;-&gt;a() = 10202be9
+ → server verification → LW3/b{remain_duration, purchase_timestamp, cfg, delete_order, orders}
+ → C3/n lands it: MMKV 93LF2i / OOFQnP / 12BB8D / 032FA6, clearing the local order if needed</code></pre></figure>
+<p>B. Alipay / WeChat order ID (napp_wp_... / napp_ap_...)</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> Same 101f4cd2 endpoint, order_type = 1 (Alipay) / 3 (WeChat), order_id = the order ID entered by the user
+ The client likewise does no format check; the server's order database decides entirely</code></pre></figure>
+<p>C. At startup</p>
+<figure class="code"><figcaption>text</figcaption><pre><code> LU3/k;-&gt;m(Context, X3/a): if the local flag is not set → LX3/a;-&gt;a() = 10202be9
  → LY3/a{trail_duration, in_app_review, notify_p_interval, init_timestamp}</code></pre></figure>
-<p>D. 心跳</p>
+<p>D. Heartbeat</p>
 <figure class="code"><figcaption>text</figcaption><pre><code> LX3/a;-&gt;c() = 101f8798 → LY3/b{time}</code></pre></figure>
-<p>【9.5 破解着力点（按可靠性排序）】</p>
-<ol><ol><li>LU3/d;-&gt;d()Z 恒 true            —— 一行 Hook / 一个 smali 常量，跳过全部在线校验</li><li>LX3/a;-&gt;b(...) 返回伪造 LW3/b    —— remain_duration 拉满 + delete_order=false</li></ol></ol>
-<p>（Frida: 直接构造 LW3/b 实例并 set 字段，或 Hook C3/n 的响应处理）</p>
-<ol><ol><li>MMKV 直写 18292197380L=true + 93LF2i/OOFQnP</li><li>纯客户端伪造订单号无效 —— 服务端查自己的订单库，本地无任何可验证的数学关系</li></ol></ol>
+<p>[9.5 Cracking leverage points (ranked by reliability)]</p>
+<ol><ol><li>LU3/d;-&gt;d()Z always true            — one hook / one smali constant, skips all online verification</li><li>LX3/a;-&gt;b(...) returns a forged LW3/b    — remain_duration maxed out + delete_order=false</li></ol></ol>
+<p>(Frida: construct an LW3/b instance directly and set its fields, or hook C3/n's response handling)</p>
+<ol><ol><li>Write MMKV directly: 18292197380L=true + 93LF2i/OOFQnP</li><li>Forging an order ID purely client-side is useless — the server checks its own order database, and there is no locally verifiable mathematical relation</li></ol></ol>
 <hr>
-<ol><li>在线验证协议实测 + 服务端逻辑漏洞（30+ 组对照实验，100% 可复现）</li></ol>
+<ol><li>Online verification protocol measured live + server logic flaw (30+ controlled experiments, 100% reproducible)</li></ol>
 <hr>
-<p>对象: GET <a href="https://napp.catchingnow.com/api/101f4cd2" target="_blank" rel="noopener">https://napp.catchingnow.com/api/101f4cd2</a></p>
-<figure class="code"><figcaption>text</figcaption><pre><code>  对应 X3/a;-&gt;b(Z from_resume, String order_id, int order_type) @LH8/f("101f4cd2")</code></pre></figure>
-<p>【10.1 决定性矩阵】只变 order_type，order_id 固定为垃圾串 "ZZZ_GARBAGE_x"<br>order_type=0 (GENERAL)    3/3 → remain_duration = -1      拒绝<br>order_type=1 (ALIPAY)     3/3 → remain_duration = 3130617600000   永久版 ✓<br>order_type=2 (GPLAY)      3/3 → remain_duration = -1      拒绝<br>order_type=3 (WECHATPAY)  3/3 → remain_duration = -1      拒绝<br>不传 order_id                  → remain_duration = 0       无</p>
-<p>【10.2 只变 order_id，order_type 固定 = 1】全部 → 3130617600000<br>"A" / "zzz" / "napp_ap_x_y_z" / "!!!非法字符!!!" / 40 位随机串  → 全部永久版<br>★ 服务端对支付宝渠道（order_type=1）完全不做订单真伪校验，</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>结果与 order_id 内容、长度、前缀、字符集 全部无关。</code></pre></figure>
-<p>【10.3 排除「是本机已被激活」的假说】<br>· 换随机 uid 参数        → 仍永久版<br>· 去掉 napp_ 前缀        → 仍永久版（"ap_fwj9nc_h5t7yxy_p05b"）<br>· 连续 30+ 次调用        → 结果稳定，与调用次序无关<br>→ 是服务端逻辑漏洞，不是设备/会话状态。</p>
-<p>【10.4 完整响应样例（order_type=1）】<br>{"purchase_timestamp":1789025611742,<br>"remain_duration":3130617600000,<br>"dialog_info":{"title":"Active Success","message":"Thank you for your support.","btn":"OK"},<br>"orders":null,<br>"purchased_ui":{"display_play_purchased":true,"display_alipay_purchased":true},<br>"cfg":{"show_rate":true,"show_purchase_parallax":true,"allow_web_rule":false,"show_rewarded_ad":true},<br>"delete_order":false,"purchase_available":true,"purchase_in_duration":true,<br>"order_id":"..."}<br>3130617600000 ms ≈ 99.2 年</p>
-<p>【10.5 其余端点实测】<br>10202be9（LX3/a;-&gt;a  初始状态） → {}（LY3/a 全默认值）<br>101f8798（LX3/a;-&gt;c  心跳）     → {"time":1789025433699}（服务端时间戳）</p>
-<p>【10.6 订单号格式规则（服务端自证）】<br>服务端在 orders[] 里自己签发: napp_ap_y26iw0_2dwr1l0_9a3a<br>连续 5 次调用采集:          napp_ap_y26iw0 / y26iw1 / y26iw3 / y26iw9 / y26iwb<br>第3段 base36 单调递增（y26iw0=2061493648 → y26iwb=+11）→ 全局自增计数器的 base36<br>第4段 7 位恒定 = 设备/会话 ID（用户样本与本次采集都是 2dwr1l0）<br>第5段 = 变长随机尾<br>结构: napp_&lt;渠道码 ap|wp|gp&gt;<em>&lt;自增base36&gt;</em>&lt;设备7&gt;_&lt;随机尾&gt;</p>
-<p>【10.7 注册机算法（最终）】</p>
-<ol><ol><li>造一个订单号（内容无所谓，仅需非空）: napp_ap_&lt;6&gt;<em>&lt;7&gt;</em>&lt;4&gt;</li><li>GET {base}101f4cd2?order_id=&lt;上面&gt;&amp;order_type=1</li><li>取回 remain_duration=3130617600000, purchase_timestamp=now</li><li>写回 MMKV 三件套:</li></ol></ol>
-<p>18292197380L = true               （LU3/d;-&gt;d() 切到付费实现 LV3/b）<br>OOFQnP       = purchase_timestamp<br>93LF2i       = remain_duration<br>门禁 LU3/e;-&gt;a(J)Z = (93LF2i + OOFQnP - now) &gt; 0  → true，永久 Pro<br>已实现: keygen.py online / activate  ；KeyGenFB/src/.../OnlineActivator.java（已编译实测通过）</p>
-<p>【10.8 已产出的 hook APK】<br>文件: /storage/emulated/0/Crack/通知滤盒<em>3.6.0</em>patched.apk   (25.0 MB)<br>做法: baksmali 反编译 → 改 smali → smali 重编译 dex → 重打包 → apksig v1+v2+v3 签名<br>补丁点（4 处，覆盖两套实现）:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>U3/d.smali     d()LU3/e;    move-result v0 后插 const/4 v0,0x1
-                            → 无视 18292197380L，恒返回付费实现 LV3/b
-U3/k.smali  a(J)Z / b()I / g()Z / j(LF1/d;Ljava/lang/String;)Z    → 恒真
-V3/b.smali  同上四项                                              → 恒真</code></pre></figure>
-<p>验证: apksig 校验 v1=true v2=true v3=true；成品 dex 内补丁已复核<br>注意: 重签名后 Google Play 购买链路失效；但因门禁恒真 + b()==1 跳过在线校验，功能全开<br>================================================================================</p>
+<p>Target: GET <a href="https://napp.catchingnow.com/api/101f4cd2" target="_blank" rel="noopener">https://napp.catchingnow.com/api/101f4cd2</a></p>
+<figure class="code"><figcaption>text</figcaption><pre><code>  Corresponds to X3/a;-&gt;b(Z from_resume, String order_id, int order_type) @LH8/f("101f4cd2")</code></pre></figure>
+<p>[10.1 The decisive matrix] Only order_type varies; order_id is fixed as the garbage string "ZZZ_GARBAGE_x"<br>order_type=0 (GENERAL)    3/3 → remain_duration = -1      rejected<br>order_type=1 (ALIPAY)     3/3 → remain_duration = 3130617600000   permanent edition ✓<br>order_type=2 (GPLAY)      3/3 → remain_duration = -1      rejected<br>order_type=3 (WECHATPAY)  3/3 → remain_duration = -1      rejected<br>order_id omitted              → remain_duration = 0       none</p>
+<p>[10.2 Only order_id varies, order_type fixed = 1] All → 3130617600000<br>"A" / "zzz" / "napp_ap_x_y_z" / "!!!illegal characters!!!" / a 40-character random string  → all permanent edition<br>★ The server performs no order-authenticity check at all for the Alipay channel (order_type=1),</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>and the result is entirely independent of the order_id's content, length, prefix, and character set.</code></pre></figure>
+<p>[10.3 Ruling out the "this device is already activated" hypothesis]<br>· Swap in a random uid parameter        → still permanent edition<br>· Drop the napp_ prefix        → still permanent edition ("ap_fwj9nc_h5t7yxy_p05b")<br>· 30+ consecutive calls        → stable results, independent of call order<br>→ It is a server logic flaw, not device/session state.</p>
+<p>[10.4 Full response sample (order_type=1)]<br>{"purchase_timestamp":1789025611742,<br>"remain_duration":3130617600000,<br>"dialog_info":{"title":"Active Success","message":"Thank you for your support.","btn":"OK"},<br>"orders":null,<br>"purchased_ui":{"display_play_purchased":true,"display_alipay_purchased":true},<br>"cfg":{"show_rate":true,"show_purchase_parallax":true,"allow_web_rule":false,"show_rewarded_ad":true},<br>"delete_order":false,"purchase_available":true,"purchase_in_duration":true,<br>"order_id":"..."}<br>3130617600000 ms ≈ 99.2 years</p>
+<p>[10.5 Other endpoints measured live]<br>10202be9 (LX3/a;-&gt;a  initial state) → {} (LY3/a all defaults)<br>101f8798 (LX3/a;-&gt;c  heartbeat)     → {"time":1789025433699} (server timestamp)</p>
+<p>[10.6 Order ID format rules (the server incriminates itself)]<br>The server issues these itself in orders[]: napp_ap_y26iw0_2dwr1l0_9a3a<br>Collected over 5 consecutive calls:          napp_ap_y26iw0 / y26iw1 / y26iw3 / y26iw9 / y26iwb<br>Segment 3 increases monotonically in base36 (y26iw0=2061493648 → y26iwb=+11) → the base36 of a global auto-increment counter<br>Segment 4 is a constant 7 characters = device/session ID (2dwr1l0 in both the user sample and this collection)<br>Segment 5 = variable-length random tail<br>Structure: napp_&lt;channel code ap|wp|gp&gt;<em>&lt;auto-increment base36&gt;</em>&lt;device 7&gt;_&lt;random tail&gt;</p>
+<p>[10.7 Keygen algorithm (final)]</p>
+<ol><ol><li>Make up an order ID (content doesn't matter, just non-empty): napp_ap_&lt;6&gt;<em>&lt;7&gt;</em>&lt;4&gt;</li><li>GET {base}101f4cd2?order_id=&lt;the above&gt;&amp;order_type=1</li><li>Retrieve remain_duration=3130617600000, purchase_timestamp=now</li><li>Write back the MMKV trio:</li></ol></ol>
+<p>18292197380L = true               (LU3/d;-&gt;d() switches to the paid implementation LV3/b)<br>OOFQnP       = purchase_timestamp<br>93LF2i       = remain_duration<br>Gate LU3/e;-&gt;a(J)Z = (93LF2i + OOFQnP - now) &gt; 0  → true, permanent Pro<br>Implemented: keygen.py online / activate; KeyGenFB/src/.../OnlineActivator.java (compiled and verified on device)</p>
+<p>[10.8 Hooked APK already produced]<br>File: /storage/emulated/0/Crack/通知滤盒<em>3.6.0</em>patched.apk   (25.0 MB)<br>Method: baksmali decompile → edit smali → smali recompile dex → repackage → apksig v1+v2+v3 signing<br>Patch points (4, covering both implementations):</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>U3/d.smali     d()LU3/e;    insert const/4 v0,0x1 after move-result v0
+                            → ignores 18292197380L, always returns the paid implementation LV3/b
+U3/k.smali  a(J)Z / b()I / g()Z / j(LF1/d;Ljava/lang/String;)Z    → always true
+V3/b.smali  the same four items                                              → always true</code></pre></figure>
+<p>Verification: apksig checks v1=true v2=true v3=true; the patches inside the finished dex were re-checked<br>Note: after re-signing, the Google Play purchase path breaks; but since the gate is always true + b()==1 skips online verification, all features are unlocked<br>================================================================================</p>
     </article>
-    <div class="prev-next"><a class="pn-item" href="p-06-红果短剧_去更新_完整解剖文档.html?v=muimg3a0"><div class="pn-label">上一篇</div><div>红果短剧（红果免费短剧 / 果短剧）去更新 —— 完整解剖文档（终版）</div></a><a class="pn-item" href="p-04-奥维VIP_去更新_完整补丁文档.html?v=muimg3a0"><div class="pn-label">下一篇</div><div>奥维互动地图 VIP/SVIP 完美版 —— 完整补丁文档</div></a></div>
-    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← 返回首页</a></p>
+    <div class="prev-next"><a class="pn-item" href="p-06-红果短剧_去更新_完整解剖文档.html?v=muimg3a0"><div class="pn-label">Previous</div><div>Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)</div></a><a class="pn-item" href="p-04-奥维VIP_去更新_完整补丁文档.html?v=muimg3a0"><div class="pn-label">Next</div><div>Ovital Interactive Map VIP/SVIP "Perfect Edition" — Complete Patch Documentation</div></a></div>
+    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← Back to Home</a></p>
     <section class="comments">
-      <div class="panel-head">评论</div>
+      <div class="panel-head">Comments</div>
       <div class="ut-box" id="ut-box"></div>
     </section>
   </div>
@@ -1371,31 +1371,31 @@ V3/b.smali  同上四项                                              → 恒真
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Page views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>This page <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Enter keywords, e.g. licensing / patches / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Enter keywords to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script> 
+ 
+ 
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+ 
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+ 
+ 
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1441,7 +1441,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+ 
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1548,7 +1548,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+ 
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1557,15 +1557,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','T'],
+    'Security Research': ['#f0ebe1','#e4ddce','S'], 'Dev Environment': ['#eef0e6','#dfe3d2','D']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+   
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1583,7 +1583,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+   
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1597,18 +1597,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+   
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀' : '☾'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+   
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1623,11 +1623,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+   
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+   
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1638,7 +1638,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1657,8 +1657,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          '　<a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1671,7 +1671,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1682,8 +1682,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' chars</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1692,27 +1692,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+   
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts in total';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+   
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1734,7 +1734,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+   
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1745,7 +1745,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Enter keywords to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1760,11 +1760,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Enter keywords to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1772,29 +1772,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+   
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+ 
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+   
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1802,10 +1802,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);    
   })();
 
-  /* ---- 在线留言 ---- */
+   
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1820,7 +1820,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+   
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1832,11 +1832,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet — be the first to leave one</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1848,7 +1848,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+   
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>

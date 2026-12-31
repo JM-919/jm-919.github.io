@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WinZip Mac Edition 12 12.0.7282 授权机制分析与授权服务程序 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<style>/* Alex - classical ink-wash theme */
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+/* Light-trail canvas: follows the mouse/finger globally */
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+/* ================= VARIABLE FALLBACK (theme-layer fallback, do not delete) ================= */
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+/* ==================== Theme layer (layout / components) ==================== */
+/* ================= Nothing - theme layer (layout / components) ================= */
 
-/* ---------- 顶部导航 ---------- */
+/* ---------- Top navigation ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+/* ---------- Sidebar ---------- */
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+/* ---------- Home banner ---------- */
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+/* ---------- Main container ---------- */
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+/* ---------- Category strip ---------- */
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+/* ---------- Post cards ---------- */
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+/* ---------- Archive timeline ---------- */
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+/* ---------- Tag/category wall ---------- */
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+/* ---------- About / guestbook ---------- */
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+/* ---------- Footer ---------- */
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+/* ---------- Search dialog ---------- */
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+/* ---------- Back to top ---------- */
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+/* ---------- Article body typography ---------- */
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+/* ---------- Fixed sidebar on desktop ---------- */
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+/* ---------- Very short screens (<680px high): tighten one more notch ---------- */
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+/* ---------- Compact mode for the home card list ---------- */
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+/* ================= Size tiers: compact on mobile first, roomier on desktop ================= */
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+/* ---------- Filter notice bar ---------- */
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+/* ---------- Gradient covers (instead of images, so nothing breaks) ---------- */
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+/* ---------- Background canvas must stay out of flow (or it stretches a full blank screen) ---------- */
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+/* ==================== Classical ink-wash theme layer (overrides, do not delete) ==================== */
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+/* Top bar: rice paper + hairline */
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+/* Banner: ink-wash distant mountains */
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+/* Categories/tags: thin frames, vermilion when selected */
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+/* Cards: rice paper */
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+/* Archive timeline: ink dots + thin line */
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+/* Filter bar */
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+/* Search dialog: rice paper */
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+/* Sidebar: scroll */
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+/* Footer: plain paper + vermilion dot */
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+/* Back to top */
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+/* Body: rice-paper typography + ink headings */
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+/* Code blocks: pale ink */
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+/* Progress bar: a thin vermilion line */
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+/* About/guestbook cards */
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+/* ==================== Long-text overflow guard (key fix) ==================== */
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+/* ---------- Effects toggle (canvas hidden when off) ---------- */
+/* Fallback: cover/card image areas always fill; never squeezed by aspect-ratio */
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+/* ==================== Wuxia ink additions ==================== */
+/* Vermilion seal */
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+/* Brush-stroke divider */
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+/* Top-bar icons: monochrome lines + text glyphs */
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+/* Sidebar: plain paper + seal, no color gradients */
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+/* Banner: centered seal + three monochrome icons in flow */
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+/* Separators and notes in body and footer */
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+/* Vermilion dot on post titles */
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+/* Category badge: square corners, ink background */
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+/* Brush stroke under the main title */
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+/* ==================== Xianxia layer (sea of clouds, immortal peaks, gilt lines) ==================== */
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+/* Cloud-pattern divider (ruyi motif) */
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+/* Gilt hairlines */
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+/* Jade-tablet cards */
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+/* Links and accents: teal / gilt */
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+/* Night scene: ink night + pale gold */
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+/* Slow-drifting clouds */
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+/* ==================== Sidebar redo (xianxia scroll) ==================== */
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+/* Menu: single seal-style glyph + ink text */
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+/* ==================== Cover/icon polish + online guestbook ==================== */
+/* Cover: silk rubbing - inner gilt frame + cloud ground + pale-ink glyph + small vermilion seal */
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+/* Meta icons */
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+/* Online guestbook */
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+/* Snow always on: drop the old off rules */
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+/* ==================== Ink-landscape covers / previews ==================== */
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+/* Preview image at the top of post pages */
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+/* ==================== Dark-mode contrast fixes (added after audit) ==================== */
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+/* ==================== Dark-mode 'fuse' (written last, !important to guarantee it applies) ==================== */
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+/* ==================== Final style: steady and substantial, grand and elegant ==================== */
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+/* Dark mirror (keeps high contrast) */
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+/* ==================== Final version: steady and substantial, grand and elegant (strong overrides, applied last) ==================== */
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+/* ==================== Card covers: twin swords (tips facing) ==================== */
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+/* ==================== Unified top-bar colors (brand / seal / icons on one scale) ==================== */
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+/* Same color scale at the top of the sidebar */
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+/* ==================== Article figures: .post-figure (image + caption) ==================== */
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1077,31 +1077,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle light/dark theme">☀</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Collapse">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="../index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="../tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="../categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="../archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="../about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="../contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="../friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="../index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="../tags.html?v=muimg3a0"><i class="ch">T</i><span class="lb">Tags</span></a>
+    <a href="../categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="../archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="../about.html?v=muimg3a0"><i class="ch">A</i><span class="lb">About</span></a>
+    <a href="../contact.html?v=muimg3a0"><i class="ch">G</i><span class="lb">Guestbook</span></a>
+    <a href="../friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">G</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
@@ -1110,37 +1110,37 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <main>
   <div class="post-cover" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27%23f7f4ec%27%2F%3E%3Cpath%20d%3D%27M0%20470%20C%20180%20420%20320%20460%20470%20424%20C%20620%20388%20780%20448%20940%20420%20C%201060%20400%201140%20424%201200%20412%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27%238fa3a6%27%20fill-opacity%3D%27.14%27%2F%3E%3Crect%20x%3D%27376%27%20y%3D%2776%27%20width%3D%27448%27%20height%3D%27448%27%20fill%3D%27%23e8d9b6%27%20stroke%3D%27%23b08d57%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M402%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20102H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M424%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20124H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M446%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20146H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M468%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20168H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M490%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20190H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M512%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20212H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M534%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20234H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M556%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20256H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M578%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20278H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M600%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20300H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M622%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20322H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M644%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20344H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M666%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20366H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M688%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20388H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M710%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20410H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M732%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20432H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M754%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20454H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M776%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20476H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M798%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20498H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27556%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27553%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27256%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27252.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27234%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27531%27%20cy%3D%27230.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Crect%20x%3D%271080%27%20y%3D%27470%27%20width%3D%2752%27%20height%3D%2752%27%20fill%3D%27%239d2933%27%20opacity%3D%27.9%27%2F%3E%3Crect%20x%3D%271084%27%20y%3D%27474%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27%23f8f5ef%27%20stroke-opacity%3D%27.5%27%2F%3E%3C%2Fsvg%3E)"></div>
   <div class="post-header">
-    <h1>WinZip Mac Edition 12 12.0.7282 授权机制分析与授权服务程序</h1>
+    <h1>WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server</h1>
     <div class="post-meta">
-      <span>作者 ZY</span><i>·</i>
+      <span>By Alex</span><i>·</i>
       <span>2026-09-22</span><i>·</i>
-      <span>技术笔记</span><i>·</i>
-      <span>13551 字</span><i>·</i>
-      <span>约 28 分钟</span>
+      <span>Tech Notes</span><i>·</i>
+      <span>13551 words</span><i>·</i>
+      <span>28 min read</span>
     </div>
-    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=%E6%8E%88%E6%9D%83%E7%AE%97%E6%B3%95&v=muimg3a0">#授权算法</a><a class="tag-pill" href="../index.html?tag=Mac%E5%B9%B3%E5%8F%B0&v=muimg3a0">#Mac平台</a></div>
+    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=Licensing&v=muimg3a0">#Licensing</a><a class="tag-pill" href="../index.html?tag=macOS&v=muimg3a0">#macOS</a></div>
   </div>
   <div class="post-wrap">
     <article class="article-body">
-<p>样本: /storage/emulated/0/windows/winzipmacedition12.dmg (36,204,209 字节)<br>目标: 逆向授权/注册机制, 并实现可签发合法注册码的 <strong>授权服务程序</strong>。</p>
-<blockquote>本文与随附代码用于授权的互操作/安全研究。所有结论均来自样本自身的静态分析 +<br>本机可复现的算法实现, 未对原始二进制做任何修改。</blockquote>
-<h3>0.2 第二处错误: SU_PRO 模数写错一个字节</h3>
-<p>首轮从 <code>WzEngine</code> 公钥表里抄 SU_PRO 的模数时手算 base64 出错, 把</p>
+<p>Sample: /storage/emulated/0/windows/winzipmacedition12.dmg (36,204,209 bytes)<br>Goal: reverse-engineer the licensing/registration mechanism and implement a <strong>license server program</strong> that can issue valid registration codes.</p>
+<blockquote>This article and the accompanying code are for authorized interoperability/security research. Every conclusion comes from static analysis of the sample itself +<br>locally reproducible algorithm implementations; the original binary was not modified in any way.</blockquote>
+<h3>0.2 Second error: one byte of the SU_PRO modulus copied wrong</h3>
+<p>In the first round, copying the SU_PRO modulus from the <code>WzEngine</code> public-key table, a hand-computed base64 conversion went wrong, turning</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>MBcCEACx7J+5e1wOdEm9VbLuI8kCAwEAAQ==
 -&gt; DER 30 17 02 10 00 | B1 EC 9F B9 7B 5C 0E 74 49 BD 55 B2 EE 23 C9 | 02 03 01 00 01</code></pre></figure>
-<p>的首字节 <strong>B1</strong> 误写成 <strong>C1</strong> (n = 0xC1EC9FB97B5C0E7449BD55B2EE23C9)。<br>凑巧这个错误数字能被 13x19x463 整除 (正因如此当时 "分解成功" 看起来合理),<br>真正的 n 是 <strong>0xB1EC9FB97B5C0E7449BD55B2EE23C9</strong>, 60x60 均衡半素数:</p>
+<p>the first byte <strong>B1</strong> into <strong>C1</strong> (n = 0xC1EC9FB97B5C0E7449BD55B2EE23C9).<br>Coincidentally that wrong number is divisible by 13x19x463 (which is why the "successful factorization" looked plausible at the time);<br>the real n is <strong>0xB1EC9FB97B5C0E7449BD55B2EE23C9</strong>, a balanced 60x60 semiprime:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>SU_PRO = 0xCFDD47F0282160F x 0xDB206BCAA9240A7
-d      = 0x567B6C7BACB1672C3837056D189BAD      (ECM 15.7 s 命中)</code></pre></figure>
-<p>现象正好对应实测: SU_STD 注册码通过 (它的模数抄写正确), SU_PRO 注册码被拒。</p>
+d      = 0x567B6C7BACB1672C3837056D189BAD      (ECM hit in 15.7 s)</code></pre></figure>
+<p>The symptoms match the measurements exactly: SU_STD registration codes passed (its modulus was copied correctly), SU_PRO registration codes were rejected.</p>
 <hr>
-<h2>0. 修订记录 (关键修复)</h2>
-<p>早期版本把被签名的消息当成 <code>SHA1(lower(name) + "-" + G6)[0:15]</code>, 结果应用端一律报<br>"Incorrect registration information"。重新逐指令核对 <code>su_license_verify</code> (WzEngine 0xf66a3)<br>末尾的比较块后确认: 应用端构造的是</p>
+<h2>0. Revision Notes (Key Fixes)</h2>
+<p>An early version took the signed message to be <code>SHA1(lower(name) + "-" + G6)[0:15]</code>, and the app uniformly reported<br>"Incorrect registration information". After re-checking, instruction by instruction, the comparison block at the end of <code>su_license_verify</code> (WzEngine 0xf66a3),<br>it is confirmed that what the app constructs is</p>
 <figure class="code lang-c"><figcaption>c</figcaption><pre><code>    <span class="k">unsigned</span> <span class="k">char</span> want[<span class="n">16</span>] = {<span class="n">0</span>};
-    memcpy(want + <span class="n">1</span>, sha1_digest, <span class="n">14</span>);          <span class="c">/* 不是 15! */</span>
+    memcpy(want + <span class="n">1</span>, sha1_digest, <span class="n">14</span>);          <span class="c">/* not 15! */</span>
     RSA_public_decrypt(<span class="n">15</span>, sig, key, RSA_NO_PADDING);
-    <span class="k">if</span> (memcmp(want, decrypted, <span class="n">15</span>) == <span class="n">0</span>) ok;   <span class="c">/* 即 0x00 || sha1[0:14] */</span></code></pre></figure>
-<p>对应的 x86_64 指令 (0xf689c..0xf68cd):</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>    <span class="n">0xf689e</span>  mov qword [rbp-<span class="n">0x40</span>], rcx      ; want[<span class="n">0</span>..<span class="n">7</span>]  = <span class="n">0</span>   (<span class="n">16</span> 字节清零)
+    <span class="k">if</span> (memcmp(want, decrypted, <span class="n">15</span>) == <span class="n">0</span>) ok;   <span class="c">/* i.e. 0x00 || sha1[0:14] */</span></code></pre></figure>
+<p>The corresponding x86_64 instructions (0xf689c..0xf68cd):</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>    <span class="n">0xf689e</span>  mov qword [rbp-<span class="n">0x40</span>], rcx      ; want[<span class="n">0</span>..<span class="n">7</span>]  = <span class="n">0</span>   (<span class="n">16</span> bytes zeroed)
     <span class="n">0xf68a2</span>  mov qword [rbp-<span class="n">0x39</span>], rcx      ; want[<span class="n">7</span>..<span class="n">14</span>] = <span class="n">0</span>
     <span class="n">0xf68a6</span>  mov rax, [r14]                 ; sha1[<span class="n">0</span>..<span class="n">7</span>]
     <span class="n">0xf68a9</span>  mov rdx, [r14 + <span class="n">6</span>]             ; sha1[<span class="n">6</span>..<span class="n">13</span>]
@@ -1148,206 +1148,206 @@ d      = 0x567B6C7BACB1672C3837056D189BAD      (ECM 15.7 s 命中)</code></pre><
     <span class="n">0xf68b1</span>  mov qword [rbp-<span class="n">0x3f</span>], rax      ; want[<span class="n">1</span>..<span class="n">8</span>]  = sha1[<span class="n">0</span>..<span class="n">7</span>]
     <span class="n">0xf68b5</span>  mov rax, [rbp-<span class="n">0x40</span>]            ; want[<span class="n">0</span>..<span class="n">7</span>]
     <span class="n">0xf68b9</span>  mov rdx, [rbp-<span class="n">0x39</span>]            ; want[<span class="n">7</span>..<span class="n">14</span>]
-    <span class="n">0xf68bd</span>  xor rax, [rbp-<span class="n">0x4f</span>]            ; ^= RSA 输出[<span class="n">0</span>..<span class="n">7</span>]
-    <span class="n">0xf68c1</span>  xor rdx, [rbp-<span class="n">0x48</span>]            ; ^= RSA 输出[<span class="n">7</span>..<span class="n">14</span>]</code></pre></figure>
-<p>两次重叠的 8 字节存储 = <code>memcpy(want + 1, sha1, 14)</code>, 因此签名消息是<br><strong>0x00 || SHA1(...)[0:14]</strong> (112 bit)。副产品: 该值恒小于 n, 不再需要 "m &gt;= n 换后缀" 的重试。</p>
-<p>修正后 Python 与 Java (APK) 输出逐字符一致, 且旧码 (h[0..14] 约定) 会被正确判为无效。</p>
+    <span class="n">0xf68bd</span>  xor rax, [rbp-<span class="n">0x4f</span>]            ; ^= RSA output[<span class="n">0</span>..<span class="n">7</span>]
+    <span class="n">0xf68c1</span>  xor rdx, [rbp-<span class="n">0x48</span>]            ; ^= RSA output[<span class="n">7</span>..<span class="n">14</span>]</code></pre></figure>
+<p>The two overlapping 8-byte stores = <code>memcpy(want + 1, sha1, 14)</code>, so the signed message is<br><strong>0x00 || SHA1(...)[0:14]</strong> (112 bits). Side benefit: that value is always less than n, so the "m &gt;= n, change the suffix" retry is no longer needed.</p>
+<p>After the fix, the Python and Java (APK) outputs agree character for character, and old codes (under the h[0..14] convention) are correctly judged invalid.</p>
 <hr>
-<h2>1. 样本解包</h2>
-<div class="table-wrap"><table><thead><tr><th>层</th><th>格式</th><th>说明</th></tr></thead><tbody><tr><td>1</td><td><strong>bzip2</strong> (111 个连续 stream)</td><td>外层被二次压缩, file 报 bzip2 compressed data</td></tr><tr><td>2</td><td><strong>UDIF (koly 尾部)</strong></td><td>尾部 512 字节 koly, XMLOffset=0x2283AAB 指向 blkx 分块表</td></tr><tr><td>3</td><td><strong>Apple 分区图 + HFS+</strong></td><td>block=4096, 581 个文件, WinZip.app</td></tr><tr><td>4</td><td><strong>Mach-O fat (x86_64 + arm64)</strong></td><td>主程序 + WzEngine.framework (未 strip, 符号齐全)</td></tr></tbody></table></div>
-<p>关键点: 外层 bzip2 解出来的是 <em>全部非零数据拼接流</em> (109,781,504 字节), 而磁盘镜像<br>应为 133,169,152 字节 —— 中间有 <strong>23 个 IGNORE 空洞</strong>。必须按 blkx 的<br>(type, sectorNumber, sectorCount, compressedOffset, compressedLength) 把每个 chunk<br><strong>放回它自己的扇区</strong>, 否则 HFS+ 目录树会错位 (最初 catalog B-tree 读成 Mach-O 字符串<br>就是这个原因)。</p>
-<p>复现脚本见 tools/:</p>
+<h2>1. Unpacking the Sample</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Format</th><th>Notes</th></tr></thead><tbody><tr><td>1</td><td><strong>bzip2</strong> (111 consecutive streams)</td><td>The outer layer is compressed a second time; file reports bzip2 compressed data</td></tr><tr><td>2</td><td><strong>UDIF (koly trailer)</strong></td><td>512-byte koly trailer; XMLOffset=0x2283AAB points to the blkx block table</td></tr><tr><td>3</td><td><strong>Apple partition map + HFS+</strong></td><td>block=4096, 581 files, WinZip.app</td></tr><tr><td>4</td><td><strong>Mach-O fat (x86_64 + arm64)</strong></td><td>Main program + WzEngine.framework (not stripped, full symbols)</td></tr></tbody></table></div>
+<p>Key point: what the outer bzip2 decompresses to is a <em>concatenated stream of all the non-zero data</em> (109,781,504 bytes), while the disk image<br>should be 133,169,152 bytes — there are <strong>23 IGNORE holes</strong> in between. Each chunk must be put back<br>according to the blkx (type, sectorNumber, sectorCount, compressedOffset, compressedLength)<br><strong>into its own sector</strong>, or the HFS+ directory tree will be misaligned (that is exactly why the catalog B-tree initially read as Mach-O strings<br>— this was the cause).</p>
+<p>Reproduction scripts are in tools/:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>python3 tools/mkimg.py      <span class="c"># bzip2 + blkx -&gt; image.raw (133,169,152 B)</span>
-python3 tools/hfsread.py    <span class="c"># HFS+ 卷头 / catalog B-tree 解析</span>
-python3 tools/extract2.py   <span class="c"># 按目录树导出全部文件 (含 data fork / 溢出 extents)</span></code></pre></figure>
-<p>应用关键路径:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>WinZip.app/Contents/MacOS/WinZip                          主程序 (授权界面/激活)
-WinZip.app/Contents/Frameworks/WzEngine.framework/...     授权核心 (RegActLib::WzReg)
-WzEngine.framework/Versions/A/Headers/WzReg.h             授权 API 头文件 (随包发布)</code></pre></figure>
-<p>WzReg.h 直接给出了入口:</p>
+python3 tools/hfsread.py    <span class="c"># HFS+ volume header / catalog B-tree parsing</span>
+python3 tools/extract2.py   <span class="c"># export all files by directory tree (incl. data forks / overflow extents)</span></code></pre></figure>
+<p>Key application paths:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>WinZip.app/Contents/MacOS/WinZip                          main program (licensing UI/activation)
+WinZip.app/Contents/Frameworks/WzEngine.framework/...     licensing core (RegActLib::WzReg)
+WzEngine.framework/Versions/A/Headers/WzReg.h             licensing API header (shipped with the package)</code></pre></figure>
+<p>WzReg.h gives the entry points directly:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>+ (BOOL)authenticationPassesForLicenseId:(NSString *)user
                               licenseCode:(NSString *)code
                                   regType:(NSString **)type;
 + (BOOL)activeWithMutliUserLicenseFile:... ;
 + (NSData *)encryptedActivationDataForRequestString:(NSString *)request error:(NSError **)e;</code></pre></figure>
 <hr>
-<h2>2. 授权体系结构</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>用户输入: <span class="s">"Registered to"</span> 名字 + <span class="s">"Registration code"</span> 注册码 (长度 &lt;= <span class="n">255</span> 字节)
+<h2>2. Licensing Architecture</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>User input: <span class="s">"Registered to"</span> name + <span class="s">"Registration code"</span> (length &lt;= <span class="n">255</span> bytes)
         |
         v
 ObjC wrapper  +[WzReg authenticationPassesForLicenseId:licenseCode:regType:]
-  - 名字: 仅把字母做 tolower()
-  - 注册码: FilterRegcodeString(大写; B-&gt;<span class="n">8</span>, I-&gt;<span class="n">1</span>, O-&gt;<span class="n">0</span>, S-&gt;<span class="n">5</span>; 允许 <span class="s">'-'</span>)
+  - Name: only letters are tolower()-ed
+  - Registration code: FilterRegcodeString (uppercase; B-&gt;<span class="n">8</span>, I-&gt;<span class="n">1</span>, O-&gt;<span class="n">0</span>, S-&gt;<span class="n">5</span>; <span class="s">'-'</span> allowed)
         |
-        +--&gt; CheckSUAuth(<span class="s">"SU_PRO"</span>, name, code)   先试 PRO
+        +--&gt; CheckSUAuth(<span class="s">"SU_PRO"</span>, name, code)   try PRO first
         |
-        +--&gt; CheckSUAuth(<span class="s">"SU_STD"</span>, name, code)   再试 STD
+        +--&gt; CheckSUAuth(<span class="s">"SU_STD"</span>, name, code)   then try STD
         |
-        v  (成功 -&gt; regType=<span class="s">"PRO"</span>/<span class="s">"STD"</span>, 返回 YES)
+        v  (success -&gt; regType=<span class="s">"PRO"</span>/<span class="s">"STD"</span>, returns YES)
 su_license_verify(handle, msg, msgLen, code29, <span class="n">30</span>)
-  - base32DecodeSpecial(code29 去 <span class="s">'-'</span> 后 <span class="n">25</span> 字符) -&gt; <span class="n">125</span> bit
-  - <span class="n">5</span> 组 <span class="n">25</span>/<span class="n">25</span>/<span class="n">25</span>/<span class="n">25</span>/<span class="n">20</span> 的奇偶校验位
+  - base32DecodeSpecial(code29 with <span class="s">'-'</span> removed, <span class="n">25</span> chars) -&gt; <span class="n">125</span> bits
+  - <span class="n">5</span> groups of <span class="n">25</span>/<span class="n">25</span>/<span class="n">25</span>/<span class="n">25</span>/<span class="n">20</span> parity bits
   - RSA_public_decrypt(<span class="n">15</span>, sig, key, RSA_NO_PADDING)
   - == SHA1(msg)[<span class="n">0</span>:<span class="n">15</span>]</code></pre></figure>
-<p>编译单元 (符号表中的 .o 名) 与源码目录:</p>
+<p>Compilation units (.o names in the symbol table) and source directories:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>WzEngine/WzReg/License/{su_lic_v.c, su_licut.c, mu_lic_v.c, licutil.c, eay_load.c, info_enc.c, crc32.c}
 WzEngine/WzReg/LicenseKeys/LicenseKeys.c
 WzEngine/WzReg/RegActLib/WzReg.c</code></pre></figure>
-<p>加密原语通过 <em>g</em>Fv 函数表间接调用 (OpenSSL):</p>
+<p>Cryptographic primitives are called indirectly through the <em>g</em>Fv function table (OpenSSL):</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>+<span class="n">0x28</span> BIO_new_mem_buf   +<span class="n">0x30</span> PEM_ASN1_read_bio   +<span class="n">0x38</span> RSA_size
 +<span class="n">0x40</span> SHA1              +<span class="n">0x48</span> RSA_private_encrypt +<span class="n">0x50</span> RSA_public_decrypt</code></pre></figure>
 <hr>
-<h2>3. 注册码算法 (逐位)</h2>
-<h3>3.1 格式</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">35</span> 字符 = <span class="n">6</span> 组 x <span class="n">5</span> 字符, 组间 <span class="s">'-'</span>
+<h2>3. Registration Code Algorithm (Bit by Bit)</h2>
+<h3>3.1 Format</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">35</span> chars = <span class="n">6</span> groups x <span class="n">5</span> chars, groups separated by <span class="s">'-'</span>
 
     G1-G2-G3-G4-G5 | G6
-    +-- <span class="n">25</span> 字符 --+   + <span class="n">5</span> 字符</code></pre></figure>
-<p>字母表 (专用于注册码, 32 字符, <strong>无 B I O S</strong> —— 与 B-&gt;8 / I-&gt;1 / O-&gt;0 / S-&gt;5 归一化对应):</p>
+    +-- <span class="n">25</span> chars --+   + <span class="n">5</span> chars</code></pre></figure>
+<p>Alphabet (dedicated to registration codes, 32 characters, <strong>no B I O S</strong> — matching the B-&gt;8 / I-&gt;1 / O-&gt;0 / S-&gt;5 normalization):</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>ACDEFGHJKLMNPQRTUVWXYZ0123456789</code></pre></figure>
-<p>G1..G5 共 125 bit: 前 120 bit (15 字节) = RSA 签名块, 末 5 bit = 校验位。<br>G6 为 5 个自由字符, 它 (连同其前面的 '-') 会被附加到名字之后参与哈希, 因此受签名保护,<br>可安全地用作序列号/批次号。</p>
-<h3>3.2 关键代码 (WzEngine, x86_64 切片)</h3>
+<p>G1..G5 total 125 bits: the first 120 bits (15 bytes) = the RSA signature block, the last 5 bits = check bits.<br>G6 is 5 free characters; it (together with the '-' before it) is appended after the name and hashed, so it is protected by the signature and<br>can safely be used as a serial/batch number.</p>
+<h3>3.2 Key Code (WzEngine, x86_64 Slice)</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>WzReg::FilterRegcodeString(char*, int, bool)              <span class="n">0xF6FE6</span>
-WzReg::PackRegCode(char*)                                 <span class="n">0xF726C</span>  去 <span class="s">'-'</span> 与空白
-WzReg::FormatSUCode(char* src, char* dst, int len)        <span class="n">0xF73AA</span>  <span class="n">30</span> 字符 -&gt; <span class="n">35</span> 字符
+WzReg::PackRegCode(char*)                                 <span class="n">0xF726C</span>  strip <span class="s">'-'</span> and whitespace
+WzReg::FormatSUCode(char* src, char* dst, int len)        <span class="n">0xF73AA</span>  <span class="n">30</span> chars -&gt; <span class="n">35</span> chars
 WzReg::CheckSUAuth(keyId, name, code)                     <span class="n">0xF6DA0</span>
 su_license_verify(void* h, const char* msg, int n, char* code29, int <span class="n">30</span>)   <span class="n">0xF66A3</span>
 base32DecodeSpecial / base32EncodeSpecial                 <span class="n">0xF58D5</span> / <span class="n">0xF56D0</span>
 WzReg::FindPublicKey / LoadPublicKey / GetPublicKeyForKeyId  <span class="n">0xF6CEC</span>/<span class="n">0xF6C02</span>/<span class="n">0xF6984</span></code></pre></figure>
-<p>CheckSUAuth 的实际参数顺序是 (keyId, name, code), 由 ObjC wrapper 传入:</p>
+<p>The actual parameter order of CheckSUAuth is (keyId, name, code), passed in by the ObjC wrapper:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>100AF7D  lea rsi, <span class="s">"SU_PRO"</span>           ; keyId
 100AF84  lea rdi, [wzreg object]
 100AF8B  lea rdx, [lowercased name]  ; name
 100AF92  lea rcx, [filtered code]    ; code
 100AF99  call CheckSUAuth</code></pre></figure>
-<p>其中 (来自 0xF6DA0):</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>buf   = name                       ; 拷贝
-local = code                       ; 拷贝
+<p>Where (from 0xF6DA0):</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>buf   = name                       ; copy
+local = code                       ; copy
 if (strlen(code) &gt;= <span class="n">30</span>) {
-    buf  += code[<span class="n">29</span>..<span class="n">35</span>]           ; 即 <span class="s">"-G6"</span> (<span class="n">6</span> 字符, 会再 toupper)
-    local = code[<span class="n">0</span>..<span class="n">29</span>)            ; 截断为 <span class="n">29</span> 字符
+    buf  += code[<span class="n">29</span>..<span class="n">35</span>]           ; i.e. <span class="s">"-G6"</span> (<span class="n">6</span> chars, toupper-ed again)
+    local = code[<span class="n">0</span>..<span class="n">29</span>)            ; truncated to <span class="n">29</span> chars
 }
-if (strlen(code) &lt; <span class="n">35</span>) 失败
-su_license_verify(handle, buf, strlen(buf), local, strlen(local)+<span class="n">1</span> <span class="c">/*必须 == 30*/</span>)</code></pre></figure>
+if (strlen(code) &lt; <span class="n">35</span>) fail
+su_license_verify(handle, buf, strlen(buf), local, strlen(local)+<span class="n">1</span> <span class="c">/*must == 30*/</span>)</code></pre></figure>
 <p>su_license_verify (0xF66A3):</p>
-<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">1</span>. RSA_size(key) 必须 == <span class="n">15</span> (即 <span class="n">120</span> bit 模数)
-<span class="n">2</span>. local 去掉 <span class="s">'-'</span> -&gt; <span class="n">25</span> 字符, base32DecodeSpecial -&gt; <span class="n">125</span> bit
-<span class="n">3</span>. <span class="n">5</span> 个分组 (g_bitGrpLen = {<span class="n">25</span>,<span class="n">25</span>,<span class="n">25</span>,<span class="n">25</span>,<span class="n">20</span>}) 的偶校验位, 写在第 <span class="n">25</span> 个字符
-   (应用端实现为 *单边检查*: 校验位为 <span class="n">1</span> 时对应位必须置 <span class="n">1</span>)
-<span class="n">4</span>. RSA_public_decrypt(<span class="n">15</span>, sig, key, RSA_NO_PADDING) 输出 <span class="n">15</span> 字节, 与应用端构造的
-   want[<span class="n">16</span>] = {<span class="n">0</span>}; memcpy(want + <span class="n">1</span>, SHA1(buf), <span class="n">14</span>)  即 <span class="n">0x00</span> || SHA1(buf)[<span class="n">0</span>:<span class="n">14</span>] 逐字节比较</code></pre></figure>
-<p>因此签名方 (官方 keygen / 本服务) 需要做的是:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>m = <span class="n">0x00</span> || SHA1(lower(name) + <span class="s">"-"</span> + G6)[<span class="n">0</span>:<span class="n">14</span>]   ; <span class="n">15</span> 字节, <span class="n">112</span> bit 载荷 (恒 &lt; n)
-s = m^d mod n                                    ; <span class="n">15</span> 字节
-G1..G5 = base32(s) + 校验字符</code></pre></figure>
+<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">1</span>. RSA_size(key) must == <span class="n">15</span> (i.e. a <span class="n">120</span>-bit modulus)
+<span class="n">2</span>. local with <span class="s">'-'</span> removed -&gt; <span class="n">25</span> chars, base32DecodeSpecial -&gt; <span class="n">125</span> bits
+<span class="n">3</span>. Even-parity bits of the <span class="n">5</span> groups (g_bitGrpLen = {<span class="n">25</span>,<span class="n">25</span>,<span class="n">25</span>,<span class="n">25</span>,<span class="n">20</span>}), written into the <span class="n">25</span>th character
+   (the app implements this as a *one-sided check*: where a check bit is <span class="n">1</span>, the corresponding bit must be set to <span class="n">1</span>)
+<span class="n">4</span>. RSA_public_decrypt(<span class="n">15</span>, sig, key, RSA_NO_PADDING) outputs <span class="n">15</span> bytes, compared byte by byte against the app-constructed
+   want[<span class="n">16</span>] = {<span class="n">0</span>}; memcpy(want + <span class="n">1</span>, SHA1(buf), <span class="n">14</span>)  i.e. <span class="n">0x00</span> || SHA1(buf)[<span class="n">0</span>:<span class="n">14</span>]</code></pre></figure>
+<p>So what the signer (the official keygen / this service) has to do is:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>m = <span class="n">0x00</span> || SHA1(lower(name) + <span class="s">"-"</span> + G6)[<span class="n">0</span>:<span class="n">14</span>]   ; <span class="n">15</span> bytes, <span class="n">112</span>-bit payload (always &lt; n)
+s = m^d mod n                                    ; <span class="n">15</span> bytes
+G1..G5 = base32(s) + check character</code></pre></figure>
 <hr>
-<h2>4. 密钥</h2>
-<p>公钥注册表 RegActLib::gpKeyRegistry (WzEngine __DATA 0x3370A0), 条目格式<br>{ char<em> name; void</em> key; u32 len; }:</p>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>用途</th><th>位数</th><th>备注</th></tr></thead><tbody><tr><td>WZ_LIC/SU_STD</td><td>单用户注册码 (标准版)</td><td><strong>120</strong></td><td>PEM, n=0xCA3E53D5A4F3C9639EBDF46F456435 <strong>已分解</strong></td></tr><tr><td>WZ_LIC/SU_PRO</td><td>单用户注册码 (专业版)</td><td><strong>120</strong></td><td>PEM, n=0xB1EC9FB97B5C0E7449BD55B2EE23C9 <strong>已分解</strong></td></tr><tr><td>WZ_LIC/HTTP_ENC</td><td>激活请求体加密</td><td>1024</td><td>PEM</td></tr><tr><td>WZ_LIC/MU_PK</td><td>多用户 MUL 许可证签名</td><td>1024</td><td>自定义 TLV + DER RSAPublicKey</td></tr></tbody></table></div>
-<p><strong>120 bit 模数可直接分解</strong>:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>SU_PRO = <span class="n">0xCFDD47F0282160F</span> x <span class="n">0xDB206BCAA9240A7</span>          (各 <span class="n">60</span> bit, ECM <span class="n">15.7</span> s)
-SU_STD = <span class="n">0xCFA428EBF8EEF1F</span> x <span class="n">0xF95858470C7862B</span>          (各 <span class="n">60</span> bit, ECM <span class="n">18.8</span> s)
+<h2>4. Keys</h2>
+<p>Public-key registry RegActLib::gpKeyRegistry (WzEngine __DATA 0x3370A0), entry format<br>{ char<em> name; void</em> key; u32 len; }:</p>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Purpose</th><th>Bits</th><th>Notes</th></tr></thead><tbody><tr><td>WZ_LIC/SU_STD</td><td>Single-user registration code (Standard)</td><td><strong>120</strong></td><td>PEM, n=0xCA3E53D5A4F3C9639EBDF46F456435 <strong>factored</strong></td></tr><tr><td>WZ_LIC/SU_PRO</td><td>Single-user registration code (Pro)</td><td><strong>120</strong></td><td>PEM, n=0xB1EC9FB97B5C0E7449BD55B2EE23C9 <strong>factored</strong></td></tr><tr><td>WZ_LIC/HTTP_ENC</td><td>Activation request body encryption</td><td>1024</td><td>PEM</td></tr><tr><td>WZ_LIC/MU_PK</td><td>Multi-user MUL license signing</td><td>1024</td><td>Custom TLV + DER RSAPublicKey</td></tr></tbody></table></div>
+<p><strong>A 120-bit modulus can be factored directly</strong>:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>SU_PRO = <span class="n">0xCFDD47F0282160F</span> x <span class="n">0xDB206BCAA9240A7</span>          (<span class="n">60</span> bits each, ECM <span class="n">15.7</span> s)
+SU_STD = <span class="n">0xCFA428EBF8EEF1F</span> x <span class="n">0xF95858470C7862B</span>          (<span class="n">60</span> bits each, ECM <span class="n">18.8</span> s)
          phi = (p-<span class="n">1</span>)(q-<span class="n">1</span>),  d = <span class="n">65537</span>^-<span class="n">1</span> mod phi</code></pre></figure>
-<p>应用先试 SU_PRO, 成功后 regType = "PRO", 因此 SU_PRO 私钥已足够签发可用注册码。</p>
-<p>SU_STD 已分解: n = 0xCFA428EBF8EEF1F x 0xF95858470C7862B (各 60 bit),<br>由 Lenstra ECM (Montgomery 曲线 + Suyama 参数化, <code>tools/ecm_factor.cjs</code>) 在<br>B1=50000 的第 39 条曲线上 18.8 秒命中; 两因子均为素数,<br>d = 65537^-1 mod (p-1)(q-1) = 0x73D57EEEBEAB627CF074A3AE07EB9。<br>此前 rho(4,680 万次) / p-1 / Fermat 均未命中, 换 ECM 后秒级解决。</p>
+<p>The app tries SU_PRO first and sets regType = "PRO" on success, so the SU_PRO private key is already enough to issue usable registration codes.</p>
+<p>SU_STD factored: n = 0xCFA428EBF8EEF1F x 0xF95858470C7862B (60 bits each),<br>hit by Lenstra ECM (Montgomery curve + Suyama parametrization, <code>tools/ecm_factor.cjs</code>) on<br>the 39th curve at B1=50000 in 18.8 seconds; both factors are prime,<br>d = 65537^-1 mod (p-1)(q-1) = 0x73D57EEEBEAB627CF074A3AE07EB9.<br>Earlier rho (46.8 million iterations) / p-1 / Fermat all missed; switching to ECM solved it in seconds.</p>
 <hr>
-<h2>5. 激活码 (Activation Code) 流程</h2>
-<p>应用内的另一条路径 (MZActivationController):</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>请求体 (<span class="n">0x100140C45</span> 起, URL-encoded):
+<h2>5. Activation Code Flow</h2>
+<p>The other path inside the app (MZActivationController):</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Request body (from <span class="n">0x100140C45</span>, URL-encoded):
     actcode=%@&amp;name=%@&amp;emailaddr=%@[&amp;company=%@][&amp;cc=%@][&amp;addr1=%@][&amp;addr2=%@][&amp;city=%@]...
 WzReg::GetEncryptedSize / EncryptData -&gt; RSA_public_encrypt(..., WZ_LIC/HTTP_ENC, PKCS<span class="c">#1)</span>
-服务端: https:<span class="c">//activate.winzip.com/cgi-bin/suite_exp.cgi</span>
-响应: 注册码 (由服务端按上面的算法签发, 与名字绑定)</code></pre></figure>
-<p>官方请求体用 HTTP_ENC (1024 bit) 加密, 私钥不在样本中, 因此<strong>无法解密官方请求</strong>,<br>也就无法做到"对官方客户端完全透明"的服务端替换。本实现提供两种等价接口:</p>
-<ul><li>POST /api/activate (JSON) —— 明文参数, 语义与官方一致</li><li>POST /cgi-bin/suite_exp.cgi —— 与官方同名的表单/明文接口, 返回 status/name/regcode/regtype</li></ul>
-<p>两者都由同一套 120 bit 私钥签发注册码, 结果与官方注册码<strong>在应用侧等价</strong>。</p>
+Server: https:<span class="c">//activate.winzip.com/cgi-bin/suite_exp.cgi</span>
+Response: registration code (issued by the server with the algorithm above, bound to the name)</code></pre></figure>
+<p>The official request body is encrypted with HTTP_ENC (1024-bit) and the private key is not in the sample, so <strong>the official request cannot be decrypted</strong>,<br>and a server replacement "completely transparent to the official client" is impossible. This implementation provides two equivalent interfaces:</p>
+<ul><li>POST /api/activate (JSON) — plaintext parameters, semantics identical to the official one</li><li>POST /cgi-bin/suite_exp.cgi — a form/plaintext interface with the same name as the official one, returning status/name/regcode/regtype</li></ul>
+<p>Both issue registration codes with the same 120-bit private key, and the results are <strong>equivalent to official registration codes on the app side</strong>.</p>
 <hr>
-<h2>5.5 第三种凭证: <strong>激活码 (Activation Code)</strong> —— 纯校验字符, 无签名</h2>
+<h2>5.5 The Third Credential: <strong>Activation Code</strong> — Pure Check Characters, No Signature</h2>
 <p><code>WzReg::IsActivationCode(char*)</code> <code> WzEngine </code>0xf766e@:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>去掉 <span class="s">'-'</span> 后必须正好 <span class="n">20</span> 字符
-前 <span class="n">19</span> 字符必须落在 cd32 表内
-第 <span class="n">20</span> 字符 = cb32[ (SUM cd32[前 <span class="n">19</span> 字符]) &amp; <span class="n">0x1f</span> ]</code></pre></figure>
-<ul><li><code>cb32</code> (<code>__ZL4cb32</code> <code> 0x2bf860) = </code>0123456789ACDEFGHJKLMNPQRTUVWXYZ@ (32 字符, 无 B/I/O/S)</li><li><code>cd32</code> (<code>__ZL4cd32</code> @ 0x2e3150) = 256 字节查表: 字符 -&gt; 0..31, 非法 = 0xff; 字符 <code>=</code> 在表中值为 <strong>32</strong>; 小写 / 空格 / B I O S 均为 0xff</li><li>本仓库 <code>winzip_actcode.py</code> 的 <code>CD32</code> 与二进制 <strong>逐字节一致</strong>(ASCII 段全等), 已自检</li></ul>
-<p>=&gt; <strong>激活码可以本地批量生成</strong>: <code>python3 winzip_actcode.py 5</code><br>(输出形如 <code>DXKEX-44895-PF5HN-N3CUF</code>, 5-5-5-5 分组显示)</p>
-<h3>激活码怎么用 (客户端流程, 0x100140805 / 0x100140b6f)</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>GET  http:<span class="c">//www.winzip.com/getActLoc.cgi   -&gt; 下发"激活服务地址"(明文!)</span>
-POST &lt;该地址&gt;  body = RSA(HTTP_ENC, 1024bit) 加密的
+<figure class="code"><figcaption>text</figcaption><pre><code>With <span class="s">'-'</span> removed it must be exactly <span class="n">20</span> characters
+The first <span class="n">19</span> characters must fall inside the cd32 table
+The <span class="n">20</span>th character = cb32[ (SUM cd32[first <span class="n">19</span> characters]) &amp; <span class="n">0x1f</span> ]</code></pre></figure>
+<ul><li><code>cb32</code> (<code>__ZL4cb32</code> <code> 0x2bf860) = </code>0123456789ACDEFGHJKLMNPQRTUVWXYZ@ (32 characters, no B/I/O/S)</li><li><code>cd32</code> (<code>__ZL4cd32</code> @ 0x2e3150) = a 256-byte lookup table: character -&gt; 0..31, illegal = 0xff; the character <code>=</code> has value <strong>32</strong> in the table; lowercase / space / B I O S are all 0xff</li><li>This repository's <code>CD32</code> in <code>winzip_actcode.py</code> is <strong>byte-for-byte identical</strong> to the binary (the ASCII range matches exactly), already self-checked</li></ul>
+<p>=&gt; <strong>Activation codes can be generated locally in bulk</strong>: <code>python3 winzip_actcode.py 5</code><br>(output looks like <code>DXKEX-44895-PF5HN-N3CUF</code>, displayed in 5-5-5-5 groups)</p>
+<h3>How activation codes are used (client flow, 0x100140805 / 0x100140b6f)</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>GET  http:<span class="c">//www.winzip.com/getActLoc.cgi   -&gt; delivers the "activation service address" (plaintext!)</span>
+POST &lt;that address&gt;  body = RSA(HTTP_ENC, 1024-bit)-encrypted
                       <span class="s">"actcode=..&amp;name=..&amp;emailaddr=..&amp;ver=1472"</span>
-resp body 整个字符串被当作注册码 (含 <span class="s">"ERROR:"</span> 则视为失败)</code></pre></figure>
-<p>两点含义:</p>
-<ol><li>激活码本身只是 <strong>兑换券</strong> —— 应用侧不会本地换出注册码, 必须联网;</li><li>请求体私钥不可得 =&gt; 服务端解不开请求; <strong>但响应体就是客户端拿去自校验的注册码</strong>, 而校验用的名字是用户在对话框里自己填的 —— 所以固定一个服务名就能闭环。</li></ol>
-<p>本仓库 <code>license_server.py</code> 已实现这三个端点:</p>
-<div class="table-wrap"><table><thead><tr><th>端点</th><th>作用</th></tr></thead><tbody><tr><td><code>GET /getActLoc.cgi</code></td><td>下发自己的激活服务地址 (配合 hosts 把 www.winzip.com 指到本机)</td></tr><tr><td><code>POST /activate.cgi</code> (任意路径, 二进制体)</td><td>忽略加密体, 直接回 <code>--service-name</code> 的注册码纯文本</td></tr><tr><td><code>GET /api/actcode?count=N</code></td><td>批量生成激活码</td></tr><tr><td><code>POST /api/actcode/verify</code></td><td>校验激活码</td></tr></tbody></table></div>
-<p>用法: <code>python3 license_server.py --service-name BS</code>, 客户端激活窗口里把<br>Registered to Name 也填成 BS, 点激活即可拿到 PRO 注册码。</p>
-<h2>5.6 多用户 (MUL) 许可证 —— "第三把钥匙", 但 <strong>不可伪造</strong></h2>
-<p><code>licverify_init</code> <code> WzEngine </code>0xf6155@ 的文件结构与校验链:</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>文件 = <span class="s">"WZRF"</span> + base64(blob)
-blob = [u32 A][A 字节被签名消息][u32 B=<span class="n">128</span>][<span class="n">128</span> 字节签名][u32 CRC32]
+The entire resp body string is treated as the registration code (containing <span class="s">"ERROR:"</span> counts as failure)</code></pre></figure>
+<p>Two implications:</p>
+<ol><li>An activation code itself is just a <strong>voucher</strong> — the app cannot turn it into a registration code locally; it must go online;</li><li>The request-body private key is unobtainable =&gt; the server cannot decrypt the request; <strong>but the response body is exactly the registration code the client verifies by itself</strong>, and the name used for verification is whatever the user typed into the dialog — so fixing one service name closes the loop.</li></ol>
+<p>This repository's <code>license_server.py</code> implements these three endpoints:</p>
+<div class="table-wrap"><table><thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td><code>GET /getActLoc.cgi</code></td><td>Delivers our own activation service address (with hosts pointing www.winzip.com at this machine)</td></tr><tr><td><code>POST /activate.cgi</code> (any path, binary body)</td><td>Ignores the encrypted body and directly returns the registration code for <code>--service-name</code> as plain text</td></tr><tr><td><code>GET /api/actcode?count=N</code></td><td>Generate activation codes in bulk</td></tr><tr><td><code>POST /api/actcode/verify</code></td><td>Verify an activation code</td></tr></tbody></table></div>
+<p>Usage: <code>python3 license_server.py --service-name BS</code>; in the client activation window, fill in<br>Registered to Name as BS too, click activate, and you get a PRO registration code.</p>
+<h2>5.6 Multi-User (MUL) Licenses — the "Third Key", but <strong>Unforgeable</strong></h2>
+<p>The file structure and verification chain of <code>licverify_init</code> <code> WzEngine </code>0xf6155@:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>File = <span class="s">"WZRF"</span> + base64(blob)
+blob = [u32 A][A bytes of signed message][u32 B=<span class="n">128</span>][<span class="n">128</span>-byte signature][u32 CRC32]
 
-校验:
-  <span class="n">1</span>. crc32(blob, len-<span class="n">4</span>) == 末尾 u32
+Verification:
+  <span class="n">1</span>. crc32(blob, len-<span class="n">4</span>) == the trailing u32
   <span class="n">2</span>. SHA1(blob+<span class="n">4</span>, A)
-  <span class="n">3</span>. 签名先按字节反转, 再 RSA_public_decrypt(<span class="n">128</span>, sig, buf, MU_PK, RSA_PKCS1_PADDING)
-     必须返回 <span class="n">20</span> 字节且等于上式 SHA1
-  <span class="n">4</span>. RSA_size(MU_PK) == <span class="n">128</span>, 且 blob 中 A 的位置上 u32 == <span class="n">128</span>
+  <span class="n">3</span>. The signature is byte-reversed first, then RSA_public_decrypt(<span class="n">128</span>, sig, buf, MU_PK, RSA_PKCS1_PADDING)
+     must return <span class="n">20</span> bytes equal to the SHA1 above
+  <span class="n">4</span>. RSA_size(MU_PK) == <span class="n">128</span>, and the u32 at A's position in the blob == <span class="n">128</span>
 
-密钥来源: FindPublicKey(<span class="s">"MU_PK"</span>) -&gt; 内嵌 WZ_LIC/MU_PK (<span class="n">1024</span> bit), 不随文件变化</code></pre></figure>
-<p>结论: MUL(<code>MU_PRO</code> / <code>MU_STD</code>) 是 PKCS#1 v1.5 RSA-1024 签名, 公钥写死在二进制里,<br>120 bit 那套分解思路在这里无效 —— <strong>这条路做不了</strong>, 不做无效承诺。</p>
-<h2>5.7 授权类型一览</h2>
-<div class="table-wrap"><table><thead><tr><th>凭证</th><th>类型字符串</th><th>保护方式</th><th>能否本地伪造</th></tr></thead><tbody><tr><td>注册码 SU</td><td><code>SU_PRO</code> / <code>SU_STD</code> (regType 实测)</td><td>120 bit RSA</td><td>可以, 已实现</td></tr><tr><td>激活码</td><td>不由 regType 表达</td><td>20 位校验字符</td><td>可生成, 需服务器兑换</td></tr><tr><td>多用户 MUL</td><td><code>MU_PRO</code> / <code>MU_STD</code></td><td>1024 bit RSA PKCS#1</td><td>不可行</td></tr><tr><td>订阅 (Suite/Ultimate)</td><td>subscriptionStatus</td><td>Corel 服务端 (Roc / suite_exp)</td><td>不可行</td></tr></tbody></table></div>
-<blockquote>注: <code>+[WzReg authenticationPassesForLicenseId:licenseCode:regType:]</code> 实测写入的<br>regType 是 <strong>"SU_PRO" / "SU_STD"</strong> (不是 "PRO"/"STD"); MU 侧对应 MU_PRO/MU_STD。</blockquote>
-<h2>6. 多用户 (MUL) 授权</h2>
-<p>/Library/Preferences/WinZip/12/WinZipmc.mcmul + LicRegData 走另外一套:</p>
+Key source: FindPublicKey(<span class="s">"MU_PK"</span>) -&gt; the embedded WZ_LIC/MU_PK (<span class="n">1024</span> bits), does not vary with the file</code></pre></figure>
+<p>Conclusion: MUL (<code>MU_PRO</code> / <code>MU_STD</code>) is a PKCS#1 v1.5 RSA-1024 signature with the public key hard-coded in the binary;<br>the 120-bit factorization approach is useless here — <strong>this path cannot be done</strong>, and no empty promises are made.</p>
+<h2>5.7 Licensing Types at a Glance</h2>
+<div class="table-wrap"><table><thead><tr><th>Credential</th><th>Type string</th><th>Protection</th><th>Forgeable locally?</th></tr></thead><tbody><tr><td>Registration code SU</td><td><code>SU_PRO</code> / <code>SU_STD</code> (measured regType)</td><td>120-bit RSA</td><td>Yes, implemented</td></tr><tr><td>Activation code</td><td>Not expressed via regType</td><td>20 check characters</td><td>Generatable, needs server redemption</td></tr><tr><td>Multi-user MUL</td><td><code>MU_PRO</code> / <code>MU_STD</code></td><td>1024-bit RSA PKCS#1</td><td>Not feasible</td></tr><tr><td>Subscription (Suite/Ultimate)</td><td>subscriptionStatus</td><td>Corel server side (Roc / suite_exp)</td><td>Not feasible</td></tr></tbody></table></div>
+<blockquote>Note: the regType that <code>+[WzReg authenticationPassesForLicenseId:licenseCode:regType:]</code> was measured writing<br>is <strong>"SU_PRO" / "SU_STD"</strong> (not "PRO"/"STD"); the MU side corresponds to MU_PRO/MU_STD.</blockquote>
+<h2>6. Multi-User (MUL) Licensing</h2>
+<p>/Library/Preferences/WinZip/12/WinZipmc.mcmul + LicRegData use a separate scheme:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>licverify_init(data, len, ..., &amp;handle)      mu_lic_v.c
 licverify_getLicData(handle, buf, &amp;n)
 WzReg::CheckMuAuth / IsMuOptionSet / GetMuDatabaseCode
-签名密钥 = WZ_LIC/MU_PK (<span class="n">1024</span> bit, 含 OID <span class="n">1.2</span>.<span class="n">840.113549</span>.<span class="n">1.1</span>.<span class="n">1</span>)</code></pre></figure>
-<p>1024 bit 不可分解, <strong>该路径无法伪造</strong> (样本中的 BATMAP / cd32 表和 CreateB32ChkSum 只做<br>内部一致性校验, 替代不了 RSA 签名)。故本服务只覆盖单用户注册码。</p>
+Signing key = WZ_LIC/MU_PK (<span class="n">1024</span> bits, containing OID <span class="n">1.2</span>.<span class="n">840.113549</span>.<span class="n">1.1</span>.<span class="n">1</span>)</code></pre></figure>
+<p>1024 bits cannot be factored, so <strong>this path cannot be forged</strong> (the BATMAP / cd32 tables and CreateB32ChkSum in the sample only do<br>internal consistency checks and are no substitute for an RSA signature). This service therefore covers only single-user registration codes.</p>
 <hr>
-<h2>7. 交付物与用法</h2>
+<h2>7. Deliverables and Usage</h2>
 <figure class="code"><figcaption>text</figcaption><pre><code>winzip-license/
-  winzip_keygen.py     算法核心库 (编码/解码/签名/校验) + CLI
-  verify_app.py        应用端校验逻辑的逐指令等价实现 (交叉验证用)
-  license_server.py    **授权服务程序** (HTTP, 仅标准库)
-  winzip_client.py     服务客户端
-  selftest.py          端到端自检
-  tools/               DMG 解包 / HFS+ 提取脚本</code></pre></figure>
-<h3>7.1 直接生成注册码</h3>
+  winzip_keygen.py     algorithm core library (encode/decode/sign/verify) + CLI
+  verify_app.py        instruction-by-instruction equivalent of the app-side verification logic (for cross-validation)
+  license_server.py    **license server program** (HTTP, standard library only)
+  winzip_client.py     service client
+  selftest.py          end-to-end self-test
+  tools/               DMG unpacking / HFS+ extraction scripts</code></pre></figure>
+<h3>7.1 Generate a registration code directly</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>$ python3 winzip_keygen.py <span class="s">"Zhang San"</span>
-注册名   : Zhang San
-密钥     : SU_PRO (<span class="n">120</span> bit)
-注册码   : Z9D56-24X2W-C1FGH-F7LAE-U5L07-<span class="n">00001</span>
-自检     : 通过
+Registered name: Zhang San
+Key            : SU_PRO (<span class="n">120</span> bits)
+Reg. code      : Z9D56-24X2W-C1FGH-F7LAE-U5L07-<span class="n">00001</span>
+Self-test      : passed
 
 $ python3 winzip_keygen.py --verify <span class="s">"Zhang San"</span> <span class="s">"Z9D56-24X2W-C1FGH-F7LAE-U5L07-00001"</span>
-result : 有效 (PRO)</code></pre></figure>
-<h3>7.2 启动授权服务</h3>
+result : valid (PRO)</code></pre></figure>
+<h3>7.2 Start the license server</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>$ python3 license_server.py --host <span class="n">0.0</span>.<span class="n">0.0</span> --port <span class="n">8099</span> --actcodes actcodes.txt --token SECRET</code></pre></figure>
-<div class="table-wrap"><table><thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead><tbody><tr><td>GET</td><td>/api/keygen?name=&amp;type=SU_PRO&amp;suffix=</td><td>按名字签发注册码 (含 installCommands)</td></tr><tr><td>POST</td><td>/api/keygen</td><td>同上, JSON 入参</td></tr><tr><td>POST</td><td>/api/activate</td><td>激活码 -&gt; 注册码</td></tr><tr><td>POST</td><td>/cgi-bin/suite_exp.cgi</td><td>官方同名接口 (明文模式)</td></tr><tr><td>POST</td><td>/api/verify</td><td>校验 名字+注册码</td></tr><tr><td>GET</td><td>/api/keys, /api/issued, /healthz</td><td>密钥信息 / 签发审计 / 健康检查</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Notes</th></tr></thead><tbody><tr><td>GET</td><td>/api/keygen?name=&amp;type=SU_PRO&amp;suffix=</td><td>Issue a registration code by name (including installCommands)</td></tr><tr><td>POST</td><td>/api/keygen</td><td>Same as above, JSON input</td></tr><tr><td>POST</td><td>/api/activate</td><td>Activation code -&gt; registration code</td></tr><tr><td>POST</td><td>/cgi-bin/suite_exp.cgi</td><td>Same-named interface as the official one (plaintext mode)</td></tr><tr><td>POST</td><td>/api/verify</td><td>Verify name + registration code</td></tr><tr><td>GET</td><td>/api/keys, /api/issued, /healthz</td><td>Key info / issuance audit / health check</td></tr></tbody></table></div>
 <figure class="code"><figcaption>text</figcaption><pre><code>$ curl -s <span class="s">"http://127.0.0.1:8099/api/keygen?name=Li%20Ming"</span>
 { <span class="s">"ok"</span>: true, <span class="s">"name"</span>: <span class="s">"Li Ming"</span>,
   <span class="s">"regcode"</span>: <span class="s">"HTGA4-ZARH5-2HXVQ-9RLZY-LJFKP-00000"</span>,
   <span class="s">"regType"</span>: <span class="s">"PRO"</span>, <span class="s">"suffix"</span>: <span class="s">"00000"</span>,
   <span class="s">"installCommands"</span>: [<span class="s">"defaults write com.winzip.WinZip-Mac licenseId "</span>Li Ming<span class="s">""</span>,
                       <span class="s">"defaults write com.winzip.WinZip-Mac licenseCode "</span>HTGA4-...<span class="s">""</span>] }</code></pre></figure>
-<h3>7.3 在应用里使用</h3>
-<ol><li>启动 WinZip -&gt; "Thank you for trying WinZip" / Register 对话框;</li><li>填入注册名 (与签发时一致, 大小写不敏感) 与 35 字符注册码;</li><li>或直接写偏好 (应用启动时 -[MZRegStatus loadFromUserDefault] 读 licenseId/licenseCode):</li></ol>
+<h3>7.3 Using it in the app</h3>
+<ol><li>Launch WinZip -&gt; the "Thank you for trying WinZip" / Register dialog;</li><li>Enter the registered name (same as at issuance, case-insensitive) and the 35-character registration code;</li><li>Or write the preferences directly (at launch the app reads licenseId/licenseCode via -[MZRegStatus loadFromUserDefault]):</li></ol>
 <figure class="code"><figcaption>text</figcaption><pre><code>defaults write com.winzip.WinZip-Mac licenseId   <span class="s">"Li Ming"</span>
 defaults write com.winzip.WinZip-Mac licenseCode <span class="s">"HTGA4-ZARH5-2HXVQ-9RLZY-LJFKP-00000"</span></code></pre></figure>
-<p>应用还会调用 -[MZRegStatus writeToSystem] 把状态落到系统偏好。</p>
-<h3>7.4 自检</h3>
+<p>The app also calls -[MZRegStatus writeToSystem] to persist the state to the system preferences.</p>
+<h3>7.4 Self-test</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>$ python3 selftest.py
 ...
-结果: 全部通过 (<span class="n">41</span> 项)</code></pre></figure>
-<p>覆盖: 10 组名字 (含中文/邮箱/长名) 签发+校验、大小写与 B/I/O/S 归一化、篡改/改名/去 '-' /<br>非法字符的拒绝, 以及服务端 issue() 的签发结果。</p>
+Result: all passed (<span class="n">41</span> items)</code></pre></figure>
+<p>Coverage: issuance + verification for 10 name sets (including Chinese/email/long names), case and B/I/O/S normalization, rejection of tampering/renaming/removing '-' /<br>illegal characters, and the server-side issue() results.</p>
 <hr>
-<h2>8. 结论 / 边界</h2>
-<ul><li>单用户注册码的签名密钥是 <strong>120 bit RSA</strong>, 已分解, 因此可以为任意注册名签发被应用接受的 注册码 —— 授权服务程序 (license_server.py) 即建立在此之上。</li><li>校验位检查是"单边"的 (见 3.2 第 3 步), 把第 25 个字符取全 1 也能通过; 本实现仍输出规范校验位。</li><li>激活请求体用 1024 bit HTTP_ENC 加密, 私钥不在样本内, 故服务端采用<strong>明文等价协议</strong>; 应用侧调用的是同一套注册码签发算法, 结果等价。</li><li>多用户 MUL 路径依赖 1024 bit MU_PK, 不可伪造, 未实现。</li></ul>
+<h2>8. Conclusion / Boundaries</h2>
+<ul><li>The signing key for single-user registration codes is <strong>120-bit RSA</strong> and has been factored, so registration codes accepted by the app can be issued for any registered name — the license server program (license_server.py) is built on exactly this.</li><li>The check-bit test is "one-sided" (see step 3 in 3.2); setting the 25th character to all 1s also passes. This implementation still outputs canonical check bits.</li><li>Activation request bodies are encrypted with the 1024-bit HTTP_ENC and the private key is not in the sample, so the server uses a <strong>plaintext equivalent protocol</strong>; the app side calls the same registration-code issuance algorithm, and the results are equivalent.</li><li>The multi-user MUL path depends on the 1024-bit MU_PK, is unforgeable, and is not implemented.</li></ul>
     </article>
-    <div class="prev-next"><a class="pn-item" href="p-01-CodeRunner4.5_授权算法解剖与验证报告.html?v=muimg3a0"><div class="pn-label">上一篇</div><div>CodeRunner 4.5 授权机制解剖 · 算法定位与实现验证报告</div></a><a class="pn-item" href="p-07-解剖报告_26.0.0.html?v=muimg3a0"><div class="pn-label">下一篇</div><div>XP Hero 25.3.0 内置 MOD —— 打怪经验 + 通行证购买 解剖报告</div></a></div>
-    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← 返回首页</a></p>
+    <div class="prev-next"><a class="pn-item" href="p-01-CodeRunner4.5_授权算法解剖与验证报告.html?v=muimg3a0"><div class="pn-label">Previous</div><div>CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation</div></a><a class="pn-item" href="p-07-解剖报告_26.0.0.html?v=muimg3a0"><div class="pn-label">Next</div><div>XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report</div></a></div>
+    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← Back to Home</a></p>
     <section class="comments">
-      <div class="panel-head">评论</div>
+      <div class="panel-head">Comments</div>
       <div class="ut-box" id="ut-box"></div>
     </section>
   </div>
@@ -1355,31 +1355,31 @@ defaults write com.winzip.WinZip-Mac licenseCode <span class="s">"HTGA4-ZARH5-2H
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Page views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>This page <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Site uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Type a keyword, e.g. licensing / patch / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Type a keyword to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script>/* app.js - ink snow / ink trail / sidebar / search / list / stats / guestbook (zero dependencies) */
+/* Effects toggle (remembered in localStorage, one click in the top bar to turn off) */
+/* Effects always on: ink snow and trail keep running (no toggle anymore) */
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+/* Build version stamp: matches the window.__VQ injected into the page, so dynamically rendered links are cache-busted too */
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+/* app.js - snowfall / pointer light trail / sidebar / search / list rendering / stats / guestbook (merged, zero dependencies) */
+/* snow.js - snowfall ambience layer (auto-off when the system prefers reduced motion) */
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1425,7 +1425,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+/* dream.js - global pointer light trail + stardust (Canvas 2D, no dependencies) */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1532,7 +1532,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+/* ui.js - sidebar / top bar / typewriter / search / post list / archive / timer */
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1541,15 +1541,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','T'],
+    'Security Research': ['#f0ebe1','#e4ddce','S']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+  /* ---- Sidebar drawer ---- */
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1567,7 +1567,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+  /* ---- Top bar turns solid on scroll ---- */
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1581,18 +1581,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+  /* ---- Theme ---- */
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '\u2600' : '\u263e'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+  /* ---- Typewriter ---- */
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1607,11 +1607,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+  /* ---- Data: post list ---- */
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+  /* ---- Home list + category filter ---- */
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1622,7 +1622,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1641,8 +1641,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          ' <a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1655,7 +1655,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1666,8 +1666,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' words</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1676,27 +1676,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+  /* ---- Archive timeline ---- */
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts in total';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+  /* ---- Tag wall / category wall ---- */
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1718,7 +1718,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+  /* ---- Search dialog (explicit style control, so a broken hidden cannot block the page) ---- */
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1729,7 +1729,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Type a keyword to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1744,11 +1744,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();            // Allow the default navigation; just close the dialog
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Type a keyword to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1756,29 +1756,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+  /* ---- Footer uptime ---- */
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+/* main.js - visit stats / guestbook / year / progress-bar fallback */
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+  /* ---- Page views / visitors / this-page reads (Busuanzi 2.4, writes into busuanzi_value_* elements) ---- */
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1786,10 +1786,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);   /* Written directly by the script into the three elements above; stays as an em dash when unavailable */
   })();
 
-  /* ---- 在线留言 ---- */
+  /* ---- Online guestbook ---- */
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1804,7 +1804,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+  /* ---- Guestbook (local) ---- */
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1816,11 +1816,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet — be the first</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1832,7 +1832,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+  /* ---- "Back to top" icon at the bottom of the home banner ---- */
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>

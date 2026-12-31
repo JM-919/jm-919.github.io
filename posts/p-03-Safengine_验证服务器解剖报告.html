@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Safengine Shielden 2.4 —— 验证服务器地址解剖报告 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>Safengine Shielden 2.4 — Anatomy of the Verification Server Address · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<style>/* Nothing classical ink-wash theme */
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+/* light-trail canvas: follows mouse/finger globally */
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+/* ================= VARIABLE FALLBACK theme-layer fallback, do not delete ================= */
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+/* ==================== theme layer (layout / components)==================== */
+/* ================= Alex blog theme layer (layout / components)================= */
 
-/* ---------- 顶部导航 ---------- */
+/* ---------- top navigation ---------- */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+/* ---------- sidebar ---------- */
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+/* ---------- home banner ---------- */
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+/* ---------- main container ---------- */
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+/* ---------- category strip ---------- */
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+/* ---------- post cards ---------- */
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+/* ---------- archive timeline ---------- */
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+/* ---------- tag/category wall ---------- */
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+/* ---------- about / guestbook ---------- */
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+/* ---------- footer ---------- */
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+/* ---------- search modal ---------- */
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+/* ---------- back to top ---------- */
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+/* ---------- article typography ---------- */
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+/* ---------- sidebar ---------- */
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+/* ---------- extra-short screens (<680px tall): tighten one more step ---------- */
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+/* ---------- compact home card list ---------- */
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+/* ================= size tiers: compact mobile first, roomier on desktop ================= */
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+/* ---------- filter hint bar ---------- */
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+/* ---------- gradient covers (image substitute, avoids broken images)---------- */
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+/* ---------- background canvas must leave document flow (else it stretches a full blank screen)---------- */
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+/* ==================== classical ink-wash theme ==================== */
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+/* top bar: rice paper + hairline */
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+/* banner: ink-wash distant mountains */
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+/* categories/tags: thin frames, vermilion when selected */
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+/* cards: rice paper */
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+/* archive timeline + */
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+/* filter bar */
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+/* search modal */
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+/* sidebar */
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+/* footer + */
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+/* back to top */
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+/* body: rice-paper typography + ink headings */
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+/* code blocks: pale ink */
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+/* progress bar: a thin vermilion line */
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+/* about/guestbook cards */
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+/* ==================== long-text overflow guard (key fix)==================== */
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+/* ---------- effects switch (canvas hidden when off)---------- */
+/* fallback: cover/card image areas always fill, never squeezed by aspect-ratio */
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+/* ==================== wuxia ink-wash additions ==================== */
+/* vermilion seal */
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+/* brush-stroke divider */
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+/* top-bar icons: monochrome lines + glyphs */
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+/* sidebar + */
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+/* banner: centered seal + three monochrome icons in flow */
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+/* footer */
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+/* vermilion dot on post titles */
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+/* category badge: square ink background */
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+/* brush stroke under the main title */
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+/* ==================== xianxia layer (sea of clouds immortal mountains gilt lines)==================== */
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+/* cloud-pattern divider (ruyi motif) */
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+/* gilt hairline */
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+/* jade-plaque cards */
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+/* links and accents: teal / gilt */
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+/* night scene: ink night + pale gold */
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+/* cloud-mist easing */
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+/* ==================== sidebar ==================== */
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+/* menu: single-glyph seal-script feel + ink text */
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+/* ==================== cover/icon polish + online guestbook ==================== */
+/* cover: silk rubbing inner gilt frame + cloud ground + pale-ink glyph + small vermilion seal */
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+/* meta icons */
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+/* online guestbook */
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+/* snow always on: remove old off rules */
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+/* ==================== ink-landscape cover / preview image ==================== */
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+/* preview image at top of post page */
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+/* ==================== dark-mode contrast fixes (added after audit)==================== */
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+/* ==================== dark-mode fuse (written last,!important ensures it applies)==================== */
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+/* ==================== final style: steady and substantial grand and elegant ==================== */
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+/* dark mirror (keep high contrast) */
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+/* ==================== final version: steady and substantial grand and elegant (strong override, applies last)==================== */
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+/* ==================== card cover: twin swords (tips facing)==================== */
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+/* ==================== unified top-bar palette (brand / seal / icons share a color scale)==================== */
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+/* sidebar */
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+/* ==================== post figures:.post-figure (image + caption)==================== */
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1077,31 +1077,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle light/dark">☾</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Close">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="../index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="../tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="../categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="../archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="../about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="../contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="../friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="../index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="../tags.html?v=muimg3a0"><i class="ch">#</i><span class="lb">Tags</span></a>
+    <a href="../categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="../archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="../about.html?v=muimg3a0"><i class="ch">@</i><span class="lb">About</span></a>
+    <a href="../contact.html?v=muimg3a0"><i class="ch">G</i><span class="lb">Guestbook</span></a>
+    <a href="../friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">{}</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
@@ -1110,246 +1110,246 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <main>
   <div class="post-cover" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27%23f7f4ec%27%2F%3E%3Cpath%20d%3D%27M0%20470%20C%20180%20420%20320%20460%20470%20424%20C%20620%20388%20780%20448%20940%20420%20C%201060%20400%201140%20424%201200%20412%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27%238fa3a6%27%20fill-opacity%3D%27.14%27%2F%3E%3Crect%20x%3D%27376%27%20y%3D%2776%27%20width%3D%27448%27%20height%3D%27448%27%20fill%3D%27%23e8d9b6%27%20stroke%3D%27%23b08d57%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M402%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20102H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M424%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20124H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M446%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20146H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M468%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20168H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M490%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20190H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M512%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20212H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M534%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20234H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M556%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20256H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M578%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20278H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M600%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20300H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M622%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20322H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M644%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20344H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M666%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20366H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M688%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20388H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M710%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20410H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M732%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20432H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M754%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20454H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M776%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20476H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M798%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20498H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27556%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27553%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27256%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27252.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27234%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27531%27%20cy%3D%27230.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27465%27%20cy%3D%27164.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Crect%20x%3D%271080%27%20y%3D%27470%27%20width%3D%2752%27%20height%3D%2752%27%20fill%3D%27%239d2933%27%20opacity%3D%27.9%27%2F%3E%3Crect%20x%3D%271084%27%20y%3D%27474%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27%23f8f5ef%27%20stroke-opacity%3D%27.5%27%2F%3E%3C%2Fsvg%3E)"></div>
   <div class="post-header">
-    <h1>Safengine Shielden 2.4 —— 验证服务器地址解剖报告</h1>
+    <h1>Safengine Shielden 2.4 — Anatomy of the Verification Server Address</h1>
     <div class="post-meta">
-      <span>作者 ZY</span><i>·</i>
+      <span>By Alex</span><i>·</i>
       <span>2026-09-24</span><i>·</i>
-      <span>逆向分析</span><i>·</i>
-      <span>20200 字</span><i>·</i>
-      <span>约 42 分钟</span>
+      <span>Reverse Engineering</span><i>·</i>
+      <span>20200 chars</span><i>·</i>
+      <span>42 min read</span>
     </div>
-    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=%E9%80%86%E5%90%91%E5%88%86%E6%9E%90&v=muimg3a0">#逆向分析</a><a class="tag-pill" href="../index.html?tag=%E6%9C%8D%E5%8A%A1%E5%99%A8&v=muimg3a0">#服务器</a></div>
+    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=Reverse%20Engineering&v=muimg3a0">#Reverse Engineering</a><a class="tag-pill" href="../index.html?tag=Server&v=muimg3a0">#Server</a></div>
   </div>
   <div class="post-wrap">
     <article class="article-body">
-<blockquote>分析对象：<code>/storage/emulated/0/Crack/SafengineShielden2.4.rar</code><br>分析目的：定位「加密打包」环节向哪个服务器地址获取授权验证；给出本地化（转本地验证）方案。<br>结论先行：<strong><code>auth.safengine.com</code>，端口 <code>10001</code>（原始 TCP / 私有协议）</strong>；配套<strong>验证数据库</strong> <code>tcp://auth.safengine.com:3306</code>（MySQL）。</blockquote>
+<blockquote>Subject: <code>/storage/emulated/0/Crack/SafengineShielden2.4.rar</code><br>Purpose: pinpoint which server address the “encrypt &amp; pack” step contacts for license verification, and give a plan for moving verification local.<br>Bottom line up front: <strong><code>auth.safengine.com</code>, port <code>10001</code> (raw TCP / proprietary protocol)</strong>; plus the companion <strong>verification database</strong> <code>tcp://auth.safengine.com:3306</code> (MySQL).</blockquote>
 <hr>
-<h2>【必读】验证边界 —— 哪些是实证，哪些还没跑过</h2>
-<p>分析环境：<strong>aarch64 / Android</strong>，无 <code>wine</code> / <code>mono</code> / <code>mysql</code> / <code>php</code> / <code>docker</code>。<br><code>Shielden.exe</code> 是 <strong>x86 Windows PE</strong> —— 在本机<strong>无法执行</strong>。因此：</p>
-<h3>✓ 已实证（静态分析，证据可复现）</h3>
-<div class="table-wrap"><table><thead><tr><th>结论</th><th>证据</th></tr></thead><tbody><tr><td>地址字面量 = <code>auth.safengine.com</code> / <code>10001</code> / <code>tcp://auth.safengine.com:3306</code></td><td><code>Langs/CHS.dll</code>、<code>CHT.dll</code> RT_STRING 块（UTF-16LE），双编码全树扫描仅此两处</td></tr><tr><td>走<strong>裸 TCP</strong> 而非 HTTP</td><td><code>Shielden.exe</code> 导入 <code>WS2_32.dll</code>，无 wininet/winhttp</td></tr><tr><td>验证数据库是 <strong>MySQL</strong>（标准协议，非私有）</td><td><code>SEKeygenSDK.dll</code> 导入 <code>libmysql.dll</code>，串含 <code>tcp://</code> / <code>MYSQL_SECURE_AUTH</code> / <code>useLegacyAuth</code></td></tr><tr><td>HTTP 端点契约</td><td><code>LicenseDB/webfront/web/include/check.inc.php</code> <strong>源码</strong>（非猜测）</td></tr><tr><td>服务端可自建</td><td>随包 <code>LicenseDB/</code>（<code>createdb.sql</code> + PHP + <code>sekeygen_wrapper.exe</code>）</td></tr><tr><td><strong>验证数据库真实存在且结构已知</strong></td><td><strong>用户现场 Navicat 截图</strong>：<code>licenses @safenginedb (auth.safengine.com:3306)</code></td></tr><tr><td><strong>授权类型枚举已知（13 项）</strong></td><td><strong>用户反汇编 <code>SafengineSRV.exe</code> 截图</strong>：case 分派表逐个 push 字符串字面量</td></tr></tbody></table></div>
-<h3>✗ 未验证（<strong>不要当成已跑通</strong>）</h3>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>状态</th></tr></thead><tbody><tr><td><code>Shielden.exe</code> 实际运行 / 打包出任何 exe</td><td><strong>从未执行</strong>（无 Windows/x86 运行时）</td></tr><tr><td>「验证服务器设置」<strong>界面真实存在且字段如此</strong></td><td>字段名来自语言资源字符串表，<strong>界面本身没见过</strong>（教程图与 <code>HelpCN.chm</code> 均无此面板）</td></tr><tr><td>打包时是否真的发起 10001/3306 连接</td><td><strong>未观测</strong></td></tr><tr><td><strong>10001 协议内容</strong></td><td><strong>完全未知</strong>。<code>fake_licensor_10001.py --mode success</code> 回 <code>0x01</code> 是<strong>盲试</strong>，非已知正确应答</td></tr><tr><td><strong>官方 KEY 格式</strong></td><td><strong>完全未知</strong>（<code>SEKeygen.exe</code> 未运行过）。<code>sekeygen_emulate.py</code> 产出的 <code>SEKEY1</code> 容器是<strong>自造格式，壳一定不认</strong></td></tr><tr><td><code>local_netlicensor.py</code> 被打包器/壳接受</td><td><strong>未验证</strong> —— 只验证了它自身端点行为符合 <code>check.inc.php</code> 契约</td></tr><tr><td>MySQL+PHP 原生路线</td><td><strong>未部署过</strong>（本机无 mysql/php/docker）</td></tr><tr><td>hosts 劫持实际生效</td><td><strong>未生效过</strong>（无 root，脚本只走到降级分支）</td></tr></tbody></table></div>
-<h3>本地已实测的部分（<code>local_verify/selftest.sh</code>，35/35 通过）</h3>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>验证性质</th></tr></thead><tbody><tr><td>HTTP 5 端点返回格式</td><td>我自建的桩之间自洽</td></tr><tr><td>TCP 10001 桩回字节</td><td>我自建的桩之间自洽</td></tr><tr><td>抓包→分帧识别(<code>len16be</code>)→学习→冒充(<code>exact</code>/<code>prefix</code>/<code>fallback</code>)</td><td>我自建的桩之间自洽</td></tr><tr><td>重定向脚本降级路径</td><td>无 root 时的实际分支</td></tr><tr><td><strong>MySQL 3306 仿真</strong></td><td><strong>用 PyMySQL（独立第三方客户端实现）实测</strong>：握手/认证/查询/结果集/类型/ping 全通过 ✓</td></tr><tr><td><strong>3306 按 <code>safenginedb</code> 真实 schema 应答</strong></td><td><code>SHOW TABLES</code>=5 表 · <code>DESCRIBE licenses</code>=9 列 · <code>LicenseHash</code>/<code>HardwareHash</code> 回显 —— 均经 PyMySQL 实测 ✓</td></tr></tbody></table></div>
-<blockquote>3306 那一项是本工具包里<strong>唯一经过第三方实现交叉验证</strong>的组件 ——<br>因为 MySQL 是公开标准协议，可以用别人的客户端来证伪我的服务端。<br>10001 没有这种条件（协议未知、无参照实现），所以那里的桩只可能是盲试。</blockquote>
-<p><strong>以上都不等于「Shielden.exe 打包验证被跑通」。</strong></p>
-<h3>在 Windows 上必须补做的验证（按序）</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">0</span>. 先确认三条通道都在听：<span class="n">3306</span>（MySQL 协议）· <span class="n">10001</span>（TCP）· <span class="n">8080</span>（HTTP）
-   —— 用 `python3 -c <span class="s">"import pymysql;..."</span>` 打 <span class="n">3306</span>，回版本串即通
-<span class="n">1</span>. 跑 Shielden.exe，确认「授权选项」下真有「启用验证服务器 / 验证服务器域名 / 端口」等字段
-   -&gt; 若字段名或结构与此处推断不符，以实际界面为准
-<span class="n">2</span>. 填 <span class="n">127.0</span>.<span class="n">0.1</span>:<span class="n">10001</span> + tcp:<span class="c">//127.0.0.1:3306，起 local_netlicensor.py</span>
-<span class="n">3</span>. 用 tap_10001.py 抓「打包时」的真实出站流量，确认它到底连了哪个端口、什么协议
-<span class="n">4</span>. 用 BinRes/SEKeygen.exe 生成一个真 KEY，sekeygen_emulate.py register 入仓
-<span class="n">5</span>. 打包 -&gt; 运行成品，看是否报 SE_ERR_SERVER_ERROR(<span class="n">16</span>)
-<span class="n">6</span>. 若第 <span class="n">3</span> 步显示走的是 <span class="n">10001</span> 私有协议，则 A 方案需补 <span class="n">10001</span> 侧实现（当前只有盲试桩）</code></pre></figure>
+<h2>[Read first] Verification boundaries — what is proven, and what has not been run yet</h2>
+<p>Analysis environment: <strong>aarch64 / Android</strong>, with no <code>wine</code> / <code>mono</code> / <code>mysql</code> / <code>php</code> / <code>docker</code>.<br><code>Shielden.exe</code> is an <strong>x86 Windows PE</strong> — it <strong>cannot execute</strong> on this machine. Therefore:</p>
+<h3>✓ Proven (static analysis; evidence is reproducible)</h3>
+<div class="table-wrap"><table><thead><tr><th>Conclusion</th><th>Evidence</th></tr></thead><tbody><tr><td>Address literals = <code>auth.safengine.com</code> / <code>10001</code> / <code>tcp://auth.safengine.com:3306</code></td><td>RT_STRING blocks (UTF-16LE) in <code>Langs/CHS.dll</code> and <code>CHT.dll</code>; a dual-encoding scan of the whole tree finds only these two places</td></tr><tr><td>It uses <strong>raw TCP</strong>, not HTTP</td><td><code>Shielden.exe</code> imports <code>WS2_32.dll</code>; no wininet/winhttp</td></tr><tr><td>The verification database is <strong>MySQL</strong> (standard protocol, not proprietary)</td><td><code>SEKeygenSDK.dll</code> imports <code>libmysql.dll</code>; strings include <code>tcp://</code> / <code>MYSQL_SECURE_AUTH</code> / <code>useLegacyAuth</code></td></tr><tr><td>HTTP endpoint contract</td><td><code>LicenseDB/webfront/web/include/check.inc.php</code> <strong>source code</strong> (not a guess)</td></tr><tr><td>The server can be self-hosted</td><td>Bundled <code>LicenseDB/</code> (<code>createdb.sql</code> + PHP + <code>sekeygen_wrapper.exe</code>)</td></tr><tr><td><strong>The verification database really exists and its structure is known</strong></td><td><strong>On-site Navicat screenshot from the user</strong>: <code>licenses @safenginedb (auth.safengine.com:3306)</code></td></tr><tr><td><strong>The license-type enum is known (13 entries)</strong></td><td><strong>User's disassembly screenshot of <code>SafengineSRV.exe</code></strong>: the case dispatch table pushes string literals one by one</td></tr></tbody></table></div>
+<h3>✗ Not verified (<strong>do not treat as working end-to-end</strong>)</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th></tr></thead><tbody><tr><td><code>Shielden.exe</code> actually running / packing any exe</td><td><strong>Never executed</strong> (no Windows/x86 runtime)</td></tr><tr><td>The “Verification Server Settings” <strong>UI really existing with these fields</strong></td><td>Field names come from the language-resource string table; <strong>the UI itself has never been seen</strong> (neither the tutorial images nor <code>HelpCN.chm</code> show this panel)</td></tr><tr><td>Whether packing really opens 10001/3306 connections</td><td><strong>Not observed</strong></td></tr><tr><td><strong>The 10001 protocol contents</strong></td><td><strong>Completely unknown</strong>. <code>fake_licensor_10001.py --mode success</code> replying <code>0x01</code> is a <strong>blind guess</strong>, not a known-correct response</td></tr><tr><td><strong>The official KEY format</strong></td><td><strong>Completely unknown</strong> (<code>SEKeygen.exe</code> has never been run). The <code>SEKEY1</code> container produced by <code>sekeygen_emulate.py</code> is a <strong>home-made format the protector certainly will not accept</strong></td></tr><tr><td><code>local_netlicensor.py</code> being accepted by the packer/protector</td><td><strong>Not verified</strong> — only its own endpoint behavior was checked against the <code>check.inc.php</code> contract</td></tr><tr><td>The native MySQL+PHP route</td><td><strong>Never deployed</strong> (no mysql/php/docker on this machine)</td></tr><tr><td>The hosts hijack actually taking effect</td><td><strong>Never took effect</strong> (no root; the script only reached the fallback branch)</td></tr></tbody></table></div>
+<h3>What was actually tested locally (<code>local_verify/selftest.sh</code>, 35/35 passing)</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Nature of the verification</th></tr></thead><tbody><tr><td>Response formats of the 5 HTTP endpoints</td><td>Self-consistent between my own stubs</td></tr><tr><td>TCP 10001 stub reply bytes</td><td>Self-consistent between my own stubs</td></tr><tr><td>Capture → framing detection (<code>len16be</code>) → learning → impersonation (<code>exact</code>/<code>prefix</code>/<code>fallback</code>)</td><td>Self-consistent between my own stubs</td></tr><tr><td>Redirect script fallback path</td><td>The actual branch taken without root</td></tr><tr><td><strong>MySQL 3306 emulation</strong></td><td><strong>Tested with PyMySQL (an independent third-party client implementation)</strong>: handshake / auth / queries / result sets / types / ping all pass ✓</td></tr><tr><td><strong>3306 answering per the real <code>safenginedb</code> schema</strong></td><td><code>SHOW TABLES</code> = 5 tables · <code>DESCRIBE licenses</code> = 9 columns · <code>LicenseHash</code>/<code>HardwareHash</code> echo — all tested via PyMySQL ✓</td></tr></tbody></table></div>
+<blockquote>The 3306 piece is the <strong>only component in this toolkit cross-validated by a third-party implementation</strong> —<br>because MySQL is a public standard protocol, someone else's client can falsify my server.<br>10001 has no such luxury (unknown protocol, no reference implementation), so the stub there can only be a blind guess.</blockquote>
+<p><strong>None of the above equals “Shielden.exe packing verification has been run through.”</strong></p>
+<h3>Verification that must still be done on Windows (in order)</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">0</span>. First confirm all three channels are listening: <span class="n">3306</span> (MySQL protocol) · <span class="n">10001</span> (TCP) · <span class="n">8080</span> (HTTP)
+   — hit <span class="n">3306</span> with `python3 -c <span class="s">"import pymysql;..."</span>`; a version string back means it is up
+<span class="n">1</span>. Run Shielden.exe and confirm that under “License Options” there really are fields like “Enable Verification Server / Verification Server Domain / Port”
+   -&gt; if the field names or structure differ from the inference here, the actual UI wins
+<span class="n">2</span>. Enter <span class="n">127.0</span>.<span class="n">0.1</span>:<span class="n">10001</span> + tcp:<span class="c">//127.0.0.1:3306, and start local_netlicensor.py</span>
+<span class="n">3</span>. Use tap_10001.py to capture the real outbound traffic “at pack time” and confirm which port and protocol it actually connects to
+<span class="n">4</span>. Generate a real KEY with BinRes/SEKeygen.exe, and register it into the store with sekeygen_emulate.py
+<span class="n">5</span>. Pack -&gt; run the result and see whether it reports SE_ERR_SERVER_ERROR(<span class="n">16</span>)
+<span class="n">6</span>. If step <span class="n">3</span> shows it uses the <span class="n">10001</span> proprietary protocol, Plan A needs a <span class="n">10001</span>-side implementation (currently only a blind-guess stub)</code></pre></figure>
 <hr>
-<h2>0. 样本指纹</h2>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>值</th></tr></thead><tbody><tr><td>RAR</td><td>RAR5，10,488,122 字节，未加密（无 ENCRYPT 块）</td></tr><tr><td>RAR MD5</td><td><code>c62d0a01b15c417e2fe56f1bcc946662</code></td></tr><tr><td>RAR SHA256</td><td><code>1ec5af339726b356bd4a8dbb95b5169047f1ef565087df30f9c1fac4b39dde67</code></td></tr><tr><td>归档条目</td><td>439 项 / 解包 381 文件</td></tr><tr><td>主程序</td><td><code>SafengineShielden2.4/Shielden.exe</code>，5,581,624 字节，MD5 <code>a68eb900c2928b36519ca06e6c4ca54c</code></td></tr><tr><td>主程序版本</td><td>Safengine Shielden v2.4.0.0，PE32 / 时间戳 2017-11-17</td></tr><tr><td>语言资源</td><td><code>Langs/CHS.dll</code>（MD5 <code>23b5e903efdf4f304d6c1984248312bd</code>）、<code>Langs/CHT.dll</code></td></tr><tr><td>Keygen SDK</td><td><code>BinRes/SEKeygenSDK.dll</code>（MD5 <code>ff50184d383304b309cf71ffa99ba518</code>，依赖 <code>libmysql.dll</code>）</td></tr><tr><td>帮助文档</td><td><code>HelpCN.chm</code>（2010 版，<strong>不含</strong>验证服务器章节）</td></tr></tbody></table></div>
-<h3>PE 结构（Shielden.exe 自身被 Safengine 保护）</h3>
+<h2>0. Sample fingerprint</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>RAR</td><td>RAR5, 10,488,122 bytes, unencrypted (no ENCRYPT block)</td></tr><tr><td>RAR MD5</td><td><code>c62d0a01b15c417e2fe56f1bcc946662</code></td></tr><tr><td>RAR SHA256</td><td><code>1ec5af339726b356bd4a8dbb95b5169047f1ef565087df30f9c1fac4b39dde67</code></td></tr><tr><td>Archive entries</td><td>439 entries / 381 files unpacked</td></tr><tr><td>Main program</td><td><code>SafengineShielden2.4/Shielden.exe</code>, 5,581,624 bytes, MD5 <code>a68eb900c2928b36519ca06e6c4ca54c</code></td></tr><tr><td>Main program version</td><td>Safengine Shielden v2.4.0.0, PE32 / timestamp 2017-11-17</td></tr><tr><td>Language resources</td><td><code>Langs/CHS.dll</code> (MD5 <code>23b5e903efdf4f304d6c1984248312bd</code>), <code>Langs/CHT.dll</code></td></tr><tr><td>Keygen SDK</td><td><code>BinRes/SEKeygenSDK.dll</code> (MD5 <code>ff50184d383304b309cf71ffa99ba518</code>, depends on <code>libmysql.dll</code>)</td></tr><tr><td>Help document</td><td><code>HelpCN.chm</code> (2010 edition, <strong>does not contain</strong> a verification-server chapter)</td></tr></tbody></table></div>
+<h3>PE structure (Shielden.exe itself is protected by Safengine)</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>.text    VA=<span class="n">00001000</span>  VS=0021C000
-.sedata  VA=0021D000  VS=<span class="n">00458000</span>   &lt;-- Safengine 保护段（加密/虚拟化主体）
+.sedata  VA=0021D000  VS=<span class="n">00458000</span>   &lt;-- Safengine protection section (encryption/virtualization core)
 .idata   VA=<span class="n">00675000</span>  VS=<span class="n">00001000</span>
-.rsrc    VA=<span class="n">00676000</span>  VS=<span class="n">00007000</span>   &lt;-- 仅 ICON / GRPICON / VERSION / MANIFEST
+.rsrc    VA=<span class="n">00676000</span>  VS=<span class="n">00007000</span>   &lt;-- only ICON / GRPICON / VERSION / MANIFEST
 .sedata  VA=0067D000  VS=<span class="n">00001000</span>
-入口点   RVA=<span class="n">00673039</span> -&gt; 位于 .sedata（EP 即壳）</code></pre></figure>
-<p>资源目录里<strong>没有任何表单资源</strong>，Delphi 的窗体已被搬进 <code>.sedata</code> 加密 —— 这是后续「无法直接改字面量」的原因。</p>
+Entry point  RVA=<span class="n">00673039</span> -&gt; inside .sedata (the EP is the protector stub)</code></pre></figure>
+<p>The resource directory contains <strong>no form resources at all</strong>; the Delphi forms have been moved into <code>.sedata</code> and encrypted — this is why, later on, “the literal cannot simply be patched.”</p>
 <hr>
-<h2>1. 结论：地址是什么</h2>
-<p><code>Langs/CHS.dll</code> 的 Delphi 字符串表（RT_STRING，块 id 10，UTF-16LE）中，<br>「验证服务器设置」面板及其提示文本原样如下：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>验证服务器设置
-启用验证服务器        是否启用验证服务器验证授权。
-验证服务器域名        验证服务器的域名（例如：auth.safengine.com）。
-验证服务器端口        验证服务器的端口（例如：<span class="n">10001</span>）。
-验证数据库名称        验证数据库的名称
-验证数据库用户名      连接验证数据库的用户名
-验证数据库密码        连接验证数据库的密码
-验证数据库连接        验证数据库的连接信息（例如：tcp:<span class="c">//auth.safengine.com:3306）。</span>
-无法连接验证服务器    当无法连接验证服务器时的提示信息。
-无法连接Safengine服务器。</code></pre></figure>
-<p><code>Langs/CHT.dll</code> 中含同址。<strong>除这两个语言 DLL 外，全树（含全部 exe/dll）再无第三处出现该地址</strong>（已按 ASCII 与 UTF-16LE 双编码全量扫描）。</p>
-<p>→ <strong>验证服务器</strong> = <code>auth.safengine.com:10001</code><br>→ <strong>验证数据库</strong> = <code>tcp://auth.safengine.com:3306</code>（MySQL）</p>
-<h3>1.1 关于 3306 这条通道</h3>
-<p>字符串表里给的是 <code>验证数据库连接 例如：tcp://auth.safengine.com:3306</code>。三点推断与佐证：</p>
-<div class="table-wrap"><table><thead><tr><th>判断</th><th>依据</th><th>置信度</th></tr></thead><tbody><tr><td>就是 <strong>MySQL 协议</strong></td><td><code>SEKeygenSDK.dll</code> 导入 <code>libmysql.dll</code>（Connector/C）；串含 <code>tcp://</code>、<code>MYSQL_SECURE_AUTH</code>、<code>useLegacyAuth</code></td><td>高</td></tr><tr><td>端口 <strong>3306</strong></td><td>字面量已给</td><td>高</td></tr><tr><td>DSN 形如 <code>tcp://host:3306</code></td><td>字面量已给；对应 Connector/C++ 的 URI 形式</td><td>高</td></tr><tr><td>库名</td><td><strong><code>safenginedb</code></strong> —— 现场截图窗口标题直接给出</td><td><strong>高（直接观察）</strong></td></tr><tr><td>账号</td><td><code>createdb.sql</code> 建 <code>user</code>/<code>password</code> 为默认值，真实环境应已改</td><td>低（未观察到）</td></tr></tbody></table></div>
-<h3>1.2 现场实证：验证数据库的真实结构</h3>
-<p>用户提供的 Navicat 截图（连接名 <code>auth.safengine.com_3306</code>）<strong>直接证实了 1.1 的全部推断</strong>，<br>并给出了 <code>createdb.sql</code> 里没有的真实结构：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>窗口标题   licenses @safenginedb (auth.safengine.com:<span class="n">3306</span>)
-左侧库树   auth.safengine.com_3306
+<h2>1. Conclusion: what the address is</h2>
+<p>In the Delphi string table of <code>Langs/CHS.dll</code> (RT_STRING, block id 10, UTF-16LE),<br>the “Verification Server Settings” panel and its tooltip texts read verbatim as follows:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Verification Server Settings
+Enable Verification Server   Whether to enable verification-server license checking.
+Verification Server Domain   The verification server domain (e.g.: auth.safengine.com).
+Verification Server Port     The verification server port (e.g.: <span class="n">10001</span>).
+Verification Database Name   The verification database name
+Verification Database User   The username for connecting to the verification database
+Verification Database Pass   The password for connecting to the verification database
+Verification Database Conn   The verification database connection info (e.g.: tcp:<span class="c">//auth.safengine.com:3306).</span>
+Cannot connect to verification server   The message shown when the verification server cannot be reached.
+Cannot connect to the Safengine server.</code></pre></figure>
+<p><code>Langs/CHT.dll</code> contains the same address. <strong>Apart from these two language DLLs, the address appears nowhere else in the whole tree (including every exe/dll)</strong> (scanned exhaustively in both ASCII and UTF-16LE).</p>
+<p>→ <strong>Verification server</strong> = <code>auth.safengine.com:10001</code><br>→ <strong>Verification database</strong> = <code>tcp://auth.safengine.com:3306</code> (MySQL)</p>
+<h3>1.1 About the 3306 channel</h3>
+<p>The string table gives <code>Verification Database Connection, e.g.: tcp://auth.safengine.com:3306</code>. Three inferences and their support:</p>
+<div class="table-wrap"><table><thead><tr><th>Judgment</th><th>Basis</th><th>Confidence</th></tr></thead><tbody><tr><td>It is the <strong>MySQL protocol</strong></td><td><code>SEKeygenSDK.dll</code> imports <code>libmysql.dll</code> (Connector/C); strings include <code>tcp://</code>, <code>MYSQL_SECURE_AUTH</code>, <code>useLegacyAuth</code></td><td>High</td></tr><tr><td>Port <strong>3306</strong></td><td>Given as a literal</td><td>High</td></tr><tr><td>DSN of the form <code>tcp://host:3306</code></td><td>Given as a literal; matches the Connector/C++ URI form</td><td>High</td></tr><tr><td>Database name</td><td><strong><code>safenginedb</code></strong> — given directly by the on-site screenshot's window title</td><td><strong>High (direct observation)</strong></td></tr><tr><td>Account</td><td><code>createdb.sql</code> creates <code>user</code>/<code>password</code> as defaults; a real deployment should have changed them</td><td>Low (not observed)</td></tr></tbody></table></div>
+<h3>1.2 On-site proof: the real structure of the verification database</h3>
+<p>The Navicat screenshot provided by the user (connection name <code>auth.safengine.com_3306</code>) <strong>directly confirms every inference in 1.1</strong>,<br>and reveals the real structure that <code>createdb.sql</code> does not have:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Window title   licenses @safenginedb (auth.safengine.com:<span class="n">3306</span>)
+Library tree   auth.safengine.com_3306
              ├ information_schema
              ├ safenginedb
              │    Tables: banhardware · banlog · fail · licenses · log
              └ mysql
 
-licenses 表列（截图可见 <span class="n">9</span> 列）
+licenses table columns (<span class="n">9</span> columns visible in the screenshot)
    UserID · Remarks · Email · LicenseType · LicenseHash ·
    HardwareHash · LicenseExpiration · UpdateExpiration · LicenseCount
 
-样例行特征
-   LicenseType        = SL（多数）/ SP            ← 短码；完整取值见 <span class="n">1.3</span>（此处曾误读为含 SU）
-   LicenseHash        = <span class="n">32</span> 位十六进制（MD5 长度），样例已被打码
-   HardwareHash       = NULL                     ← 该批授权未锁机器码
-   LicenseExpiration  = <span class="n">2010</span>-<span class="n">05</span>-<span class="n">16</span> … <span class="n">2014</span>-<span class="n">01</span>-<span class="n">09</span> 等 datetime
+Sample-row characteristics
+   LicenseType        = SL (most) / SP            ← short codes; full value set in <span class="n">1.3</span> (once misread here as including SU)
+   LicenseHash        = <span class="n">32</span>-digit hex (MD5 length); samples are masked
+   HardwareHash       = NULL                     ← this batch of licenses is not locked to a hardware ID
+   LicenseExpiration  = <span class="n">2010</span>-<span class="n">05</span>-<span class="n">16</span> … <span class="n">2014</span>-<span class="n">01</span>-<span class="n">09</span> and other datetimes
    UpdateExpiration   = NULL
    LicenseCount       = NULL</code></pre></figure>
-<p><strong>与随包 <code>createdb.sql</code> 的差异（重要）：</strong></p>
-<div class="table-wrap"><table><thead><tr><th></th><th><code>createdb.sql</code>（webfront 库 <code>licensedb</code>）</th><th>真实 <code>safenginedb</code>（截图）</th></tr></thead><tbody><tr><td>库名</td><td><code>licensedb</code></td><td><strong><code>safenginedb</code></strong></td></tr><tr><td><code>licenses</code> 列数</td><td>8</td><td><strong>9</strong></td></tr><tr><td>邮件</td><td>—</td><td><strong><code>Email</code></strong></td></tr><tr><td>类型</td><td>—</td><td><strong><code>LicenseType</code></strong>（完整枚举见 1.3）</td></tr><tr><td>升级到期</td><td>—</td><td><strong><code>UpdateExpiration</code></strong></td></tr><tr><td>计数列名</td><td><code>LicensedCount</code></td><td><strong><code>LicenseCount</code></strong></td></tr><tr><td>吊销位 / 总次数</td><td><code>Banned</code> / <code>TotalCount</code></td><td>截图未显示</td></tr></tbody></table></div>
-<p>→ **结论：<code>createdb.sql</code> 是 webfront 自己的库（<code>licensedb</code>）的建表脚本，<br>不等于验证数据库（<code>safenginedb</code>）。** 二者是两个库，本地化时不要混填。<br>本仓库据此新增 <code>local_verify/A_selfhost/schema_real_safenginedb.sql</code>。</p>
-<blockquote>不确定项（如实标注）：截图对 <code>UserID</code> 列与 <code>LicenseHash</code> 右半段做了打码，<br>且分辨率有限。上表标 <strong>粗体</strong> 的是截图直接可读的事实；<br><code>UserID</code> 列名与 <code>fail/log/banhardware/banlog</code> 的列构成仍按 <code>createdb.sql</code> 推断，待展开表结构确认。</blockquote>
-<h3>1.3 <code>SafengineSRV.exe</code>：服务端本体，与授权类型枚举</h3>
-<p>用户反汇编截图（标题 <code>D:\ASM\…\Safengine\SafengineSRV.exe</code>）显示的是一段<br><strong>case 分派表的跳转表</strong>：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>0040211A   ja   <span class="n">00402177</span>                        ; 越界 -&gt; FAIL
-0040211C   jmp  d,[eax*<span class="n">4</span>+004002C1E]             ; 跳转表，case 分派
----- 每个 case 都是 push &lt;字符串字面量&gt; 然后 jmp 回 ----</code></pre></figure>
-<p>逐项读出的字面量（13 项）：</p>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>字面量</th><th>#</th><th>字面量</th></tr></thead><tbody><tr><td>1</td><td><code>DEMO</code></td><td>8</td><td><code>SL64</code></td></tr><tr><td>2</td><td><em>未解析</em> → 推断 <code>SL</code></td><td>9</td><td><code>SP64</code></td></tr><tr><td>3</td><td><em>未解析</em> → 推断 <code>SP</code></td><td>10</td><td><code>KERNEL64</code></td></tr><tr><td>4</td><td><code>KERNEL</code></td><td>11</td><td><code>OEM64</code></td></tr><tr><td>5</td><td><code>OEM</code></td><td>12</td><td><code>NET64</code></td></tr><tr><td>6</td><td><code>NET</code></td><td>13</td><td><code>FAIL</code></td></tr><tr><td>7</td><td><code>DEMO64</code></td><td></td><td></td></tr></tbody></table></div>
-<p><strong>#2 / #3 为何判为 <code>SL</code> / <code>SP</code>：</strong> 该序列呈严格的「32 位组 ‖ 64 位组」对称结构 ——<br>64 位组去掉 <code>64</code> 后缀即 <code>DEMO / SL / SP / KERNEL / OEM / NET</code>，<br>与 32 位组已解析出的 <code>DEMO / ? / ? / KERNEL / OEM / NET</code> 逐位吻合，<br>缺口正好落在 #2、#3。且与 1.2 中 <code>licenses.LicenseType</code> 实测值 <code>SL</code>、<code>SP</code> 互相印证。</p>
-<blockquote><strong>修正上一轮</strong>：1.2 节曾把该列读作 <code>SL / SP / SU</code>。按本枚举，<strong>不存在 <code>SU</code></strong> ——<br>那应是低分辨率下 <code>SP</code> 的误读。以本节的 13 项枚举为准。</blockquote>
-<p><strong>意义</strong>：<code>SafengineSRV.exe</code> 是<strong>服务端本体</strong>（验证服务器 / NetLicensor 服务端），<br>不是随包分发的文件 —— 归档里只有客户端与 webfront。它的出现把此前最大的空白<br>（<strong>10001 协议未知</strong>）从「没有入手点」变成「有目标可打」：</p>
-<div class="table-wrap"><table><thead><tr><th>现状</th><th>之前</th><th>现在</th></tr></thead><tbody><tr><td>10001 协议</td><td>完全未知，只能盲试</td><td><strong>已知它在哪个二进制里</strong>，可直接静态+动态分析</td></tr><tr><td>LicenseType</td><td>只见过 <code>SL</code>/<code>SP</code> 两个样本值</td><td><strong>完整 13 项枚举</strong></td></tr><tr><td>验证服务器实现</td><td>无参照</td><td><strong>有服务端二进制可对照</strong></td></tr></tbody></table></div>
-<p><code>common/safengine_recon.py</code> 就是为这一步写的侦察脚本（见 6. 工具）。</p>
-<h3>1.4 服务端运行时的授权会话记录</h3>
-<p>用户提供的第二张 dump（<code>SafengineSRV.exe</code> 侧运行时会话/授权记录），每行 4 个字段：</p>
+<p><strong>Differences from the bundled <code>createdb.sql</code> (important):</strong></p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>createdb.sql</code> (webfront database <code>licensedb</code>)</th><th>Real <code>safenginedb</code> (screenshot)</th></tr></thead><tbody><tr><td>Database name</td><td><code>licensedb</code></td><td><strong><code>safenginedb</code></strong></td></tr><tr><td><code>licenses</code> column count</td><td>8</td><td><strong>9</strong></td></tr><tr><td>Email</td><td>—</td><td><strong><code>Email</code></strong></td></tr><tr><td>Type</td><td>—</td><td><strong><code>LicenseType</code></strong> (full enum in 1.3)</td></tr><tr><td>Update expiry</td><td>—</td><td><strong><code>UpdateExpiration</code></strong></td></tr><tr><td>Count column name</td><td><code>LicensedCount</code></td><td><strong><code>LicenseCount</code></strong></td></tr><tr><td>Ban flag / total count</td><td><code>Banned</code> / <code>TotalCount</code></td><td>Not shown in the screenshot</td></tr></tbody></table></div>
+<p>→ **Conclusion: <code>createdb.sql</code> is the table-creation script for webfront's own database (<code>licensedb</code>);<br>it is not the verification database (<code>safenginedb</code>).** They are two different databases — do not mix them up when going local.<br>This repository accordingly adds <code>local_verify/A_selfhost/schema_real_safenginedb.sql</code>.</p>
+<blockquote>Uncertainties (stated as-is): the screenshot masks the <code>UserID</code> column and the right half of <code>LicenseHash</code>,<br>and the resolution is limited. Items in <strong>bold</strong> in the table above are facts directly readable from the screenshot;<br>the <code>UserID</code> column name and the column composition of <code>fail/log/banhardware/banlog</code> are still inferred from <code>createdb.sql</code>, pending confirmation by expanding the table structure.</blockquote>
+<h3>1.3 <code>SafengineSRV.exe</code>: the server itself, and the license-type enum</h3>
+<p>The user's disassembly screenshot (title <code>D:\ASM\…\Safengine\SafengineSRV.exe</code>) shows a<br><strong>jump table for a case dispatch table</strong>:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>0040211A   ja   <span class="n">00402177</span>                        ; out of range -&gt; FAIL
+0040211C   jmp  d,[eax*<span class="n">4</span>+004002C1E]             ; jump table, case dispatch
+---- each case pushes &lt;a string literal&gt; and then jumps back ----</code></pre></figure>
+<p>The literals read out one by one (13 entries):</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Literal</th><th>#</th><th>Literal</th></tr></thead><tbody><tr><td>1</td><td><code>DEMO</code></td><td>8</td><td><code>SL64</code></td></tr><tr><td>2</td><td><em>unresolved</em> → inferred <code>SL</code></td><td>9</td><td><code>SP64</code></td></tr><tr><td>3</td><td><em>unresolved</em> → inferred <code>SP</code></td><td>10</td><td><code>KERNEL64</code></td></tr><tr><td>4</td><td><code>KERNEL</code></td><td>11</td><td><code>OEM64</code></td></tr><tr><td>5</td><td><code>OEM</code></td><td>12</td><td><code>NET64</code></td></tr><tr><td>6</td><td><code>NET</code></td><td>13</td><td><code>FAIL</code></td></tr><tr><td>7</td><td><code>DEMO64</code></td><td></td><td></td></tr></tbody></table></div>
+<p><strong>Why #2 / #3 are judged to be <code>SL</code> / <code>SP</code>:</strong> the sequence has a strict “32-bit group ‖ 64-bit group” symmetric structure —<br>stripping the <code>64</code> suffix from the 64-bit group gives <code>DEMO / SL / SP / KERNEL / OEM / NET</code>,<br>which matches the resolved 32-bit group <code>DEMO / ? / ? / KERNEL / OEM / NET</code> position for position,<br>with the gaps falling exactly on #2 and #3. It also cross-confirms the <code>SL</code> and <code>SP</code> values actually observed in <code>licenses.LicenseType</code> in 1.2.</p>
+<blockquote><strong>Correction to the previous round</strong>: section 1.2 once read that column as <code>SL / SP / SU</code>. Per this enum, <strong>there is no <code>SU</code></strong> —<br>that must have been a misreading of <code>SP</code> at low resolution. The 13-entry enum in this section is authoritative.</blockquote>
+<p><strong>Significance</strong>: <code>SafengineSRV.exe</code> is <strong>the server itself</strong> (the verification server / NetLicensor server side),<br>not a file distributed in the bundle — the archive contains only the client and webfront. Its appearance turns the biggest previous blank<br>(<strong>the 10001 protocol is unknown</strong>) from “no way in” into “a target to attack”:</p>
+<div class="table-wrap"><table><thead><tr><th>Aspect</th><th>Before</th><th>Now</th></tr></thead><tbody><tr><td>10001 protocol</td><td>Completely unknown; blind guesses only</td><td><strong>Known which binary it lives in</strong>; direct static + dynamic analysis is possible</td></tr><tr><td>LicenseType</td><td>Only two sample values seen, <code>SL</code>/<code>SP</code></td><td><strong>The full 13-entry enum</strong></td></tr><tr><td>Verification-server implementation</td><td>No reference</td><td><strong>A server binary to compare against</strong></td></tr></tbody></table></div>
+<p><code>common/safengine_recon.py</code> is the reconnaissance script written for exactly this step (see 6. Tools).</p>
+<h3>1.4 License session records from the running server</h3>
+<p>The second dump provided by the user (runtime session/license records from the <code>SafengineSRV.exe</code> side), 4 fields per row:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>`6CC6261A`, <span class="n">2390</span>, <span class="s">'DEMO'</span>, <span class="s">'120.38.16.125.'</span>
    ①         ②      ③            ④</code></pre></figure>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>字段</th><th>观测</th></tr></thead><tbody><tr><td>①</td><td><code>LicenseHash</code></td><td>32 位十六进制；显示被截断为 6–8 字符</td></tr><tr><td>②</td><td>四位十进制数</td><td><code>2310 / 2330 / 2370 / 2380 / 2390</code> —— <strong>恒为 10 的倍数</strong></td></tr><tr><td>③</td><td><code>LicenseType</code></td><td><code>DEMO</code> / <code>DEMO64</code> / <code>SL</code> / <code>SP</code></td></tr><tr><td>④</td><td>客户端 IP</td><td>点分四段，部分样本被截断（如 <code>183.26.5.</code>）</td></tr></tbody></table></div>
-<h4>字段②的判读（本张图唯一的疑点）</h4>
-<div class="table-wrap"><table><thead><tr><th>候选</th><th>评估</th></tr></thead><tbody><tr><td><strong>去掉点号的版本号</strong></td><td><strong>最可能</strong>。2310=2.31.0 · 2330=2.33.0 · 2370=2.37.0 · 2380=2.38.0 · 2390=2.39.0。全部是 10 的倍数，正是版本序列的自然步长</td></tr><tr><td>TCP 端口</td><td><strong>基本可排除</strong> —— 端口不会整齐落在 10 的倍数上</td></tr><tr><td>构建号 / 内部编译号</td><td>无法排除</td></tr></tbody></table></div>
-<p>与本节样本的关系：<code>Shielden.exe</code> 版本 <code>2.4.0.0</code>，同规则应写作 <code>2400</code>，<br>略高于观测上界 <code>2390</code> —— 与「2.39 是 2.4 之前的一个版本」自洽。</p>
-<h4>可见样本的实测分布（n≈33）</h4>
-<figure class="code"><figcaption>text</figcaption><pre><code>LicenseType   DEMO 绝对多数 · DEMO64 次之 · SL / SP 各见 <span class="n">1</span> 例
-              KERNEL / OEM / NET 未出现（商业档，公开分发的 DEMO 里自然少见）
-字段②         <span class="n">2390</span> 最多 · <span class="n">2370</span> 次之 · <span class="n">2310</span>/<span class="n">2330</span>/<span class="n">2380</span> 零星
-IP            全球分布（中国 / 巴西 / 土耳其 / 波兰 / 非洲 / 美国 …）
-重复          同 hash+IP 多次出现 -&gt; 同一客户端重复会话</code></pre></figure>
-<h4>这证实了什么</h4>
-<ol><li><strong><code>SL</code> 与 <code>SP</code> 是两个独立档位</strong>（同一 dump 中各自成行）—— 独立佐证了 1.3 中「#2=<code>SL</code>、#3=<code>SP</code>」的对称性推断</li><li>授权类型的<strong>实测子集</strong> = <code>{DEMO, DEMO64, SL, SP}</code>，全部落在 13 项枚举之内</li><li>服务端确实维护「hash → 类型 → 客户端」的会话表，字段形状与 <code>safenginedb.log</code> 表一致</li></ol>
-<h4>尚未解答</h4>
-<p>字段② 究竟是版本号还是构建号 —— 在 <code>SafengineSRV.exe</code> 中对应该结构下断，<br>看它从何处取值即可定论。消化整份 dump 用 <code>common/license_dump_analyze.py</code>。</p>
-<p><strong>关键点：3306 是三条通道里唯一「标准协议」的那条。</strong><br>10001 是私有二进制（必须抓包），HTTP 是明文契约（有 PHP 源码），<br>而 3306 只需一个能握手的 MySQL 服务端 —— 这也意味着它<strong>最容易被漏配</strong>：<br>只改 10001 和 HTTP、忘了 3306，成品按 <code>tcp://127.0.0.1:3306</code> 直连就是 <code>Connection refused</code>。</p>
-<h3>交叉印证（三条独立证据）</h3>
-<ol><li><strong>导入表</strong>：<code>Shielden.exe</code> 导入 <strong><code>WS2_32.dll</code></strong> —— 走裸 WinSock TCP， 与端口 10001 的私有协议一致（<strong>不是</strong> HTTP；全文件无 wininet/winhttp）。</li><li><strong><code>SEKeygenSDK.dll</code> 导入 <code>libmysql.dll</code></strong>，且其字符串含 <code>tcp://</code>、<code>MYSQL_SECURE_AUTH</code>、 <code>useLegacyAuth</code> —— 「验证数据库」确为 MySQL 连接，与 <code>tcp://auth.safengine.com:3306</code> 对应。</li><li><strong>随包发布了完整的自建服务端</strong>：<code>LicenseDB/</code>（<code>createdb.sql</code> + adodb5 + PHP 站 + <code>sekeygen_wrapper.exe</code>）， 官方 <code>LicenseDB/Readme.txt</code> 原文： &gt; 「Safengine 使用本地或远程服务器的授权数据库……配合 WEB 授权管理系统， &gt; 即可无缝接入我们的在线授权验证系统（Safengine NetLicensor）。 &gt; <strong>如果你需要此功能，请在加密时提供验证数据库的联接。</strong>」</li></ol>
-<p><code>LicenseDB/webfront/web/admin/os.products.edit.inc.php</code> 的表单字段为<br>「<strong>产品数据库配置（自动安装表）</strong>」= 主机地址 / 数据库 / 用户名 / 密码，<br>落库到 <code>Products</code> 表的 <code>d_host / d_database / d_username / d_password</code><br>（<code>include/selector.inc.php::newLicConn()</code> 读取）。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Field</th><th>Observation</th></tr></thead><tbody><tr><td>①</td><td><code>LicenseHash</code></td><td>32-digit hex; display truncated to 6–8 characters</td></tr><tr><td>②</td><td>Four-digit decimal number</td><td><code>2310 / 2330 / 2370 / 2380 / 2390</code> — <strong>always a multiple of 10</strong></td></tr><tr><td>③</td><td><code>LicenseType</code></td><td><code>DEMO</code> / <code>DEMO64</code> / <code>SL</code> / <code>SP</code></td></tr><tr><td>④</td><td>Client IP</td><td>Dotted quad; some samples truncated (e.g. <code>183.26.5.</code>)</td></tr></tbody></table></div>
+<h4>Reading field ② (the only open question in this image)</h4>
+<div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Assessment</th></tr></thead><tbody><tr><td><strong>Version number with the dots removed</strong></td><td><strong>Most likely</strong>. 2310=2.31.0 · 2330=2.33.0 · 2370=2.37.0 · 2380=2.38.0 · 2390=2.39.0. All multiples of 10, exactly the natural step of a version sequence</td></tr><tr><td>TCP port</td><td><strong>Essentially ruled out</strong> — ports would not land neatly on multiples of 10</td></tr><tr><td>Build number / internal compile number</td><td>Cannot be ruled out</td></tr></tbody></table></div>
+<p>Relation to this section's sample: <code>Shielden.exe</code> is version <code>2.4.0.0</code>, which under the same rule would be written <code>2400</code>,<br>slightly above the observed upper bound <code>2390</code> — consistent with “2.39 was a version before 2.4.”</p>
+<h4>Observed distribution of the visible samples (n≈33)</h4>
+<figure class="code"><figcaption>text</figcaption><pre><code>LicenseType   DEMO the overwhelming majority · DEMO64 next · SL / SP <span class="n">1</span> case each
+              KERNEL / OEM / NET absent (commercial tiers; naturally rare in publicly distributed DEMOs)
+Field ②       <span class="n">2390</span> most common · <span class="n">2370</span> next · <span class="n">2310</span>/<span class="n">2330</span>/<span class="n">2380</span> sporadic
+IP            globally distributed (China / Brazil / Turkey / Poland / Africa / USA …)
+Repeats       same hash+IP appearing multiple times -&gt; repeated sessions from the same client</code></pre></figure>
+<h4>What this proves</h4>
+<ol><li><strong><code>SL</code> and <code>SP</code> are two independent tiers</strong> (each on its own row in the same dump) — independently supporting the symmetry inference in 1.3 that “#2=<code>SL</code>, #3=<code>SP</code>”</li><li>The <strong>observed subset</strong> of license types = <code>{DEMO, DEMO64, SL, SP}</code>, all within the 13-entry enum</li><li>The server really does maintain a “hash → type → client” session table, whose field shape matches the <code>safenginedb.log</code> table</li></ol>
+<h4>Still unanswered</h4>
+<p>Whether field ② is a version number or a build number — set a breakpoint on the corresponding structure in <code>SafengineSRV.exe</code><br>and see where it takes its value from to settle it. To digest the full dump, use <code>common/license_dump_analyze.py</code>.</p>
+<p><strong>Key point: 3306 is the only “standard protocol” among the three channels.</strong><br>10001 is proprietary binary (must be captured), HTTP is a plaintext contract (PHP source available),<br>while 3306 only needs a MySQL server that can handshake — which also means it is <strong>the easiest to forget to configure</strong>:<br>change only 10001 and HTTP, forget 3306, and the finished product connecting straight to <code>tcp://127.0.0.1:3306</code> gets <code>Connection refused</code>.</p>
+<h3>Cross-confirmation (three independent pieces of evidence)</h3>
+<ol><li><strong>Import table</strong>: <code>Shielden.exe</code> imports <strong><code>WS2_32.dll</code></strong> — raw WinSock TCP, consistent with the proprietary protocol on port 10001 (<strong>not</strong> HTTP; no wininet/winhttp anywhere in the file).</li><li><strong><code>SEKeygenSDK.dll</code> imports <code>libmysql.dll</code></strong>, and its strings include <code>tcp://</code>, <code>MYSQL_SECURE_AUTH</code>, and <code>useLegacyAuth</code> — the “verification database” is indeed a MySQL connection, matching <code>tcp://auth.safengine.com:3306</code>.</li><li><strong>A complete self-hostable server ships in the bundle</strong>: <code>LicenseDB/</code> (<code>createdb.sql</code> + adodb5 + the PHP site + <code>sekeygen_wrapper.exe</code>). The official <code>LicenseDB/Readme.txt</code> says verbatim: &gt; “Safengine uses a license database on a local or remote server… together with the WEB license management system, &gt; it can seamlessly integrate with our online license verification system (Safengine NetLicensor). &gt; <strong>If you need this feature, please provide the verification database connection when encrypting.”</strong></li></ol>
+<p>The form fields in <code>LicenseDB/webfront/web/admin/os.products.edit.inc.php</code> are<br>“<strong>Product database configuration (auto-install tables)</strong>” = host address / database / username / password,<br>stored into the <code>d_host / d_database / d_username / d_password</code> columns of the <code>Products</code> table<br>(read by <code>include/selector.inc.php::newLicConn()</code>).</p>
 <hr>
-<h2>2. 「加密打包」时到底发生了什么</h2>
+<h2>2. What actually happens during “encrypt &amp; pack”</h2>
 <figure class="code"><figcaption>text</figcaption><pre><code>┌──────────────────────────────┐
-│  Shielden.exe (加密打包阶段)  │
+│  Shielden.exe (encrypt &amp; pack stage)  │
 │  ┌────────────────────────┐  │
-│  │ 授权选项               │  │
-│  │  ├ 启用授权系统        │  │
-│  │  ├ 生成授权工具        │  │
-│  │  └ 验证服务器设置  ◄───┼──┼── ① 启用验证服务器 (勾选)
-│  │      ├ 域名 auth.safengine.com   │
-│  │      ├ 端口 <span class="n">10001</span>                │
-│  │      └ 验证数据库 tcp:<span class="c">//…:3306   │</span>
+│  │ License Options               │  │
+│  │  ├ Enable license system        │
+│  │  ├ Generate license tool        │  │
+│  │  └ Verification Server Settings  ◄───┼──┼── ① Enable Verification Server (checked)
+│  │      ├ Domain auth.safengine.com   │
+│  │      ├ Port <span class="n">10001</span>                │
+│  │      └ Verification database tcp:<span class="c">//…:3306   │</span>
 │  └────────────────────────┘  │
 └───────────┬──────────────────┘
-            │ ② 打壳时把「授权配置」连同公钥一起嵌入 .sedata
+            │ ② At pack time, embed the “license configuration” together with the public key into .sedata
             ▼
-     目标程序_se.exe  ──────► 运行时（③）：
-                               · TCP <span class="n">10001</span>  → 验证服务器（NetLicensor 私有协议）
-                               · MySQL <span class="n">3306</span> → 验证数据库（取/写授权记录）
-                               · HTTP       → webfront/index.php?p=/check/…（取 KEY）
-                               返回 <span class="s">"(success) …"</span> / <span class="s">"(fail) …"</span></code></pre></figure>
-<p><strong>① 打包时的网络行为</strong>：勾选「启用验证服务器」后，工具需要<strong>连通验证服务器/验证数据库</strong><br>以取得产品标识、版本号与授权策略；连不上即报 <code>无法连接验证服务器</code> / <code>无法连接Safengine服务器。</code><br>（这两条串都是给打包期和运行期共用的错误提示。）</p>
-<p><strong>② 嵌入内容</strong>：受保护程序内嵌授权配置 + RSA 公钥（<code>授权选项 → RSA密钥长度 1024/…</code>），<br>并有 <code>SELicenseSDK.h</code> 中的 <code>SE_ERR_LICENSE_HARDWARE_ID_MISMATCH</code>、<code>SELicenseHashInfo.Hash[16]</code><br>等运行期校验结构。</p>
-<p><strong>③ 运行期的三条通道</strong>（<code>LicenseDB/webfront/web/include/check.inc.php</code> 明确给出 HTTP 契约）：</p>
-<div class="table-wrap"><table><thead><tr><th>动作</th><th>请求</th></tr></thead><tbody><tr><td>取 KEY</td><td><code>index.php?p=/check/get-key/&lt;product&gt;/&lt;username&gt;/&lt;password-md5&gt;/&lt;hardware-id-base64&gt;/</code></td></tr><tr><td>查账户</td><td><code>index.php?p=/check/query/&lt;product&gt;/&lt;username&gt;/&lt;password-md5&gt;/</code></td></tr><tr><td>查版本</td><td><code>index.php?p=/check/version/&lt;product&gt;/</code></td></tr><tr><td>充值</td><td><code>index.php?p=/check/charge/&lt;product&gt;/&lt;username&gt;/&lt;card-number&gt;/&lt;card-password-md5&gt;/</code></td></tr><tr><td>续费</td><td><code>index.php?p=/check/renew/&lt;product&gt;/&lt;username&gt;/</code></td></tr></tbody></table></div>
-<p>返回格式固定：成功 <code>(success) …</code>，失败 <code>(fail) …</code>。</p>
+     target_se.exe  ──────► at runtime (③):
+                                · TCP <span class="n">10001</span>  → verification server (NetLicensor proprietary protocol)
+                                · MySQL <span class="n">3306</span> → verification database (read/write license records)
+                                · HTTP       → webfront/index.php?p=/check/… (fetch KEY)
+                                returns <span class="s">"(success) …"</span> / <span class="s">"(fail) …"</span></code></pre></figure>
+<p><strong>① Network behavior at pack time</strong>: once “Enable Verification Server” is checked, the tool needs to <strong>reach the verification server / verification database</strong><br>to obtain the product identifier, version number, and license policy; if it cannot connect it reports <code>Cannot connect to verification server</code> / <code>Cannot connect to the Safengine server.</code><br>(Both strings are error messages shared between pack time and runtime.)</p>
+<p><strong>② What gets embedded</strong>: the protected program embeds the license configuration + RSA public key (<code>License Options → RSA key length 1024/…</code>),<br>along with, from <code>SELicenseSDK.h</code> such as <code>SE_ERR_LICENSE_HARDWARE_ID_MISMATCH</code> and <code>SELicenseHashInfo.Hash[16]</code><br>runtime check structures.</p>
+<p><strong>③ The three runtime channels</strong> (<code>LicenseDB/webfront/web/include/check.inc.php</code> spells out the HTTP contract):</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Request</th></tr></thead><tbody><tr><td>Fetch KEY</td><td><code>index.php?p=/check/get-key/&lt;product&gt;/&lt;username&gt;/&lt;password-md5&gt;/&lt;hardware-id-base64&gt;/</code></td></tr><tr><td>Query account</td><td><code>index.php?p=/check/query/&lt;product&gt;/&lt;username&gt;/&lt;password-md5&gt;/</code></td></tr><tr><td>Query version</td><td><code>index.php?p=/check/version/&lt;product&gt;/</code></td></tr><tr><td>Top up</td><td><code>index.php?p=/check/charge/&lt;product&gt;/&lt;username&gt;/&lt;card-number&gt;/&lt;card-password-md5&gt;/</code></td></tr><tr><td>Renew</td><td><code>index.php?p=/check/renew/&lt;product&gt;/&lt;username&gt;/</code></td></tr></tbody></table></div>
+<p>The return format is fixed: success <code>(success) …</code>, failure <code>(fail) …</code>.</p>
 <hr>
-<h2>3. 如何解决 / 能否转本地验证</h2>
-<p><strong>能。而且是官方设计好的路子。</strong> 关键点：域名 / 端口 / 数据库连接在工具里是<br><strong>可编辑输入框</strong>（<code>auth.safengine.com:10001</code> 只是「例如」的预置示例），<br>且 Safengine 把整套服务端（<code>LicenseDB/</code>）都随包发了出来。<br>所以不需要打补丁、不需要逆向 <code>.sedata</code>，<strong>改配置指向本机即可</strong>。</p>
-<h3>方案 A（首选）—— 自建 NetLicensor，全本地闭环</h3>
-<ol><li><strong>让 3306 有东西在听</strong>（二选一） ```bash # 路 A-2（真 MySQL）—— 注意建的是验证库 safenginedb，不是 licensedb mysqld --defaults-file=./local_verify/mysql/my.cnf &amp;   # 监听 127.0.0.1:3306 mysql -uroot -p &lt; local_verify/A_selfhost/schema_real_safenginedb.sql #   -&gt; 建 safenginedb: licenses/fail/log/banhardware/banlog（结构照截图） # webfront 自己的库另建（与 3306 无关）： mysql -uroot -p &lt; LicenseDB/createdb.sql               # 建 licensedb</li></ol>
-<p># 路 A-1（纯 Python，零依赖 —— 标准 MySQL 协议仿真，SQL 全部落盘）<br>python3 local_verify/common/mysql_stub_3306.py --listen 0.0.0.0:3306<br># 或由一体化服务端内嵌启动：<br>python3 local_verify/A_selfhost/local_netlicensor.py --db-port 0.0.0.0:3306 --init-demo</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>   <span class="n">3306</span> 那条通道同时是**取证利器**：桩会把每一条 SQL 写进 `common/mysql3306.jsonl`，
-   直接看出壳到底查了哪张表、哪些字段。
-<span class="n">2</span>. **部署 webfront（PHP）**：把 `LicenseDB/webfront/web` 放到 nginx+php-fpm，
-   改 `settings.php`：
+<h2>3. How to solve it / can verification be moved local?</h2>
+<p><strong>Yes. And it is the path the vendor designed.</strong> Key point: the domain / port / database connection are<br><strong>editable input fields</strong> in the tool (<code>auth.safengine.com:10001</code> is merely a preset “for example” value),<br>and Safengine ships the entire server side (<code>LicenseDB/</code>) in the bundle.<br>So there is no need to patch anything or reverse <code>.sedata</code> — <strong>just point the configuration at your own machine</strong>.</p>
+<h3>Plan A (preferred) — self-host NetLicensor, fully local closed loop</h3>
+<ol><li><strong>Get something listening on 3306</strong> (either option) ```bash # Path A-2 (real MySQL) — note this creates the verification database safenginedb, not licensedb mysqld --defaults-file=./local_verify/mysql/my.cnf &amp;   # listens on 127.0.0.1:3306 mysql -uroot -p &lt; local_verify/A_selfhost/schema_real_safenginedb.sql #   -&gt; creates safenginedb: licenses/fail/log/banhardware/banlog (structure per the screenshot) # webfront's own database is created separately (unrelated to 3306): mysql -uroot -p &lt; LicenseDB/createdb.sql               # creates licensedb</li></ol>
+<p># Path A-1 (pure Python, zero dependencies — standard MySQL protocol emulation, all SQL persisted to disk)<br>python3 local_verify/common/mysql_stub_3306.py --listen 0.0.0.0:3306<br># or start it embedded in the all-in-one server:<br>python3 local_verify/A_selfhost/local_netlicensor.py --db-port 0.0.0.0:3306 --init-demo</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>   The <span class="n">3306</span> channel is also a **forensics goldmine**: the stub writes every SQL statement to `common/mysql3306.jsonl`,
+   so you can see directly which table and which fields the protector actually queries.
+<span class="n">2</span>. **Deploy webfront (PHP)**: put `LicenseDB/webfront/web` on nginx+php-fpm,
+   and edit `settings.php`:
    ```php
-   <span class="s">'host'</span> =&gt; <span class="s">'127.0.0.1:3306'</span>, <span class="s">'database'</span>=&gt;<span class="s">'licensedb'</span>,   <span class="c">// webfront 自己的库（与 3306 验证库无关）</span>
-   <span class="s">'username'</span>=&gt;<span class="s">'root'</span>, <span class="s">'password'</span>=&gt;<span class="s">'(口令)'</span>,
+   <span class="s">'host'</span> =&gt; <span class="s">'127.0.0.1:3306'</span>, <span class="s">'database'</span>=&gt;<span class="s">'licensedb'</span>,   <span class="c">// webfront's own database (unrelated to the 3306 verification database)</span>
+   <span class="s">'username'</span>=&gt;<span class="s">'root'</span>, <span class="s">'password'</span>=&gt;<span class="s">'(password)'</span>,
    $keygen_filename = <span class="s">"/srv/LicenseDB/webfront/sekeygen_wrapper/sekeygen_wrapper.exe"</span>;
    $keygen_dat_uploaded_dir = <span class="s">"/srv/LicenseDB/webfront/output/"</span>;
-   $urlrewrite = true;   <span class="c">// 配合 rewrite/httpd.ini 的 RewriteRule</span></code></pre></figure>
-<ol><li><strong><code>SEKeygenSDK.dll</code> 放到 <code>sekeygen_wrapper/</code> 同级</strong>（<code>说明.txt</code> 第 4 步）。</li><li><strong>在 Shielden.exe「验证服务器设置」里改成</strong>： ``<code> 启用验证服务器   ✓ 验证服务器域名   127.0.0.1 验证服务器端口   10001 验证数据库名称   safenginedb      &lt;-- 验证库名，不是 webfront 的 licensedb 验证数据库用户名 root 验证数据库密码   &lt;口令&gt; 验证数据库连接   tcp://127.0.0.1:3306 </code>``</li><li>打包 → 生成的受保护程序只会连本机 <code>127.0.0.1</code>，<strong>断网也能授权</strong>。</li></ol>
-<h3>方案 B —— DNS 劫持 + 本地 10001 假服务（无法改配置时）</h3>
-<p>先用 <code>local_verify/tap_10001.py</code> 做<strong>透明抓包</strong>看真实握手，再用<br><code>local_verify/fake_licensor_10001.py</code> 顶替：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code><span class="c"># hosts（或路由器 DNS / iptables DNAT）</span>
+   $urlrewrite = true;   <span class="c">// works with the RewriteRule in rewrite/httpd.ini</span></code></pre></figure>
+<ol><li><strong>Put <code>SEKeygenSDK.dll</code> next to <code>sekeygen_wrapper/</code></strong> (<code>instructions.txt</code>, step 4).</li><li><strong>In Shielden.exe “Verification Server Settings”, change to</strong>: ``<code> Enable Verification Server   ✓ Verification Server Domain   127.0.0.1 Verification Server Port   10001 Verification Database Name   safenginedb      &lt;-- the verification database name, not webfront's licensedb Verification Database User root Verification Database Pass   &lt;password&gt; Verification Database Conn   tcp://127.0.0.1:3306 </code>``</li><li>Pack → the resulting protected program only connects to local <code>127.0.0.1</code>, so <strong>licensing works even offline</strong>.</li></ol>
+<h3>Plan B — DNS hijack + a local fake 10001 service (when the configuration cannot be changed)</h3>
+<p>First use <code>local_verify/tap_10001.py</code> for a <strong>transparent capture</strong> to see the real handshake, then stand in with<br><code>local_verify/fake_licensor_10001.py</code>:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code><span class="c"># hosts (or router DNS / iptables DNAT)</span>
 <span class="n">127.0</span>.<span class="n">0.1</span>   auth.safengine.com</code></pre></figure>
-<figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="k">adb</span> shell <span class="s">"su -c 'echo 127.0.0.1 auth.safengine.com &gt;&gt; /system/etc/hosts'"</span>   <span class="c"># Android 侧示例</span>
-<span class="c"># Windows 侧: C:\Windows\System32\drivers\etc\hosts</span>
+<figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="k">adb</span> shell <span class="s">"su -c 'echo 127.0.0.1 auth.safengine.com &gt;&gt; /system/etc/hosts'"</span>   <span class="c"># Android-side example</span>
+<span class="c"># Windows side: C:\Windows\System32\drivers\etc\hosts</span>
 netsh interface portproxy add v4tov4 listenport=<span class="n">10001</span> listenaddress=<span class="n">127.0</span>.<span class="n">0.1</span> connectport=<span class="n">10001</span> connectaddress=<span class="n">127.0</span>.<span class="n">0.1</span></code></pre></figure>
-<p>配合 <code>mock_webfront.py</code> 顶掉 <code>index.php?p=/check/*</code>，直接吐 <code>(success) …</code>。</p>
-<h3>方案 C —— 纯离线（绕开网络验证）</h3>
-<p>若目标只是「一机一码」而不要在线校验，<strong>根本不启用验证服务器</strong>：<br>走随包的离线链路 <code>BinRes/SEKeygen.exe</code> + <code>SDK/SESDKDummy.dll</code> + <code>SESDK.h</code><br>（界面路径：<code>授权选项 → 生成授权工具 → 生成授权文件名 xxx.key</code>，<br>教程图 <code>简单的教程/6.jpg</code>、<code>7.jpg</code> 就是这条路）。<br>打包时不勾「启用验证服务器」，生成的 <code>.key</code> 复制到程序目录即可，<strong>零网络依赖</strong>。</p>
+<p>Pair it with <code>mock_webfront.py</code> to stand in for <code>index.php?p=/check/*</code> and spit out <code>(success) …</code> directly.</p>
+<h3>Plan C — fully offline (skip network verification entirely)</h3>
+<p>If the goal is only “one machine, one code” without online checking, <strong>do not enable the verification server at all</strong>:<br>use the bundled offline chain <code>BinRes/SEKeygen.exe</code> + <code>SDK/SESDKDummy.dll</code> + <code>SESDK.h</code><br>(UI path: <code>License Options → Generate License Tool → generated license file name xxx.key</code>;<br>tutorial images <code>Simple Tutorial/6.jpg</code> and <code>7.jpg</code> show exactly this route).<br>Leave “Enable Verification Server” unchecked at pack time, copy the generated <code>.key</code> into the program directory, and you have <strong>zero network dependency</strong>.</p>
 <hr>
-<h2>4. 判定与注意事项</h2>
-<ul><li><code>.sedata</code> 段加密是<strong>壳自身</strong>的保护，与「验证服务器地址」无关； 地址不需要脱壳，它就在<strong>明文的语言资源 DLL</strong> 里 —— 这也是本项目最省力的一步。</li><li>字符串写的是「<strong>例如</strong>」：说明这是 Safengine 预置的<strong>托管服务示例值</strong>。 若为官方托管授权则沿用它；若为自建，改为自有地址。 <strong>同一份 <code>Langs/*.dll</code> 两处一致</strong>，可确认非笔误。</li><li>端口 <code>10001</code> 上的协议为私有二进制协议（走 WS2_32）， <strong>不要</strong>假设它是 HTTP；方案 B 必须先抓包再写应答。</li><li><code>GetHWID.exe</code> 内嵌标题为 <code>Safengine Licensor v2.4.0.0</code>， <code>Shielden.exe</code> 内嵌 <code>Safengine NetLicensor v2.4.0.0</code> —— 前者是离线机器码工具，后者是联网验证客户端。</li><li>归档里所有 <code>http(s)://</code> 字符串（<code>symcb.com</code> / <code>thawte.com</code> / <code>usertrust.com</code> / <code>crl.microsoft.com</code> …） 都是<strong>代码签名时间戳与 CRL/OCSP</strong>，与授权验证无关，勿误判。</li></ul>
+<h2>4. Assessment and caveats</h2>
+<ul><li>The <code>.sedata</code> section encryption is the <strong>protector's own</strong> protection and has nothing to do with the “verification server address”; the address needs no unpacking — it sits in the <strong>plaintext language-resource DLL</strong>, which is also the most effort-saving step in this project.</li><li>The strings say “<strong>for example</strong>”: this is a preset <strong>hosted-service sample value</strong> from Safengine. If you use the official hosted licensing, keep it; if self-hosting, change it to your own address. <strong>Both places in the same <code>Langs/*.dll</code> agree</strong>, so it is confirmed not to be a typo.</li><li>The protocol on port <code>10001</code> is a proprietary binary protocol (over WS2_32); <strong>do not</strong> assume it is HTTP. Plan B must capture traffic before writing responses.</li><li>The embedded title of <code>GetHWID.exe</code> is <code>Safengine Licensor v2.4.0.0</code>, while <code>Shielden.exe</code> embeds <code>Safengine NetLicensor v2.4.0.0</code> — the former is the offline hardware-ID tool, the latter the networked verification client.</li><li>All <code>http(s)://</code> strings in the archive (<code>symcb.com</code> / <code>thawte.com</code> / <code>usertrust.com</code> / <code>crl.microsoft.com</code> …) are <strong>code-signing timestamps and CRL/OCSP</strong>, unrelated to license verification; do not misjudge them.</li></ul>
 <hr>
-<h2>5. 一页速查</h2>
-<div class="table-wrap"><table><thead><tr><th>问题</th><th>答案</th></tr></thead><tbody><tr><td>打包时连哪个地址？</td><td><strong><code>auth.safengine.com</code></strong></td></tr><tr><td>端口？</td><td><strong><code>10001</code></strong>（TCP，私有协议，WS2_32）</td></tr><tr><td>配套数据库？</td><td><strong><code>tcp://auth.safengine.com:3306</code></strong>，库名 <strong><code>safenginedb</code></strong>（MySQL，现场截图实证）</td></tr><tr><td><code>licensedb</code> 是什么？</td><td>随包 <code>createdb.sql</code> 建的是 <strong>webfront 自己的库</strong>，与验证数据库不是同一个</td></tr><tr><td>证据在哪？</td><td><code>Langs/CHS.dll</code>、<code>Langs/CHT.dll</code> 字符串表（中文 <code>验证服务器设置</code> 面板）</td></tr><tr><td>能否转本地？</td><td><strong>能</strong>，且官方随包提供全套服务端 → 方案 A</td></tr><tr><td>最快落地？</td><td>起本地 MySQL + webfront，把三个配置项改成 <code>127.0.0.1</code> / <code>tcp://127.0.0.1:3306</code></td></tr><tr><td>想彻底离线？</td><td>不勾「启用验证服务器」，走 <code>SEKeygen.exe</code> 一机一码 → 方案 C</td></tr><tr><td><strong>是几条通道？</strong></td><td><strong>三条，都要本地化</strong>：10001(私有TCP) + <strong>3306(标准MySQL)</strong> + HTTP(/check/*)</td></tr><tr><td>3306 怎么本地化？</td><td>起真 MySQL，或用 <code>common/mysql_stub_3306.py</code>（标准库实现的 MySQL 协议服务端）</td></tr><tr><td>漏配 3306 的症状？</td><td>成品直连 <code>127.0.0.1:3306</code> → <code>Connection refused</code> / MySQL 2003</td></tr><tr><td><strong>验证到什么程度？</strong></td><td><strong>地址与协议族：实证。端到端打包验证：未做</strong>（无 Windows 运行时）——见开头【必读】</td></tr></tbody></table></div>
-<h3>置信度分级</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>高  地址字面量 / 走裸TCP / 数据库是MySQL / HTTP 端点契约    ← 直接证据（资源串、导入表、PHP源码）
-中  「验证服务器设置」面板的字段构成与含义                  ← 语言资源字符串推断，未见界面
-低  <span class="n">10001</span> 协议、官方 KEY 格式、打包期具体网络时序           ← 完全未知，需在 Windows 上抓包</code></pre></figure>
+<h2>5. One-page cheat sheet</h2>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Which address does it connect to at pack time?</td><td><strong><code>auth.safengine.com</code></strong></td></tr><tr><td>Port?</td><td><strong><code>10001</code></strong> (TCP, proprietary protocol, WS2_32)</td></tr><tr><td>Companion database?</td><td><strong><code>tcp://auth.safengine.com:3306</code></strong>, database name <strong><code>safenginedb</code></strong> (MySQL, proven by the on-site screenshot)</td></tr><tr><td>What is <code>licensedb</code>?</td><td>The bundled <code>createdb.sql</code> creates <strong>webfront's own database</strong>, which is not the verification database</td></tr><tr><td>Where is the evidence?</td><td>The string tables of <code>Langs/CHS.dll</code> and <code>Langs/CHT.dll</code> (the <code>Verification Server Settings</code> panel)</td></tr><tr><td>Can it be moved local?</td><td><strong>Yes</strong>, and the vendor bundles the full server side → Plan A</td></tr><tr><td>Fastest way to land it?</td><td>Start a local MySQL + webfront and change the three configuration items to <code>127.0.0.1</code> / <code>tcp://127.0.0.1:3306</code></td></tr><tr><td>Want to be completely offline?</td><td>Leave “Enable Verification Server” unchecked and use <code>SEKeygen.exe</code> one-machine-one-code → Plan C</td></tr><tr><td><strong>How many channels are there?</strong></td><td><strong>Three, and all must be localized</strong>: 10001 (proprietary TCP) + <strong>3306 (standard MySQL)</strong> + HTTP (/check/*)</td></tr><tr><td>How to localize 3306?</td><td>Run a real MySQL, or use <code>common/mysql_stub_3306.py</code> (a MySQL-protocol server implemented with the standard library)</td></tr><tr><td>Symptom of forgetting 3306?</td><td>The finished product connects straight to <code>127.0.0.1:3306</code> → <code>Connection refused</code> / MySQL 2003</td></tr><tr><td><strong>How far has verification gone?</strong></td><td><strong>Address and protocol family: proven. End-to-end pack verification: not done</strong> (no Windows runtime) — see [Read first] at the top</td></tr></tbody></table></div>
+<h3>Confidence grading</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>High    address literals / raw TCP / database is MySQL / HTTP endpoint contract    ← direct evidence (resource strings, import table, PHP source)
+Medium  field composition and meaning of the “Verification Server Settings” panel   ← inferred from language-resource strings; UI never seen
+Low     <span class="n">10001</span> protocol, official KEY format, exact pack-time network timing   ← completely unknown; needs packet capture on Windows</code></pre></figure>
 <hr>
-<h2>6. 工具与下一步（针对 <code>SafengineSRV.exe</code>）</h2>
-<div class="table-wrap"><table><thead><tr><th>工具</th><th>用途</th></tr></thead><tbody><tr><td><code>common/safengine_recon.py</code></td><td>二进制静态侦察（保护/联网/MySQL/端口协议线索）</td></tr><tr><td><code>common/license_dump_analyze.py</code></td><td>解析服务端授权会话 dump（类型分布/字段②性质/IP 聚类/重复会话）</td></tr><tr><td><code>common/mysql_stub_3306.py</code></td><td>验证数据库 3306 仿真·抓包（标准 MySQL 协议）</td></tr><tr><td><code>B_redirect/tap_10001.py</code> + <code>proto_analyzer.py</code></td><td>10001 抓包 · 会话重建 · 分帧猜测 · 学习</td></tr></tbody></table></div>
-<p><code>local_verify/common/safengine_recon.py</code> —— 不依赖任何外部工具的静态侦察：</p>
+<h2>6. Tools and next steps (aimed at <code>SafengineSRV.exe</code>)</h2>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Purpose</th></tr></thead><tbody><tr><td><code>common/safengine_recon.py</code></td><td>Static binary reconnaissance (protection / networking / MySQL / port-protocol clues)</td></tr><tr><td><code>common/license_dump_analyze.py</code></td><td>Parse server license-session dumps (type distribution / nature of field ② / IP clustering / repeated sessions)</td></tr><tr><td><code>common/mysql_stub_3306.py</code></td><td>Verification-database 3306 emulation + capture (standard MySQL protocol)</td></tr><tr><td><code>B_redirect/tap_10001.py</code> + <code>proto_analyzer.py</code></td><td>10001 capture · session reconstruction · framing guesses · learning</td></tr></tbody></table></div>
+<p><code>local_verify/common/safengine_recon.py</code> — static reconnaissance with no external-tool dependencies:</p>
 <figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="k">python3</span> local_verify/common/safengine_recon.py SafengineSRV.exe
 <span class="k">python3</span> local_verify/common/safengine_recon.py SafengineSRV.exe --json srv.json</code></pre></figure>
-<p>它回答四件事：</p>
-<div class="table-wrap"><table><thead><tr><th></th><th>问题</th><th>判据</th></tr></thead><tbody><tr><td>Q1</td><td>是否被 Safengine 自己保护？</td><td><code>.sedata</code> 段 / 入口点是否落在其中 / 资源是否被搬空</td></tr><tr><td>Q2</td><td>联网否？走 TCP 还是 HTTP？</td><td>导入表 <code>WS2_32</code> vs <code>WININET</code>/<code>WINHTTP</code>/<code>URLMON</code></td></tr><tr><td>Q3</td><td>是否直连 MySQL？</td><td>导入表 <code>libmysql</code> / <code>mysqlclient</code></td></tr><tr><td>Q4</td><td>10001 协议线索</td><td>端口立即数扫描（<strong>自动排除 <code>.sedata</code> 加密段</strong>，并区分 <code>push/mov</code> 强证据与裸字节噪声）+ 词边界授权类型匹配 + SQL 语句提取</td></tr></tbody></table></div>
-<blockquote>已在 <code>Shielden.exe</code>（加壳）与 <code>Rewrite.dll</code>（未加壳）上做过对照验证：<br>前者正确报出「入口点落在 <code>.sedata</code>」且端口强证据为 0（密文里扫不到，符合预期）；<br>后者正常解析出 KERNEL32 的 80 个函数名。</blockquote>
-<h3>推进 10001 协议的顺序</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">1</span>. safengine_recon.py SafengineSRV.exe          先看整体形态与端口强证据
-<span class="n">2</span>. 若报了 .sedata 保护 -&gt; 必须先在 Windows 上脱壳，再回到 <span class="n">3</span>
-   若未加壳          -&gt; 直接进 <span class="n">3</span>
-<span class="n">3</span>. 抓包对照：B_redirect/tap_10001.py
-   让客户端去连服务端，把真实 <span class="n">10001</span> 会话双向录下来（tap10001.jsonl）
-<span class="n">4</span>. proto_analyzer.py summary / guess / learn    会话重建、分帧猜测、学习
-<span class="n">5</span>. 服务端侧静态印证：在 SafengineSRV.exe 里定位与第 <span class="n">3</span>/<span class="n">4</span> 步帧结构对应的
-   命令字常量 / 长度前缀 / 应答构造代码
-<span class="n">6</span>. 两侧对上后，把 fake_licensor_10001.py --mode auto 从「重放」升级为
-   「按命令字构造应答」</code></pre></figure>
-<h3>提供以下任意一项即可继续推进协议</h3>
-<ul><li><code>license_dump_analyze.py</code> 对完整会话 dump 的输出（能把字段②的性质定下来）</li><li><code>safengine_recon.py</code> 对 <code>SafengineSRV.exe</code> 的完整输出</li><li><code>SafengineSRV.exe</code> 中 <code>10001</code> / <code>recv</code> / <code>send</code> / <code>WS2_32</code> 调用附近的反汇编截图</li><li><code>tap_10001.py</code> 抓到的一次真实会话（<code>tap10001.jsonl</code>）</li></ul>
-<blockquote>前提说明：以上是<strong>互操作性分析</strong>用途。请确保对被分析的软件与授权数据<br>有合法处置权；本仓库只提供分析工具，不含任何绕过授权的成品。</blockquote>
+<p>It answers four things:</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Question</th><th>Criterion</th></tr></thead><tbody><tr><td>Q1</td><td>Is it protected by Safengine itself?</td><td>The <code>.sedata</code> section / whether the entry point falls inside it / whether resources have been hollowed out</td></tr><tr><td>Q2</td><td>Does it network? TCP or HTTP?</td><td>Import table <code>WS2_32</code> vs <code>WININET</code>/<code>WINHTTP</code>/<code>URLMON</code></td></tr><tr><td>Q3</td><td>Does it connect to MySQL directly?</td><td>Import table <code>libmysql</code> / <code>mysqlclient</code></td></tr><tr><td>Q4</td><td>10001 protocol clues</td><td>Port-immediate scan (<strong>automatically excluding the encrypted <code>.sedata</code> section</strong>, and distinguishing <code>push/mov</code> strong evidence from raw-byte noise) + word-boundary license-type matching + SQL statement extraction</td></tr></tbody></table></div>
+<blockquote>Already cross-checked on <code>Shielden.exe</code> (packed) and <code>Rewrite.dll</code> (not packed):<br>the former correctly reports “entry point falls inside <code>.sedata</code>” with zero strong port evidence (nothing scannable in ciphertext, as expected);<br>the latter parses out 80 KERNEL32 function names normally.</blockquote>
+<h3>Order for advancing the 10001 protocol</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code><span class="n">1</span>. safengine_recon.py SafengineSRV.exe          first look at the overall shape and strong port evidence
+<span class="n">2</span>. If it reports .sedata protection -&gt; unpack on Windows first, then return to <span class="n">3</span>
+   If not packed          -&gt; go straight to <span class="n">3</span>
+<span class="n">3</span>. Capture comparison: B_redirect/tap_10001.py
+   Let the client connect to the server and record the real <span class="n">10001</span> session in both directions (tap10001.jsonl)
+<span class="n">4</span>. proto_analyzer.py summary / guess / learn    session reconstruction, framing guesses, learning
+<span class="n">5</span>. Server-side static confirmation: in SafengineSRV.exe, locate the code corresponding to the frame structure from steps <span class="n">3</span>/<span class="n">4</span>
+   command-word constants / length prefixes / response-construction code
+<span class="n">6</span>. Once both sides line up, upgrade fake_licensor_10001.py --mode auto from “replay” to
+   “constructing responses by command word”</code></pre></figure>
+<h3>Provide any one of the following to keep advancing the protocol</h3>
+<ul><li>The output of <code>license_dump_analyze.py</code> on a complete session dump (settles the nature of field ②)</li><li>The complete output of <code>safengine_recon.py</code> on <code>SafengineSRV.exe</code></li><li>Disassembly screenshots near the <code>10001</code> / <code>recv</code> / <code>send</code> / <code>WS2_32</code> calls in <code>SafengineSRV.exe</code></li><li>One real session captured by <code>tap_10001.py</code> (<code>tap10001.jsonl</code>)</li></ul>
+<blockquote>Premise: the above is for <strong>interoperability analysis</strong>. Please make sure you have lawful rights to dispose of the software and license data being analyzed;<br>this repository provides analysis tools only and contains no ready-made license bypass.</blockquote>
 <hr>
-<h2>7. 插件体系与服务器验证的关系（<code>Plugin.dll</code> / <code>PluginBin.dll</code>）</h2>
-<p><strong>结论先行：这两个 DLL 里没有任何服务器验证流程。</strong> 它们只在授权校验的<strong>前后挂勾子</strong>，<br>校验本身发生在壳里。</p>
-<h3>7.1 清单</h3>
-<div class="table-wrap"><table><thead><tr><th>文件</th><th>位宽</th><th>大小</th><th>加壳</th><th>角色</th></tr></thead><tbody><tr><td><code>Plugins/DllBox/Plugin.dll</code></td><td>PE32</td><td>322,048</td><td>否</td><td>宿主侧插件（打包时在 Shielden.exe 内运行）</td></tr><tr><td><code>Plugins/Splash/Plugin.dll</code></td><td>PE32</td><td>325,120</td><td>否</td><td>同上</td></tr><tr><td><code>Plugins/Splash64/Plugin.dll</code></td><td>PE32</td><td>325,120</td><td>否</td><td><strong>与 Splash/Plugin.dll 字节完全相同</strong>（md5 <code>6f4807c2…</code>）</td></tr><tr><td><code>Plugins/Splash/PluginBin.dll</code></td><td>PE32</td><td>180,224</td><td>否</td><td>目标侧，被捆绑进受保护程序</td></tr><tr><td><code>Plugins/Splash64/PluginBin.dll</code></td><td><strong>PE32+</strong></td><td>208,384</td><td>否</td><td>同上，64 位</td></tr></tbody></table></div>
-<p>→ 宿主侧插件只有一份（32 位，因为它跑在 32 位的 <code>Shielden.exe</code> 里）；<br><code>Splash</code> 与 <code>Splash64</code> 的差别<strong>只在被捆绑的 <code>PluginBin.dll</code></strong>。</p>
-<h3>7.2 导出接口（8 个，与 2010 版 CHM 已不一致）</h3>
+<h2>7. The plugin system and its relation to server verification (<code>Plugin.dll</code> / <code>PluginBin.dll</code>)</h2>
+<p><strong>Bottom line first: neither DLL contains any server-verification flow.</strong> They only <strong>hook in before and after</strong> the license check;<br>the check itself happens inside the protector.</p>
+<h3>7.1 Inventory</h3>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Bitness</th><th>Size</th><th>Packed</th><th>Role</th></tr></thead><tbody><tr><td><code>Plugins/DllBox/Plugin.dll</code></td><td>PE32</td><td>322,048</td><td>No</td><td>Host-side plugin (runs inside Shielden.exe at pack time)</td></tr><tr><td><code>Plugins/Splash/Plugin.dll</code></td><td>PE32</td><td>325,120</td><td>No</td><td>Same as above</td></tr><tr><td><code>Plugins/Splash64/Plugin.dll</code></td><td>PE32</td><td>325,120</td><td>No</td><td><strong>Byte-for-byte identical to Splash/Plugin.dll</strong> (md5 <code>6f4807c2…</code>)</td></tr><tr><td><code>Plugins/Splash/PluginBin.dll</code></td><td>PE32</td><td>180,224</td><td>No</td><td>Target side; bundled into the protected program</td></tr><tr><td><code>Plugins/Splash64/PluginBin.dll</code></td><td><strong>PE32+</strong></td><td>208,384</td><td>No</td><td>Same as above, 64-bit</td></tr></tbody></table></div>
+<p>→ There is only one host-side plugin (32-bit, because it runs inside the 32-bit <code>Shielden.exe</code>);<br>the difference between <code>Splash</code> and <code>Splash64</code> lies <strong>only in the bundled <code>PluginBin.dll</code></strong>.</p>
+<h3>7.2 Exported interface (8 exports; no longer matches the 2010 CHM)</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>GetPluginBinName   GetPluginContext   GetPluginContextSize   GetPluginEnabled
 GetPluginType      InitPluginSettings PluginProcess          ShowPluginOptions</code></pre></figure>
-<p>CHM 里写的 <code>Initialize</code> / <code>PluginMain</code> 已更名，以 <code>PDK/PluginSDK.h</code> 为准。</p>
-<h3>7.3 它们<strong>没有</strong>服务器验证：三重否定证据</h3>
-<div class="table-wrap"><table><thead><tr><th>检查</th><th>结果</th></tr></thead><tbody><tr><td>导入表</td><td><strong>无</strong> <code>WS2_32</code> / <code>WININET</code> / <code>WINHTTP</code> / <code>URLMON</code> / <code>libmysql</code>；全是 <code>KERNEL32/USER32/GDI32/COMCTL32/ole32/…</code> 这些纯 GUI 栈</td></tr><tr><td>字符串（网络/授权关键字全扫）</td><td><strong>零命中</strong>。唯一的 <code>server</code> 命中是 MFC 样板 <code>LocalServer32</code>/<code>InProcServer32</code>/<code>XAccessibleServer</code></td></tr><tr><td><code>PluginBin.dll</code> 的 SDK 导入</td><td><strong>只导入一个</strong>：<code>SEGetAppStatus()</code></td></tr></tbody></table></div>
-<p><code>SEGetAppStatus()</code> 返回 <code>SE_STATUS_INIT</code> / <code>SE_STATUS_NORMAL</code>（<code>SESDK.h</code>），<br>Splash 用它判断壳初始化是否完成，以便在正确时机显示启动画面 —— 与授权无关。</p>
-<h3>7.4 但它们确实<strong>挂在授权流水线上</strong>（这正是关键）</h3>
-<p><code>PDK/PluginSDK.h</code> 定义插件类型位：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>NORMAL            <span class="n">0x01</span>   壳初始化完成后、授权校验前执行
-BEFORE_LICENSING  <span class="n">0x02</span>   壳开始授权校验【之前】执行
-NO_PROTECT        <span class="n">0x04</span>   插件自身代码不做保护
-GET_LICENSE       <span class="n">0x08</span>   在 DllMain 收到【授权文件内容】
+<p>The <code>Initialize</code> / <code>PluginMain</code> names written in the CHM have been renamed; <code>PDK/PluginSDK.h</code> is authoritative.</p>
+<h3>7.3 They have <strong>no</strong> server verification: threefold negative evidence</h3>
+<div class="table-wrap"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Import table</td><td><strong>No</strong> <code>WS2_32</code> / <code>WININET</code> / <code>WINHTTP</code> / <code>URLMON</code> / <code>libmysql</code>; all pure GUI stack such as <code>KERNEL32/USER32/GDI32/COMCTL32/ole32/…</code></td></tr><tr><td>Strings (full scan for network/license keywords)</td><td><strong>Zero hits</strong>. The only <code>server</code> hits are MFC boilerplate: <code>LocalServer32</code>/<code>InProcServer32</code>/<code>XAccessibleServer</code></td></tr><tr><td><code>PluginBin.dll</code> SDK imports</td><td><strong>Imports exactly one</strong>: <code>SEGetAppStatus()</code></td></tr></tbody></table></div>
+<p><code>SEGetAppStatus()</code> returns <code>SE_STATUS_INIT</code> / <code>SE_STATUS_NORMAL</code> (<code>SESDK.h</code>);<br>Splash uses it to tell whether protector initialization has finished, so it can show the splash screen at the right moment — unrelated to licensing.</p>
+<h3>7.4 But they do <strong>hang on the licensing pipeline</strong> (and that is the key)</h3>
+<p><code>PDK/PluginSDK.h</code> defines the plugin type bits:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>NORMAL            <span class="n">0x01</span>   runs after protector initialization completes, before the license check
+BEFORE_LICENSING  <span class="n">0x02</span>   runs [before] the protector starts the license check
+NO_PROTECT        <span class="n">0x04</span>   the plugin's own code is not protected
+GET_LICENSE       <span class="n">0x08</span>   receives the [license file contents] in DllMain
                          GET_LICENSE_STRUCT { void* pKeyBuf; DWORD dwKeySize; }</code></pre></figure>
-<p>实测 <code>Splash/Plugin.dll::GetPluginType()</code> 的机器码：</p>
+<p>Measured machine code of <code>Splash/Plugin.dll::GetPluginType()</code>:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code><span class="n">55</span> 8b ec          push ebp; mov ebp,esp
 b8 <span class="n">06</span> <span class="n">00</span> <span class="n">00</span> <span class="n">00</span>    mov eax, <span class="n">6</span>        &lt;- BEFORE_LICENSING(<span class="n">0x2</span>) | NO_PROTECT(<span class="n">0x4</span>)
 5d c3             pop ebp; ret</code></pre></figure>
-<p><strong><code>0x6</code> = <code>BEFORE_LICENSING | NO_PROTECT</code></strong> —— 即：Splash 在授权校验<strong>之前</strong>执行，<br>且自身不受保护。所以启动画面会在授权失败时<strong>照样显示</strong>。</p>
-<p><code>DllBox/Plugin.dll::GetPluginType()</code> 不是常量返回（<code>cmp dword [0x1004a300],0; je …</code>），<br>类型由 <code>DllBox.ini</code> 在运行时决定。</p>
-<h3>7.5 对我们目标（转本地验证）的含义</h3>
-<ol><li><strong>改插件不能绕过服务器验证</strong> —— 验证逻辑不在插件里，在壳（受保护程序的 Safengine 运行时）里</li><li><strong><code>GET_LICENSE</code> 插件理论上能拿到授权文件明文</strong>（<code>pKeyBuf</code>/<code>dwKeySize</code>）—— 这是观察授权结构的<strong>合法切入点</strong>，但 Splash/DllBox 都没用这个类型</li><li>插件引用的是 <code>SESDKDummy.dll</code> / <code>SESDKDummy64.dll</code>（45 / 42 个 SDK 导出）—— <strong>真正实现</strong>在壳内，Dummy 只是链接期的桩。想知道授权怎么校验，得看壳，不是看插件</li><li>与 3306 / 10001 两条通道<strong>无关</strong>：插件不发任何网络请求</li></ol>
+<p><strong><code>0x6</code> = <code>BEFORE_LICENSING | NO_PROTECT</code></strong> — i.e. Splash runs <strong>before</strong> the license check<br>and is itself unprotected. So the splash screen <strong>still shows</strong> when licensing fails.</p>
+<p><code>DllBox/Plugin.dll::GetPluginType()</code> is not a constant return (<code>cmp dword [0x1004a300],0; je …</code>);<br>its type is decided at runtime by <code>DllBox.ini</code>.</p>
+<h3>7.5 What this means for our goal (moving verification local)</h3>
+<ol><li><strong>Modifying plugins cannot bypass server verification</strong> — the verification logic is not in the plugins, but in the protector (the Safengine runtime of the protected program)</li><li><strong>A <code>GET_LICENSE</code> plugin could in theory obtain the license file plaintext</strong> (<code>pKeyBuf</code>/<code>dwKeySize</code>) — a <strong>legitimate entry point</strong> for observing the license structure, but neither Splash nor DllBox uses this type</li><li>The plugins reference <code>SESDKDummy.dll</code> / <code>SESDKDummy64.dll</code> (45 / 42 SDK exports) — the <strong>real implementation</strong> lives inside the protector, and Dummy is only a link-time stub. To learn how licensing is checked, look at the protector, not the plugins</li><li><strong>Unrelated</strong> to the 3306 / 10001 channels: the plugins make no network requests at all</li></ol>
     </article>
-    <div class="prev-next"><a class="pn-item" href="p-09-ZY影视.html?v=muimg3a0"><div class="pn-label">上一篇</div><div>PikachuTV —— 手机端影视聚合播放器（基于 videodl 的改造版）</div></a><a class="pn-item" href="p-08-Bandizip_授权验证算法解剖报告.html?v=muimg3a0"><div class="pn-label">下一篇</div><div>Bandizip 7.46 安装包 + 授权验证算法 · 完整解剖 / 再验证 / 注册机实现报告</div></a></div>
-    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← 返回首页</a></p>
+    <div class="prev-next"><a class="pn-item" href="p-09-ZY影视.html?v=muimg3a0"><div class="pn-label">Previous</div><div>PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)</div></a><a class="pn-item" href="p-08-Bandizip_授权验证算法解剖报告.html?v=muimg3a0"><div class="pn-label">Next</div><div>Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report</div></a></div>
+    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← Back to Home</a></p>
     <section class="comments">
-      <div class="panel-head">评论</div>
+      <div class="panel-head">Comments</div>
       <div class="ut-box" id="ut-box"></div>
     </section>
   </div>
@@ -1357,31 +1357,31 @@ b8 <span class="n">06</span> <span class="n">00</span> <span class="n">00</span>
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Page views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>This page <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Type keywords, e.g. licensing / patch / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Type keywords to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script>/* app.js / / sidebar / / / / */
+/* effects switch (remembered in localStorage, one-click off in top bar) */
+/* effects always on: ink snow and ink trail keep running (no switch anymore) */
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+/* build version stamp: matches injected window.__VQ so dynamically rendered links also skip cache */
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+/* app.js / / sidebar / / / / */
+/* snow.js falling-snow ambience layer (auto-off with reduced motion) */
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1427,7 +1427,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+/* dream.js global pointer light trail + stardust (Canvas 2D, no dependencies) */
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1534,7 +1534,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+/* ui.js sidebar / / typewriter / / / / */
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1543,15 +1543,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','T'],
+    'Security Research': ['#f0ebe1','#e4ddce','S']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+  /* ---- sidebar ---- */
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1569,7 +1569,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+  /* ---- top bar turns solid on scroll ---- */
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1583,18 +1583,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+  /* ---- theme ---- */
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀' : '☾'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+  /* ---- typewriter ---- */
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1609,11 +1609,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+  /* ---- data: post list ---- */
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+  /* ---- home list + category filter ---- */
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1624,7 +1624,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1643,8 +1643,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          ' <a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1657,7 +1657,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1668,8 +1668,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' chars</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1678,27 +1678,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+  /* ---- archive timeline ---- */
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts in total';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+  /* ---- tag wall / category wall ---- */
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1720,7 +1720,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+  /* ---- search modal style hidden ---- */
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1731,7 +1731,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Type keywords to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1746,11 +1746,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();            // allow default navigation, just close the modal
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Type keywords to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1758,29 +1758,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+  /* ---- footer ---- */
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+/* main.js visit stats / guestbook / year / progress-bar fallback */
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+  /* ---- page views / visitors / this-page reads (busuanzi 2.4, writes busuanzi_value_* elements)---- */
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1788,10 +1788,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);   /* script writes the three elements above directly; stays when unavailable */
   })();
 
-  /* ---- 在线留言 ---- */
+  /* ---- online guestbook ---- */
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1806,7 +1806,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+  /* ---- guestbook (local)---- */
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1818,11 +1818,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet — be the first</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1834,7 +1834,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+  /* ---- home banner "back to top" ---- */
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP Hero 25.3.0 内置 MOD —— 打怪经验 + 通行证购买 解剖报告 · ZY驿站</title>
-<meta name="description" content="代码 · 逆向 · 一直在路上">
+<title>XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report · Nothing</title>
+<meta name="description" content="Code · Reverse Engineering · Always on the road">
 <meta name="theme-color" content="#0A0B08">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EZ%3C%2Ftext%3E%3C%2Fsvg%3E">
-<style>/* ZY · 古典水墨主题 */
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%225%22%20fill%3D%22%239d2933%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22STKaiti%2CKaiTi%2CGeorgia%2Cserif%22%20font-size%3D%2238%22%20text-anchor%3D%22middle%22%20fill%3D%22%23fdfaf4%22%3EA%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style> 
 :root{
   --bg:#0b0716; --bg2:#150c2b;
   --panel:rgba(255,255,255,.06); --panel2:rgba(255,255,255,.10);
@@ -42,7 +42,7 @@ img{max-width:100%;border-radius:16px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--p1),var(--p2));border-radius:9px}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* 流光画布：全局跟随鼠标/手指 */
+ 
 #dream-canvas{position:fixed;inset:0;z-index:60;pointer-events:none;mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}  to{transform:translate3d(4%,-5%,0) scale(1.14)}
 }to{opacity:.9}}
@@ -133,14 +133,14 @@ article.post th{background:var(--panel)}
 }
 @media (prefers-reduced-motion: reduce){  .card:hover{transform:none}
 }
-/* ================= VARIABLE FALLBACK（主题层兜底，勿删）================= */
+ 
 :root{--bg:#0b1220;--bg2:#111a2e;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.1);
   --line:rgba(255,255,255,.14);--fg:#eef2ff;--muted:#a8b3cf;--p1:#9d2933;--p2:#9d2933;--p3:#7d776c;--p4:#e6e0d3;
   --radius:16px;--shadow:0 14px 40px rgba(8,10,30,.45);--glow:0 18px 50px rgba(167,139,250,.35)}
-/* ==================== 主题层（布局 / 组件）==================== */
-/* ================= ZY博客 · 主题层（布局 / 组件）================= */
+ 
+ 
 
-/* ---------- 顶部导航 ---------- */
+ 
 .site-header{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;gap:12px;
   padding:9px 16px;transition:.35s cubic-bezier(.2,.7,.3,1);color:#fff}
 .site-header.solid{background:linear-gradient(90deg,var(--p1),var(--p3));box-shadow:0 6px 24px rgba(30,27,75,.35);
@@ -158,7 +158,7 @@ article.post th{background:var(--panel)}
   transition:.25s;background:rgba(255,255,255,.10)}
 .header-icons a:hover{background:rgba(255,255,255,.28);transform:translateY(-2px)}
 
-/* ---------- 侧栏 ---------- */
+ 
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;z-index:95;background:var(--bg2);
   border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .38s cubic-bezier(.2,.7,.3,1);
   overflow-y:auto;box-shadow:12px 0 40px rgba(0,0,0,.35)}
@@ -181,7 +181,7 @@ article.post th{background:var(--panel)}
   border-left-color:var(--p2);padding-left:30px}
 .sidebar-menu .mi{font-size:17px;width:22px;text-align:center}
 
-/* ---------- 首页 banner ---------- */
+ 
 .banner{position:relative;min-height:clamp(200px,30vh,300px);display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .banner-media{position:absolute;inset:0;z-index:-2;
   background-image:var(--bg-img);background-size:cover;background-position:center;
@@ -203,14 +203,14 @@ article.post th{background:var(--panel)}
 .banner-social{position:absolute;left:0;right:0;bottom:26px;display:flex;gap:20px;justify-content:center;color:rgba(255,255,255,.9)}
 .banner-social a{font-size:19px;opacity:.85;transition:.25s}
 .banner-social a:hover{opacity:1;transform:translateY(-3px)}
-/* ---------- 主体容器 ---------- */
+ 
 .container{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
 .page-main{padding:12px 16px 40px;position:relative;z-index:2}
 .page-head{text-align:center;margin:6px 0 18px}
 .page-head h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}
 .page-head .tip{color:var(--muted);margin:0}
 
-/* ---------- 分类条 ---------- */
+ 
 .cat-strip{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:0 0 12px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .cat-strip::-webkit-scrollbar{display:none}
 .cat-pill{white-space:nowrap;flex:0 0 auto}
@@ -220,7 +220,7 @@ article.post th{background:var(--panel)}
 .cat-pill.on{color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));border-color:transparent;
   box-shadow:0 10px 26px rgba(167,139,250,.4)}
 
-/* ---------- 文章卡片 ---------- */
+ 
 .post-list{display:grid;gap:14px}
 .post-card{display:grid;grid-template-columns:1fr;border-radius:16px;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);box-shadow:var(--shadow);transition:.35s cubic-bezier(.2,.7,.3,1)}
@@ -249,7 +249,7 @@ article.post th{background:var(--panel)}
 .tip{color:var(--muted)}
 .center{text-align:center}
 
-/* ---------- 归档时间轴 ---------- */
+ 
 .timeline{position:relative;margin:0 auto;max-width:760px;padding-left:26px}
 .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
   background:linear-gradient(180deg,var(--p1),var(--p3))}
@@ -260,7 +260,7 @@ article.post th{background:var(--panel)}
 .tl-title{font-size:16.5px;font-weight:600}
 .tl-title:hover{color:var(--p2)}
 
-/* ---------- 标签/分类墙 ---------- */
+ 
 .wall{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wall .wall-item{padding:12px 22px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:.28s;display:flex;align-items:center;gap:10px}
@@ -268,7 +268,7 @@ article.post th{background:var(--panel)}
 .wall .count{font-size:12.5px;color:#fff;background:linear-gradient(90deg,var(--p1),var(--p3));
   padding:2px 10px;border-radius:999px}
 
-/* ---------- 关于 / 留言 ---------- */
+ 
 .about-card,.panel-card{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);
   border-radius:18px;padding:28px 26px;box-shadow:var(--shadow);text-align:center}
 .about-meta{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;text-align:left;
@@ -286,7 +286,7 @@ article.post th{background:var(--panel)}
 .msg-item .who{font-size:13px;color:var(--p2)}
 .msg-item .when{font-size:12px;color:var(--muted);margin-left:8px}
 
-/* ---------- 页脚 ---------- */
+ 
 .site-footer{margin-top:30px;padding:34px 18px 26px;text-align:center;color:rgba(255,255,255,.92);
   background:linear-gradient(120deg,var(--p1),var(--p3))}
 .site-footer .foot-stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:16px 0 10px;
@@ -295,7 +295,7 @@ article.post th{background:var(--panel)}
 .site-footer a{color:#fff}
 .site-footer .copyright{font-size:13px;opacity:.9;line-height:1.9}
 
-/* ---------- 搜索弹窗 ---------- */
+ 
 .search-modal{position:fixed;inset:0;z-index:130;background:rgba(8,6,22,.62);display:grid;place-items:start center;
   padding:70px 16px;backdrop-filter:blur(6px)}
 .search-modal[hidden]{display:none !important}
@@ -317,14 +317,14 @@ body.modal-open{overflow:hidden}
 .sr-item .sr-t{font-weight:600}
 .sr-item .sr-d{font-size:12.5px;color:var(--muted);margin-top:4px}
 
-/* ---------- 回到顶部 ---------- */
+ 
 .to-top{position:fixed;right:18px;bottom:24px;z-index:70;width:46px;height:46px;border:0;border-radius:50%;
   cursor:pointer;color:#fff;font-size:19px;opacity:0;pointer-events:none;transition:.28s;
   background:linear-gradient(135deg,var(--p2),var(--p1));box-shadow:0 14px 34px rgba(240,171,252,.5)}
 .to-top.show{opacity:1;pointer-events:auto}
 .to-top:hover{transform:translateY(-3px)}
 
-/* ---------- 文章正文排版 ---------- */
+ 
 .post-wrap{max-width:820px;margin:0 auto;padding:22px 0 40px}
 .post-header{text-align:center;padding:120px 18px 26px}
 .post-header h1{font-size:clamp(23px,4.8vw,34px);margin:0 0 14px;line-height:1.35;
@@ -365,7 +365,7 @@ body.modal-open{overflow:hidden}
 .pn-item:hover{border-color:var(--p2);transform:translateY(-3px)}
 .pn-item .pn-label{font-size:12.5px;color:var(--muted)}
 
-/* ---------- 桌面端固定侧栏 ---------- */
+ 
 @media (min-width:1180px){
   body.fixed-side .sidebar{transform:none;box-shadow:none}
   body.fixed-side .site-header,body.fixed-side main,body.fixed-side .site-footer,body.fixed-side .banner-inner{
@@ -377,7 +377,7 @@ body.modal-open{overflow:hidden}
   .banner-media{animation:none}
   .scroll-hint{animation:none}
 }
-/* ---------- 超矮屏（<680px 高）再收一档 ---------- */
+ 
 @media (max-height:680px){
   .banner{min-height:min(300px,46vh)}
   .banner-inner{padding:84px 16px 62px}
@@ -386,14 +386,14 @@ body.modal-open{overflow:hidden}
   .btn-round{min-width:112px;padding:10px 20px;font-size:14px}
   .page-main{padding-top:14px}
 }
-/* ---------- 首页卡片列表紧凑模式 ---------- */
+ 
 @media (max-width:640px){
   .post-list{gap:16px}
   .post-card .card-body{padding:14px 15px 13px}
   .post-card .excerpt{-webkit-line-clamp:2}
   .card-meta{gap:10px;font-size:12.5px}
 }
-/* ================= 尺寸分层：手机优先紧凑，桌面再放宽 ================= */
+ 
 @media (min-width:900px){
   .banner{min-height:clamp(280px,34vh,340px)}
   .banner-inner{padding:92px 20px 74px}
@@ -410,26 +410,26 @@ body.modal-open{overflow:hidden}
 @media (max-width:700px){
   .scroll-hint{display:none}
 }
-/* ---------- 筛选提示条 ---------- */
+ 
 .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   margin:0 0 12px;padding:9px 15px;border-radius:12px;font-size:14px;color:var(--muted);
   background:var(--panel);border:1px solid var(--line)}
 .filter-bar b{color:var(--fg)}
 .filter-bar a{color:var(--p2);border-bottom:1px dashed currentColor}
-/* ---------- 渐变封面（替代图片，防止破图）---------- */
+ 
 .cover-grad{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;
   background:linear-gradient(135deg,var(--g1,#9d2933),var(--g2,#7d776c))}
 .cover-grad::after{content:"";position:absolute;inset:0;
   background:radial-gradient(60% 60% at 72% 18%,rgba(255,255,255,.34),transparent 70%)}
 .post-card .card-img{position:relative}
-/* ---------- 背景画布必须脱离文档流（否则画布会撑出一整屏空白）---------- */
+ 
 body > canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;
   pointer-events:none;z-index:1}
 #snow-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #dream-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60;
   mix-blend-mode:screen}
 html[data-theme="light"] #dream-canvas{mix-blend-mode:multiply;opacity:.75}
-/* ==================== 古典水墨主题层（覆盖，勿删）==================== */
+ 
 :root{
   --bg:#f6f3ec; --bg2:#efeae0;
   --panel:rgba(255,255,255,.62); --panel2:#fffdf8;
@@ -455,7 +455,7 @@ h1,h2,h3,.hero-title,.post-card h2,.tl-title,.header-brand{
   font-family:"STKaiti","Kaiti SC","KaiTi","Songti SC","Noto Serif SC",serif;
   letter-spacing:.07em; font-weight:600;
 }
-/* 顶栏：宣纸 + 发丝线 */
+ 
 .site-header{background:rgba(246,243,236,.94);color:var(--fg);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .site-header.solid{background:rgba(246,243,236,.97);box-shadow:0 1px 0 var(--line)}
@@ -465,7 +465,7 @@ html[data-theme="dark"] .site-header.solid{background:rgba(19,18,16,.97)}
 .brand-dot{width:9px;height:9px;border-radius:1px;background:var(--p1);box-shadow:none;transform:rotate(45deg)}
 .header-icons a{background:transparent;border:0}
 .header-icons a:hover{background:rgba(157,41,51,.10);transform:none}
-/* Banner：水墨远山 */
+ 
 .banner::after{background:linear-gradient(180deg,rgba(246,243,236,.04),rgba(246,243,236,.28) 66%,var(--bg))}
 html[data-theme="dark"] .banner::after{background:linear-gradient(180deg,rgba(10,9,7,.30),rgba(10,9,7,.55) 62%,var(--bg))}
 html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
@@ -477,7 +477,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .btn-round:hover{background:transparent;border-color:var(--p1);color:var(--p1);transform:none;
   box-shadow:0 0 0 1px var(--p1) inset}.scroll-hint{border-radius:2px;border-color:var(--line);color:var(--muted);animation:none}
 .banner-social{color:var(--muted)}
-/* 分类/标签：细框，选中为朱砂 */
+ 
 .cat-strip{gap:10px}
 .cat-pill{border-radius:2px;background:transparent;border:1px solid var(--line);color:var(--muted);
   letter-spacing:.08em}
@@ -486,7 +486,7 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 .tag-pill,.tag-pill.alt{background:transparent;border:1px solid var(--line);color:var(--muted);
   border-radius:2px;letter-spacing:.06em}
 .post-tags a.tag-pill:hover{color:var(--p1);border-color:var(--p1)}
-/* 卡片：宣纸 */
+ 
 .post-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .post-card:hover{transform:none;border-color:var(--p1);box-shadow:var(--glow)}
 .post-card .card-img{border-bottom:1px solid var(--line);width:100%;aspect-ratio:auto}
@@ -497,20 +497,20 @@ html[data-theme="dark"] .banner-media{filter:brightness(.42) contrast(1.05)}
 html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .cat-badge{background:rgba(35,32,26,.62);border-radius:2px;letter-spacing:.08em}
 .card-meta,.excerpt{letter-spacing:.02em}
-/* 归档时间轴：墨点 + 细线 */
+ 
 .timeline::before{background:var(--line);width:1px}
 .tl-item::before{background:var(--p1);border-radius:1px;box-shadow:none;width:8px;height:8px;
   left:-21px;transform:rotate(45deg)}
 .tl-title:hover{color:var(--p1)}
-/* 筛选条 */
+ 
 .filter-bar{border-radius:2px;background:transparent;border:1px dashed var(--line);letter-spacing:.06em}
 .filter-bar a{color:var(--p1);border-bottom:0}
-/* 搜索弹窗：宣纸 */
+ 
 .search-box{border-radius:4px;background:var(--panel2);box-shadow:0 18px 50px rgba(30,26,20,.18)}
 #search-input{border-radius:2px;background:transparent;border:1px solid var(--line)}
 .sr-item{border-radius:2px;background:transparent}
 .sr-item:hover{border-color:var(--p1);transform:none;background:rgba(157,41,51,.05)}
-/* 侧栏：卷轴 */
+ 
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);box-shadow:8px 0 26px rgba(30,26,20,.10)}
 .sidebar-profile{background:linear-gradient(180deg,rgba(190,182,166,.28),transparent)}
 .sidebar-badge{border-radius:2px;color:var(--fg);background:transparent;border:1px solid var(--line);
@@ -520,13 +520,13 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .sidebar-menu a{letter-spacing:.08em}
 .sidebar-menu a:hover,.sidebar-menu a.active{color:var(--p1);border-left-color:var(--p1);background:rgba(157,41,51,.05)}
 .sidebar-menu .mi{opacity:.75;font-size:15px}
-/* 页脚：素纸 + 朱砂点 */
+ 
 .site-footer{background:transparent;border-top:1px solid var(--line);color:var(--muted)}
 .site-footer a{color:var(--p1)}
-/* 回到顶部 */
+ 
 .to-top{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:2px;box-shadow:none}
 .to-top:hover{background:transparent;color:var(--p1);border-color:var(--p1);transform:none}
-/* 正文：宣纸排版 + 水墨标题 */
+ 
 .article-body{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .article-body h2{border-bottom:1px solid var(--line)}
 .article-body h2::before{content:"▪ ";color:var(--p1);font-size:.72em}
@@ -534,7 +534,7 @@ html[data-theme="dark"] .cover-grad{color:rgba(233,228,217,.16)}
 .article-body blockquote{border-left:2px solid var(--p1);background:rgba(190,182,166,.14);border-radius:0 2px 2px 0}
 .article-body th{background:rgba(190,182,166,.16)}
 .post-header h1{background:none;color:var(--fg);-webkit-text-fill-color:var(--fg)}
-/* 代码块：淡墨 */
+ 
 .code{background:#f4f0e8;border:1px solid var(--line);border-radius:2px}
 html[data-theme="dark"] .code{background:#1c1a17}
 .code figcaption{background:rgba(35,32,26,.05);color:var(--muted);letter-spacing:.12em;text-transform:none}
@@ -549,9 +549,9 @@ html[data-theme="dark"] .code .s{color:#9dbf96}
 html[data-theme="dark"] .code .c{color:#8a8478}
 html[data-theme="dark"] .code .n{color:#d8b98a}
 .article-body :not(pre) > code{background:rgba(190,182,166,.22);border:1px solid var(--line);border-radius:2px}
-/* 进度条：一道朱砂细线 */
+ 
 .progress{height:2px;background:var(--p1);box-shadow:none}
-/* 关于/留言卡 */
+ 
 .about-card,.panel-card{background:var(--panel2);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .msg-form input,.msg-form textarea{border-radius:2px;background:transparent}
 .msg-form button{border-radius:2px;background:transparent;color:var(--fg);border:1px solid var(--fg);letter-spacing:.14em}
@@ -561,7 +561,7 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .wall .wall-item:hover{border-color:var(--p1);box-shadow:none;transform:none}
 .wall .count{background:transparent;color:var(--p1);border:1px solid var(--p1);border-radius:2px}
 
-/* ==================== 长文本防越界（关键修复）==================== */
+ 
 .article-body,.article-body p,.article-body li,.article-body td,.article-body th,
 .article-body h1,.article-body h2,.article-body h3,.article-body blockquote,
 .post-header h1,.post-header .post-meta,.post-card h2,.post-card .excerpt,
@@ -575,12 +575,12 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .table-wrap{overflow-x:auto; max-width:100%}
 .article-body table{table-layout:auto}
 .card-img,.post-wrap{min-width:0}
-/* ---------- 特效开关（关闭时画布不显示）---------- */
-/* 兜底：封面/卡片图区一律撑满，禁止被 aspect-ratio 压窄 */
+ 
+ 
 .post-card .card-img{width:100% !important;aspect-ratio:auto !important}
 .cover-grad{position:absolute;inset:0;width:100%;height:100%}
-/* ==================== 武侠水墨增补 ==================== */
-/* 朱砂印章 */
+ 
+ 
 .seal{width:58px;height:58px;margin:0 auto;display:grid;place-items:center;border-radius:3px;
   background:#9d2933;color:#f8f5ef;font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:32px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(120,30,35,.28);
@@ -589,16 +589,16 @@ html[data-theme="dark"] .code .n{color:#d8b98a}
 .brand-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;
   border-radius:2px;background:#9d2933;color:#f8f5ef;font-size:12px;font-family:"STKaiti","KaiTi",serif;
   transform:rotate(-3deg)}
-/* 笔触分隔 */
+ 
 .brush-rule{width:132px;height:2px;margin:16px auto 2px;border-radius:2px;
   background:linear-gradient(90deg,transparent,rgba(35,32,26,.55) 22%,rgba(35,32,26,.55) 78%,transparent)}
 html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent,rgba(235,229,214,.5) 22%,rgba(235,229,214,.5) 78%,transparent)}
-/* 顶栏图标：单色线条 + 文字符 */
+ 
 .header-icons a{display:inline-grid;place-items:center;width:38px;height:38px;color:var(--fg);border-radius:2px;
   font-family:"STKaiti","KaiTi",serif;font-size:16px;letter-spacing:0}
 .header-icons a svg{display:block}
 .header-icons a:hover{background:rgba(157,41,51,.10);color:var(--p1)}
-/* 侧栏：素纸 + 印章，去掉一切彩色渐变 */
+ 
 .sidebar{background:var(--bg2);background-image:none}
 .sidebar-profile{background:transparent;border-bottom:1px solid var(--line);padding:30px 22px 22px}
 .sidebar-profile h3{letter-spacing:.22em;margin:16px 0 6px}
@@ -607,14 +607,14 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .sidebar-menu .mi svg{width:17px;height:17px}
 .sidebar-menu a:hover .mi,.sidebar-menu a.active .mi{color:var(--p1)}
 .sidebar-menu a{letter-spacing:.14em}
-/* Banner：印章居中 + 三个单色图标入流 */
+ 
 .banner-inner h1{letter-spacing:.30em;text-indent:.30em;font-weight:500}
 .typed-wrap{letter-spacing:.20em}
 .banner-social{position:static;margin:20px 0 0;display:flex;gap:26px;justify-content:center;color:var(--muted)}
 .banner-social a{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:2px;opacity:.9}
 .banner-social a svg{width:18px;height:18px}
 .banner-social a:hover{opacity:1;color:var(--p1);background:rgba(157,41,51,.08);transform:none}
-/* 正文与页脚的分隔符、说明 */
+ 
 .card-meta i,.post-meta i{font-style:normal;color:var(--line)}
 .post-meta{gap:8px}
 .post-meta span{letter-spacing:.06em}
@@ -624,34 +624,34 @@ html[data-theme="dark"] .brush-rule{background:linear-gradient(90deg,transparent
 .foot-stats{letter-spacing:.06em}
 .pn-item.disabled{opacity:.42}
 .pn-item{border-radius:2px}
-/* 文章标题的朱砂小点 */
+ 
 .article-body h2::before{content:"▍ ";color:var(--p1);font-size:.78em}
-/* 分类角标：方角墨底 */
+ 
 .cat-badge{border-radius:2px;letter-spacing:.10em}
-/* 大标题下的笔触 */
+ 
 .post-header{padding-top:96px}
-/* ==================== 仙侠层（云海 · 仙山 · 描金）==================== */
+ 
 :root{--jin:#b08d57;--qing:#4f7d78;--yun:#eef2f4}
 body{background-image:
   radial-gradient(circle at 12% 6%,rgba(238,242,244,.95),transparent 44%),
   radial-gradient(circle at 88% 84%,rgba(238,242,244,.8),transparent 46%)}
-/* 云纹分隔（如意图案） */
+ 
 .cloud-rule{height:20px;margin:12px auto 0;max-width:520px;opacity:.55;background-repeat:repeat-x;
   background-position:center;background-size:auto 20px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23b08d57' stroke-opacity='.6' stroke-width='1.1'%3E%3Cpath d='M2 14c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4 7 4 12 4 7-4 12-4'/%3E%3C/g%3E%3Ccircle cx='14' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3Ccircle cx='62' cy='8' r='2' fill='%23b08d57' fill-opacity='.32'/%3E%3C/svg%3E")}
 .site-footer .cloud-rule{margin-bottom:10px}
-/* 描金发丝线 */
+ 
 .site-header{border-bottom:1px solid rgba(176,141,87,.26)}
 .site-footer{border-top:0}
 .foot-rule{width:84px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--jin),transparent)}
-/* 玉牌卡片 */
+ 
 .post-card{background:#fffdf9;border-color:rgba(176,141,87,.26)}
 .post-card:hover{border-color:var(--jin);box-shadow:0 10px 30px rgba(79,125,120,.15)}
 .post-card .card-img{border-bottom:1px solid rgba(176,141,87,.22)}
 .cover-grad{background:linear-gradient(165deg,#f4f7f6,#eaf0ef)}
 .cover-grad{color:rgba(79,125,120,.22)}
-/* 链接与强调：青碧 / 描金 */
+ 
 .site-footer a,.about-meta a,.filter-bar a{color:var(--qing)}
 .tag-pill:hover,.post-tags a.tag-pill:hover{color:var(--jin);border-color:var(--jin)}
 .cat-pill:hover{border-color:var(--qing);color:var(--qing)}
@@ -667,7 +667,7 @@ body{background-image:
 .filter-bar{border-color:rgba(176,141,87,.3)}
 .to-top{border-color:rgba(176,141,87,.35)}
 .to-top:hover{color:var(--jin);border-color:var(--jin)}
-/* 夜境：墨夜 + 淡金 */
+ 
 html[data-theme="dark"]{--bg:#12131a;--bg2:#191a22;--fg:#e9e6de;--muted:#a09a8e;
   --line:rgba(200,169,120,.20);--jin:#c8a978;--qing:#7fa8a2}
 html[data-theme="dark"] body{background-image:
@@ -675,10 +675,10 @@ html[data-theme="dark"] body{background-image:
   radial-gradient(circle at 86% 82%,rgba(58,46,74,.6),transparent 46%)}
 html[data-theme="dark"] .post-card{background:#1b1c24}
 html[data-theme="dark"] .cover-grad{background:linear-gradient(165deg,#232630,#1b1e26);color:rgba(200,169,120,.20)}
-/* 云雾缓动 */
+ 
 @keyframes mistdrift{from{transform:translateX(-1.5%) scale(1)}to{transform:translateX(1.5%) scale(1.03)}}
 .banner-media{animation:mistdrift 38s ease-in-out infinite alternate}
-/* ==================== 侧栏重做（仙侠卷轴）==================== */
+ 
 .sidebar{width:256px;background:#fbfaf6;background-image:
   radial-gradient(circle at 20% 4%,rgba(238,242,244,.9),transparent 46%),
   radial-gradient(circle at 90% 92%,rgba(238,242,244,.7),transparent 44%);
@@ -695,7 +695,7 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   font-size:21px;letter-spacing:.26em;text-indent:.26em;color:var(--fg)}
 .sidebar-profile p{margin:0;font-size:12.5px;letter-spacing:.10em;color:var(--muted)}
 .sidebar-profile .cloud-rule{margin:14px auto 0;max-width:none;opacity:.5}
-/* 菜单：单字篆意 + 墨字 */
+ 
 .sidebar-menu{padding:10px 0 6px}
 .sidebar-menu a{display:flex;align-items:center;gap:14px;padding:13px 22px;border-left:0;
   color:var(--fg);opacity:.9;transition:.22s;letter-spacing:.14em}
@@ -711,8 +711,8 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
 .sidebar-foot .cloud-rule{margin:6px auto 12px;opacity:.45}
 .sidebar-foot p{margin:0;font-size:11.5px;letter-spacing:.08em;color:var(--muted)}
 
-/* ==================== 封面与图标美化 + 在线留言 ==================== */
-/* 封面：绢本拓片 —— 内描金框 + 云纹底 + 淡墨单字 + 朱砂小印 */
+ 
+ 
 .post-card .card-img{background:linear-gradient(165deg,#f7f9f8,#eef2f1)}
 .cover-grad{background:linear-gradient(165deg,#f7f9f8,#e9efee);display:grid;place-items:center;overflow:hidden}
 .cover-grad::before{content:"";position:absolute;inset:9px;border:1px solid rgba(176,141,87,.38);border-radius:2px}
@@ -722,21 +722,21 @@ html[data-theme="dark"] .sidebar{background:#191a22;background-image:
   color:rgba(35,32,26,.16);letter-spacing:0;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.20)}
 .post-card .card-img .cat-badge{background:rgba(35,32,26,.70);border-radius:2px;letter-spacing:.10em}
-/* meta 小图标 */
+ 
 .card-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
 .card-meta span{display:inline-flex;align-items:center;gap:5px}
 .card-meta svg{width:14px;height:14px;flex:0 0 14px;color:var(--jin);opacity:.85}
 .post-meta span{display:inline-flex;align-items:center;gap:5px}
-/* 在线留言 */
+ 
 .panel-head{font-family:"STKaiti","Kaiti SC","KaiTi",serif;font-size:17px;letter-spacing:.18em;
   color:var(--fg);margin:0 0 12px;padding-left:10px;border-left:2px solid var(--jin)}
 .ut-box{min-height:96px;margin:0 0 18px}
 .ut-box iframe{width:100%;border:1px solid rgba(176,141,87,.25);border-radius:2px;background:#fff}
 #ut-fallback .panel-head{margin-top:20px}
 #ut-fallback{border-top:1px solid rgba(176,141,87,.22);padding-top:6px;margin-top:6px}
-/* 雪常开：清掉旧的关闭规则 */
+ 
 
-/* ==================== 水墨山水封面 / 预览图 ==================== */
+ 
 .cover-grad{background-size:cover;background-position:center;background-repeat:no-repeat}
 .cover-grad::after{content:"";position:absolute;inset:0;z-index:1;
   background-image:linear-gradient(180deg,rgba(250,251,250,.22),rgba(250,251,250,.08)),
@@ -746,7 +746,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
   linear-gradient(180deg,rgba(20,21,28,.38),rgba(20,21,28,.55)),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='22' viewBox='0 0 84 22'%3E%3Cg fill='none' stroke='%23c8a978' stroke-opacity='.18' stroke-width='1'%3E%3Cpath d='M2 15c5 0 7-4 12-4s7 4 12 4 7-4 12-4 7 4 12 4'/%3E%3C/g%3E%3C/svg%3E")}
 .cover-ch{z-index:2}
-/* 文章页顶部预览图 */
+ 
 .post-cover{position:relative;height:clamp(190px,36vh,330px);margin:0 0 -6px;
   background-size:cover;background-position:center;background-repeat:no-repeat;
   border-bottom:1px solid rgba(176,141,87,.30)}
@@ -755,7 +755,7 @@ html[data-theme="dark"] .cover-grad::after{background-image:
 html[data-theme="dark"] .post-cover::after{background:linear-gradient(180deg,rgba(18,19,26,.3),rgba(18,19,26,.86))}
 .post-header{padding-top:26px}
 
-/* ==================== 深色模式对比度修正（审计后补齐）==================== */
+ 
 html[data-theme="dark"]{--qing:#8fbdb6;--jin:#c8a978;--p1:#d98b8b;--fg:#eae5da;--muted:#b3ada0}
 html[data-theme="dark"] body{color:#eae5da}
 html[data-theme="dark"] .article-body{background:#1e2029;color:#eae5da}
@@ -781,7 +781,7 @@ html[data-theme="dark"] .msg-form button:hover,html[data-theme="dark"] .sidebar-
 html[data-theme="dark"] .card-meta i,html[data-theme="dark"] .post-meta i{color:rgba(200,169,120,.45)}
 html[data-theme="dark"] .cover-ch{color:rgba(200,169,120,.22)}
 
-/* ==================== 深色模式「保险丝」（最后写入，!important 确保生效）==================== */
+ 
 html[data-theme="dark"] body,html[data-theme="dark"] .hero-sub,html[data-theme="dark"] .page-head .tip,
 html[data-theme="dark"] .article-body,html[data-theme="dark"] .article-body p,html[data-theme="dark"] .article-body li,
 html[data-theme="dark"] .article-body td,html[data-theme="dark"] .article-body th,
@@ -831,7 +831,7 @@ html[data-theme="dark"] .article-body th{background:rgba(255,255,255,.06) !impor
 html[data-theme="dark"] .article-body h2{border-bottom-color:rgba(200,169,120,.28) !important}
 html[data-theme="dark"] .article-body h2::before{color:#d98b8b !important}
 
-/* ==================== 最终风格：稳重厚实 · 大气优雅 ==================== */
+ 
 body{font-size:16.5px;line-height:2.0}
 .container{max-width:1080px}
 .site-header{background:#f4f1ea;color:var(--fg);border-bottom:2px solid rgba(35,32,26,.85);
@@ -884,7 +884,7 @@ body{font-size:16.5px;line-height:2.0}
 .tl-item::before{background:var(--p1)}
 .to-top{border:2px solid rgba(35,32,26,.8);border-radius:0;background:#fbfaf6;color:var(--fg);font-size:20px}
 .search-box{border:2px solid rgba(35,32,26,.45);border-radius:0}
-/* 深色镜像（保持高对比） */
+ 
 html[data-theme="dark"]{--fg:#eae5da;--muted:#b6b0a3}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#171821;border-bottom-color:#eae5da;box-shadow:0 2px 0 rgba(200,169,120,.45)}
 html[data-theme="dark"] .post-card{border-color:rgba(234,229,218,.5);background:#1b1d25;box-shadow:7px 7px 0 rgba(200,169,120,.14)}
@@ -906,7 +906,7 @@ html[data-theme="dark"] .btn-round{border-color:rgba(234,229,218,.8);color:#eae5
 html[data-theme="dark"] .btn-round:hover{background:#d98b8b;border-color:#d98b8b;color:#171821}
 html[data-theme="dark"] .ut-box iframe{border-color:rgba(234,229,218,.3)}
 
-/* ==================== 终版：稳重厚实 · 大气优雅（强覆盖，最后生效）==================== */
+ 
 :root{--paper:#f5f2ea;--ink:#23201a;--seal:#9d2933;--gold:#b08d57;--gold-l:#c8a978}
 body{background:var(--paper) !important;background-image:none !important;color:var(--ink) !important;
   font:17px/2.05 "Songti SC","Noto Serif SC",Georgia,"STSong",serif !important}
@@ -1031,7 +1031,7 @@ html[data-theme="dark"] .to-top{background:#eae5da !important;color:#15161d !imp
 html[data-theme="dark"] .wall .wall-item{background:#1c1e26 !important;border-color:rgba(234,229,218,.45) !important}
 html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#eae5da !important}
 
-/* ==================== 卡片封面：双剑（剑尖相对）==================== */
+ 
 .cover-ch{display:none !important}
 .cover-swords{position:absolute;z-index:2;width:74%;height:50%;left:13%;top:25%;
   background-repeat:no-repeat;background-position:center;background-size:contain;
@@ -1040,7 +1040,7 @@ html[data-theme="dark"] .search-box{background:#1c1e26 !important;border-color:#
 html[data-theme="dark"] .cover-swords{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%2060%27%3E%3Cg%20transform%3D%27translate(0%2C10)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate(260%2C10)%20scale(-1%2C1)%27%3E%3Cg%3E%3Cpath%20d%3D%27M22%2020%20L104%2016.4%20L112%2020%20L104%2023.6%20Z%27%20fill%3D%27%23eae5da%27%2F%3E%3Cpath%20d%3D%27M26%2020%20L104%2018.9%20L108.5%2020%20L104%2021.1%20Z%27%20fill%3D%27%238a7350%27%20fill-opacity%3D%27.55%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%279.5%27%20width%3D%277%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23c8a978%27%20stroke%3D%27%23eae5da%27%20stroke-width%3D%271%27%2F%3E%3Crect%20x%3D%272.6%27%20y%3D%2716%27%20width%3D%2712%27%20height%3D%278%27%20rx%3D%272%27%20fill%3D%27%23eae5da%27%2F%3E%3Cg%20stroke%3D%27%23d98b8b%27%20stroke-width%3D%271.3%27%3E%3Cpath%20d%3D%27M5.4%2016.5v7M8.8%2016.5v7M12.2%2016.5v7%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%272.6%27%20cy%3D%2720%27%20r%3D%273.3%27%20fill%3D%27%23d98b8b%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cpath%20d%3D%27M118%2030h24%27%20stroke%3D%27%23c8a978%27%20stroke-width%3D%271.2%27%20stroke-dasharray%3D%273%204%27%20stroke-opacity%3D%27.75%27%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:420px){.cover-swords{width:82%;height:46%;left:9%;top:27%}}
 
-/* ==================== 顶栏配色统一（品牌 / 印章 / 图标同色阶）==================== */
+ 
 .site-header,.site-header.solid{background:#1c1a16 !important}
 html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{background:#0e1014 !important}
 .header-brand,.header-brand span{color:#ffffff !important}
@@ -1049,13 +1049,13 @@ html[data-theme="dark"] .site-header,html[data-theme="dark"] .site-header.solid{
 .header-icons a{color:#f2eee6 !important}
 .header-icons a:hover{color:#ffffff !important;background:rgba(255,255,255,.14) !important}
 html[data-theme="dark"] .brand-seal{background:#d98b8b !important;color:#14161a !important}
-/* 侧栏顶部同名色阶 */
+ 
 .sidebar-profile{background:#1c1a16 !important}
 html[data-theme="dark"] .sidebar-profile{background:#0e1014 !important}
 .sidebar-profile h3{color:#ffffff !important}
 .sidebar-profile p{color:#cfc8ba !important}
 
-/* ==================== 文章配图：.post-figure（图 + 图注）==================== */
+ 
 .article-body img{max-width:100%;height:auto;border-radius:0}
 .post-figure{margin:28px 0;padding:0;text-align:center}
 .post-figure img{display:block;width:100%;max-width:100%;height:auto;background:#fffdf9;
@@ -1077,31 +1077,31 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <canvas id="snow-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <canvas id="dream-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:60"></canvas>
 <header class="site-header" id="site-header">
-  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="菜单"><i></i><i></i><i></i></a>
-  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">Z</span>ZY驿站</a>
+  <a class="menu-btn" id="menu-btn" href="javascript:;" aria-label="Menu"><i></i><i></i><i></i></a>
+  <a class="header-brand" href="../index.html?v=muimg3a0"><span class="brand-seal">A</span>Nothing</a>
   <nav class="header-icons">
-    <a href="javascript:;" id="search-btn" aria-label="检索"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-    <a href="javascript:;" id="theme-btn" aria-label="切换昼夜">墨</a>
+    <a href="javascript:;" id="search-btn" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+    <a href="javascript:;" id="theme-btn" aria-label="Toggle light/dark theme">☀</a>
   </nav>
 </header>
 <div class="sidebar-mask" id="sidebar-mask"></div>
 <aside class="sidebar" id="sidebar">
-  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="收起">×</a>
+  <a href="javascript:;" class="sidebar-close" id="sidebar-close" aria-label="Close">×</a>
   <div class="sidebar-profile">
-    <div class="seal">Z</div>
-    <h3>ZY驿站</h3>
-    <p>代码 · 逆向 · 一直在路上</p>
+    <div class="seal">A</div>
+    <h3>Nothing</h3>
+    <p>Code · Reverse Engineering · Always on the road</p>
     <div class="cloud-rule"></div>
   </div>
   <nav class="sidebar-menu">
-    <a href="../index.html?v=muimg3a0"><i class="ch">首</i><span class="lb">首页</span></a>
-    <a href="../tags.html?v=muimg3a0"><i class="ch">签</i><span class="lb">标签</span></a>
-    <a href="../categories.html?v=muimg3a0"><i class="ch">类</i><span class="lb">分类</span></a>
-    <a href="../archive.html?v=muimg3a0"><i class="ch">档</i><span class="lb">归档</span></a>
-    <a href="../about.html?v=muimg3a0"><i class="ch">关</i><span class="lb">关于</span></a>
-    <a href="../contact.html?v=muimg3a0"><i class="ch">言</i><span class="lb">留言板</span></a>
-    <a href="../friends.html?v=muimg3a0"><i class="ch">链</i><span class="lb">友情链接</span></a>
-    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">码</i><span class="lb">GitHub</span></a>
+    <a href="../index.html?v=muimg3a0"><i class="ch">H</i><span class="lb">Home</span></a>
+    <a href="../tags.html?v=muimg3a0"><i class="ch">T</i><span class="lb">Tags</span></a>
+    <a href="../categories.html?v=muimg3a0"><i class="ch">C</i><span class="lb">Categories</span></a>
+    <a href="../archive.html?v=muimg3a0"><i class="ch">A</i><span class="lb">Archive</span></a>
+    <a href="../about.html?v=muimg3a0"><i class="ch">A</i><span class="lb">About</span></a>
+    <a href="../contact.html?v=muimg3a0"><i class="ch">G</i><span class="lb">Guestbook</span></a>
+    <a href="../friends.html?v=muimg3a0"><i class="ch">F</i><span class="lb">Friends</span></a>
+    <a href="https://github.com/JM-919" target="_blank" rel="noopener"><i class="ch">G</i><span class="lb">GitHub</span></a>
   </nav>
   <div class="sidebar-foot">
     <div class="cloud-rule"></div>
@@ -1110,235 +1110,235 @@ html[data-theme="dark"] .post-figure figcaption{color:#b3ada0 !important}
 <main>
   <div class="post-cover" style="background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%201200%20600%27%3E%3Crect%20width%3D%271200%27%20height%3D%27600%27%20fill%3D%27%23f7f4ec%27%2F%3E%3Cpath%20d%3D%27M0%20470%20C%20180%20420%20320%20460%20470%20424%20C%20620%20388%20780%20448%20940%20420%20C%201060%20400%201140%20424%201200%20412%20L1200%20600%20L0%20600%20Z%27%20fill%3D%27%238fa3a6%27%20fill-opacity%3D%27.14%27%2F%3E%3Crect%20x%3D%27376%27%20y%3D%2776%27%20width%3D%27448%27%20height%3D%27448%27%20fill%3D%27%23e8d9b6%27%20stroke%3D%27%23b08d57%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M402%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20102H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M424%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20124H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M446%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20146H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M468%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20168H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M490%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20190H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M512%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20212H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M534%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20234H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M556%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20256H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M578%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20278H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M600%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20300H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.9%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M622%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20322H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M644%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20344H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M666%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20366H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M688%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20388H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M710%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20410H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M732%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20432H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M754%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20454H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M776%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20476H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%271.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M798%20102V498%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Cpath%20d%3D%27M402%20498H798%27%20stroke%3D%27%232f2a22%27%20stroke-width%3D%272.2%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27168%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27300%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%272.6%27%20fill%3D%27%232f2a22%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27578%27%20cy%3D%27278%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27575%27%20cy%3D%27274.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27644%27%20cy%3D%27344%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27641%27%20cy%3D%27340.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27556%27%20cy%3D%27300%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27553%27%20cy%3D%27296.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27322%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27318.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27600%27%20cy%3D%27256%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27597%27%20cy%3D%27252.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27622%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27619%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27234%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27531%27%20cy%3D%27230.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27666%27%20cy%3D%27366%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27663%27%20cy%3D%27362.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27168%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27465%27%20cy%3D%27164.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Ccircle%20cx%3D%27732%27%20cy%3D%27432%27%20r%3D%2710%27%20fill%3D%27%231f1c18%27%2F%3E%3Ccircle%20cx%3D%27729%27%20cy%3D%27428.6%27%20r%3D%273%27%20fill%3D%27%235a5247%27%20opacity%3D%27.55%27%2F%3E%3Ccircle%20cx%3D%27468%27%20cy%3D%27432%27%20r%3D%2710%27%20fill%3D%27%23f8f6f0%27%20stroke%3D%27%23b9b2a4%27%20stroke-width%3D%271%27%2F%3E%3Ccircle%20cx%3D%27465%27%20cy%3D%27428.6%27%20r%3D%273%27%20fill%3D%27%23ffffff%27%2F%3E%3Crect%20x%3D%271080%27%20y%3D%27470%27%20width%3D%2752%27%20height%3D%2752%27%20fill%3D%27%239d2933%27%20opacity%3D%27.9%27%2F%3E%3Crect%20x%3D%271084%27%20y%3D%27474%27%20width%3D%2744%27%20height%3D%2744%27%20fill%3D%27none%27%20stroke%3D%27%23f8f5ef%27%20stroke-opacity%3D%27.5%27%2F%3E%3C%2Fsvg%3E)"></div>
   <div class="post-header">
-    <h1>XP Hero 25.3.0 内置 MOD —— 打怪经验 + 通行证购买 解剖报告</h1>
+    <h1>XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report</h1>
     <div class="post-meta">
-      <span>作者 ZY</span><i>·</i>
+      <span>By Alex</span><i>·</i>
       <span>2026-09-24</span><i>·</i>
-      <span>逆向分析</span><i>·</i>
-      <span>13826 字</span><i>·</i>
-      <span>约 29 分钟</span>
+      <span>Reverse Engineering</span><i>·</i>
+      <span>13,826 chars</span><i>·</i>
+      <span>29 min read</span>
     </div>
-    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=%E8%A1%A5%E4%B8%81%E6%94%B9%E9%80%A0&v=muimg3a0">#补丁改造</a><a class="tag-pill" href="../index.html?tag=%E9%80%86%E5%90%91%E5%88%86%E6%9E%90&v=muimg3a0">#逆向分析</a><a class="tag-pill" href="../index.html?tag=Android&v=muimg3a0">#Android</a></div>
+    <div class="post-tags"><a class="tag-pill" href="../index.html?tag=Patch%20Mods&v=muimg3a0">#Patch Mods</a><a class="tag-pill" href="../index.html?tag=Reverse%20Engineering&v=muimg3a0">#Reverse Engineering</a><a class="tag-pill" href="../index.html?tag=Android&v=muimg3a0">#Android</a></div>
   </div>
   <div class="post-wrap">
     <article class="article-body">
-<p>目标包：<code>io.supercent.weaponrpg</code> 25.3.0(75)　元数据：v31 / 19473 类型 / 134481 方法<br>分析日期：2026-09-14　构建：<code>3.9-exp100-pass</code></p>
+<p>Target package: <code>io.supercent.weaponrpg</code> 25.3.0(75)　Metadata: v31 / 19,473 types / 134,481 methods<br>Analysis date: 2026-09-14　Build: <code>3.9-exp100-pass</code></p>
 <hr>
-<h2>一、打怪经验（EXP）路径</h2>
-<h3>1.1 元数据里所有经验入口</h3>
-<div class="table-wrap"><table><thead><tr><th>方法</th><th>类型</th><th>token</th><th>flags</th><th>说明</th></tr></thead><tbody><tr><td><code>UserCurrencyManager::AddExp</code></td><td>static, 1 参</td><td>0600a108</td><td>0096</td><td>通用经验入口（原版只挂了这条）</td></tr><tr><td><code>UserCurrencyManager::AddHunterExp</code></td><td>static, 1 参</td><td>0600a112</td><td>0096</td><td>猎人（打怪）经验入口 ← 本次新增</td></tr><tr><td><code>UserCurrencyManager::get_ExpRate</code></td><td>static, 0 参</td><td>0600a0e7</td><td>0896</td><td>经验倍率 getter</td></tr><tr><td><code>UserCurrencyManager::get_HunterExpAcc</code></td><td>static, 0 参</td><td>0600a0e0</td><td>0896</td><td>猎人累计经验</td></tr><tr><td><code>PlayerCharacter::GetExpMult</code></td><td>实例, 0 参</td><td>0600b905</td><td>0086</td><td>玩家角色经验倍率（float）</td></tr><tr><td><code>UnitStat::get_ExpMult</code></td><td>虚方法</td><td>0600ba94</td><td>0dc6</td><td>单位经验倍率基类（float）</td></tr><tr><td><code>PlayerUnitStat::get_ExpMult</code></td><td>虚方法</td><td>0600ba54</td><td>08c6</td><td>玩家单位覆盖</td></tr><tr><td><code>EnemyUnitStat::get_ExpMult</code></td><td>虚方法</td><td>0600ba06</td><td>08c6</td><td>敌人单位覆盖</td></tr><tr><td><code>StatCalculator.ExpRateStatCalculator::GetCalculatedValue</code></td><td>实例, 1 参</td><td>0600b26d</td><td>01e6</td><td>经验率属性计算器</td></tr><tr><td><code>RewardHelper::GetExpReward</code></td><td>static, 3 参</td><td>0600a576</td><td>0091</td><td>奖励结算里的经验计算</td></tr><tr><td><code>CheatPlayerGroup::CheatPlayerExpRate</code></td><td>实例, 1 参</td><td>060092bc</td><td>0081</td><td>游戏自带作弊：设置经验倍率</td></tr></tbody></table></div>
-<p>支撑字段：<code>ExpMult</code>(field 28743)、<code>ExpRate</code>(31464)、<code>_expMult</code>(32367)</p>
-<h3>1.2 推断的调用链</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>敌人死亡  EnemySpawner::OnEnemyDeadFinish        (0600bce8)
+<h2>1. Monster XP (EXP) Path</h2>
+<h3>1.1 All XP entry points in the metadata</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Type</th><th>token</th><th>flags</th><th>Notes</th></tr></thead><tbody><tr><td><code>UserCurrencyManager::AddExp</code></td><td>static, 1 arg</td><td>0600a108</td><td>0096</td><td>General XP entry point (the original only hooked this one)</td></tr><tr><td><code>UserCurrencyManager::AddHunterExp</code></td><td>static, 1 arg</td><td>0600a112</td><td>0096</td><td>Hunter (monster-kill) XP entry point ← newly added</td></tr><tr><td><code>UserCurrencyManager::get_ExpRate</code></td><td>static, 0 args</td><td>0600a0e7</td><td>0896</td><td>XP multiplier getter</td></tr><tr><td><code>UserCurrencyManager::get_HunterExpAcc</code></td><td>static, 0 args</td><td>0600a0e0</td><td>0896</td><td>Accumulated hunter XP</td></tr><tr><td><code>PlayerCharacter::GetExpMult</code></td><td>instance, 0 args</td><td>0600b905</td><td>0086</td><td>Player character XP multiplier (float)</td></tr><tr><td><code>UnitStat::get_ExpMult</code></td><td>virtual</td><td>0600ba94</td><td>0dc6</td><td>Unit XP multiplier base class (float)</td></tr><tr><td><code>PlayerUnitStat::get_ExpMult</code></td><td>virtual</td><td>0600ba54</td><td>08c6</td><td>Player unit override</td></tr><tr><td><code>EnemyUnitStat::get_ExpMult</code></td><td>virtual</td><td>0600ba06</td><td>08c6</td><td>Enemy unit override</td></tr><tr><td><code>StatCalculator.ExpRateStatCalculator::GetCalculatedValue</code></td><td>instance, 1 arg</td><td>0600b26d</td><td>01e6</td><td>XP-rate stat calculator</td></tr><tr><td><code>RewardHelper::GetExpReward</code></td><td>static, 3 args</td><td>0600a576</td><td>0091</td><td>XP calculation in reward settlement</td></tr><tr><td><code>CheatPlayerGroup::CheatPlayerExpRate</code></td><td>instance, 1 arg</td><td>060092bc</td><td>0081</td><td>Built-in game cheat: set XP multiplier</td></tr></tbody></table></div>
+<p>Supporting fields: <code>ExpMult</code> (field 28743), <code>ExpRate</code> (31464), <code>_expMult</code> (32367)</p>
+<h3>1.2 Inferred call chain</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>Enemy death     EnemySpawner::OnEnemyDeadFinish        (0600bce8)
    ↓
-奖励结算  RewardHelper::GetExpReward(…)          (0600a576)
-   ↓  乘上玩家经验倍率
-倍率取值  PlayerCharacter::GetExpMult()          (0600b905)
+Reward settle   RewardHelper::GetExpReward(…)          (0600a576)
+   ↓  multiplied by the player's XP multiplier
+Multiplier from PlayerCharacter::GetExpMult()          (0600b905)
             └─ PlayerUnitStat::get_ExpMult       (0600ba54)  ← float
    ↓
-经验入账  UserCurrencyManager::AddExp(int)       (0600a108)
+XP credited     UserCurrencyManager::AddExp(int)       (0600a108)
             └─ UserCurrencyManager::AddHunterExp(int)  (0600a112)</code></pre></figure>
-<h3>1.3 实现（本次改动）</h3>
-<p>原版只挂了 <code>AddExp</code>，且参数探测没考虑实例方法的 <code>this</code> 占位<br>（<code>AddExp</code> 恰好是 static，所以问题没暴露）。</p>
-<p>改动：</p>
-<ol><li>两个入口都挂（<code>AddExp</code> + <code>AddHunterExp</code>）。</li><li>重入保护 <code>g_exp_in_hook</code>：若 <code>AddExp</code> 内部又调 <code>AddHunterExp</code>，嵌套那次原样转发 → 保证总倍率是 ×100 而不是 ×10000。</li><li>修正参数槽位：<code>xslot = static ? amt : amt + 1</code>（实例方法 x0 = <code>this</code>）。</li><li>分别计数：报告里 <code>AddExp calls=</code> / <code>AddHunterExp calls=</code> 分开， 实机跑一次即可确认打怪经验实际走哪条。</li><li>上限钳制 <code>2e9</code>，不触发 int32 溢出。</li></ol>
+<h3>1.3 Implementation (this change)</h3>
+<p>The original only hooked <code>AddExp</code>, and its argument probing didn't account for the <code>this</code> placeholder of instance methods<br>(<code>AddExp</code> happens to be static, so the problem never surfaced).</p>
+<p>Changes:</p>
+<ol><li>Hook both entry points (<code>AddExp</code> + <code>AddHunterExp</code>).</li><li>Reentrancy guard <code>g_exp_in_hook</code>: if <code>AddExp</code> internally calls <code>AddHunterExp</code>, the nested call is forwarded as-is → guaranteeing the total multiplier is ×100, not ×10000.</li><li>Fix the argument slot: <code>xslot = static ? amt : amt + 1</code> (for instance methods, x0 = <code>this</code>).</li><li>Separate counters: <code>AddExp calls=</code> / <code>AddHunterExp calls=</code> are reported separately, so one on-device run confirms which path monster XP actually takes.</li><li>Clamp at <code>2e9</code> to avoid triggering int32 overflow.</li></ol>
 <hr>
-<h2>二、通行证购买流程</h2>
-<h3>2.1 关键枚举 <code>EPassItemClickResult</code>（type 1050）</h3>
-<div class="table-wrap"><table><thead><tr><th>值</th><th>字段</th><th>含义</th></tr></thead><tbody><tr><td>0</td><td><code>Ignored</code></td><td>忽略</td></tr><tr><td>1</td><td><code>ShowTooltip</code></td><td>只显示说明</td></tr><tr><td>2</td><td><code>ReceiveRewards</code></td><td>直接领取（免费档 / 已购档）</td></tr><tr><td>3</td><td><code>ShowPurchasePopup</code></td><td>弹购买框（付费档未购买）</td></tr></tbody></table></div>
-<h3>2.2 完整购买链路</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>[点击通行证某一步的图标]
+<h2>2. Battle Pass Purchase Flow</h2>
+<h3>2.1 Key enum <code>EPassItemClickResult</code> (type 1050)</h3>
+<div class="table-wrap"><table><thead><tr><th>Value</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td><code>Ignored</code></td><td>Ignore</td></tr><tr><td>1</td><td><code>ShowTooltip</code></td><td>Only show the description</td></tr><tr><td>2</td><td><code>ReceiveRewards</code></td><td>Claim directly (free tier / already purchased)</td></tr><tr><td>3</td><td><code>ShowPurchasePopup</code></td><td>Show the purchase dialog (paid tier not yet purchased)</td></tr></tbody></table></div>
+<h3>2.2 Complete purchase path</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>[Tap the icon for a pass step]
    ↓
 CommonPassViewBehavior::OnButtonEvent            (06001c6c)
    ↓
-PassBase::EvaluateItemClick(itemIdx, stepIdx)    (06001b9f, virtual, 各 Pass 子类重写)
-   ├ Ignored          → 不做
-   ├ ShowTooltip      → 显示说明
-   ├ ReceiveRewards   → 走领取
-   └ ShowPurchasePopup→ 购买弹窗
+PassBase::EvaluateItemClick(itemIdx, stepIdx)    (06001b9f, virtual, overridden by each Pass subclass)
+   ├ Ignored          → do nothing
+   ├ ShowTooltip      → show description
+   ├ ReceiveRewards   → go to claiming
+   └ ShowPurchasePopup→ purchase dialog
           ↓
    PassBase::GetPurchasePopupData(stepIdx)       (06001ba0)
       └ PurchasePopupData::Create(rewardItems, priceText, stepIndex, extraValueText) (06001c61)
-         价格来源：PassBase 字段 _shopProductByStep (field <span class="n">5005</span>)
-         商品由 PassBase::RebuildProductsFromStatic (06001ba9) /
-                ValidateProducts (06001baa) 从静态表构建
+         Price source: PassBase field _shopProductByStep (field <span class="n">5005</span>)
+         Products are built by PassBase::RebuildProductsFromStatic (06001ba9) /
+                ValidateProducts (06001baa) from the static table
           ↓
-     用户点「购买」
+     User taps "Buy"
           ↓
    PassBase::OnTryBuyVipProduct(stepIdx, product)  (06001bac)
-      → CommonPassManager / PaymentManager / IapManager → Google Play 计费   ★失败点
+      → CommonPassManager / PaymentManager / IapManager → Google Play billing   ★ failure point
           ↓
    PassBase::OnPurchaseResult(result, stepIdx, product)  (06001bad)
-          ↓ 成功分支
+          ↓ success branch
    PassBase::SuccessPurchasePassStep(stepIdx)     (06001ba5)
           ↓
-   CommonPassManager::SuccessPurchasePassStep(passType, stepIdx) (06001b72, 存档侧)</code></pre></figure>
-<h3>2.3 「购买失败」根因</h3>
-<p>侧载包没有 Google Play 计费通道 → <code>OnTryBuyVipProduct</code> 里发起的真实购买必然失败<br>→ <code>OnPurchaseResult</code> 拿到失败结果 → 永远走不到 <code>SuccessPurchasePassStep</code><br>→ 界面表现就是「通行证中心点购买，全部购买失败」。</p>
-<h3>2.4 此前处置为什么不对</h3>
-<div class="table-wrap"><table><thead><tr><th>版本</th><th>做法</th><th>结果</th></tr></thead><tbody><tr><td>v3.2</td><td>把 <code>PaymentManager.Purchase*</code> / <code>PurchaseManager.TryRestore*</code> 全部置空（→ ret）</td><td>购买变成什么都不发生，仍是失败表现</td></tr><tr><td>v3.8（一.7）</td><td>在 <code>PurchaseConsumable</code> 入口调游戏的 <code>OnComplete_Consumalbe</code> 完成回调</td><td>方向对，但只覆盖条计费入口，通行证链路未必经过它</td></tr><tr><td>当前代码</td><td>购买入口完全没有挂钩（<code>PurchaseConsumable</code> 等只出现在 <code>sig_of()</code> 诊断里，不是 target）</td><td>点购买直接进真实 Google Play → 必然失败</td></tr></tbody></table></div>
-<h3>2.5 本次修复</h3>
-<p>在通行证自己的成功入口上接管，而不是去猜计费回调：</p>
+   CommonPassManager::SuccessPurchasePassStep(passType, stepIdx) (06001b72, save-data side)</code></pre></figure>
+<h3>2.3 Root cause of "purchase failed"</h3>
+<p>A sideloaded package has no Google Play billing channel → the real purchase initiated in <code>OnTryBuyVipProduct</code> inevitably fails<br>→ <code>OnPurchaseResult</code> receives a failure result → <code>SuccessPurchasePassStep</code> is never reached<br>→ in the UI, tapping Buy in the pass center always ends in "purchase failed".</p>
+<h3>2.4 Why the earlier handling was wrong</h3>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Approach</th><th>Result</th></tr></thead><tbody><tr><td>v3.2</td><td>Nulled out all of <code>PaymentManager.Purchase*</code> / <code>PurchaseManager.TryRestore*</code> (→ ret)</td><td>Buying became a no-op; still looked like failure</td></tr><tr><td>v3.8 (1.7)</td><td>At the <code>PurchaseConsumable</code> entry, called the game's <code>OnComplete_Consumalbe</code> completion callback</td><td>Right direction, but only covered one billing entry point; the pass path may not go through it</td></tr><tr><td>Current code</td><td>No hook on the purchase entry at all (<code>PurchaseConsumable</code> etc. appear only in <code>sig_of()</code> diagnostics, not as targets)</td><td>Tapping Buy goes straight into real Google Play → guaranteed failure</td></tr></tbody></table></div>
+<h3>2.5 This fix</h3>
+<p>Take over at the pass's own success entry point instead of guessing at billing callbacks:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>{ FEAT_ALL_PAID, <span class="s">"DevilHunterIdle.CommonPass.PassBase"</span>, <span class="s">"OnTryBuyVipProduct"</span>,
   A_CHOOK, <span class="s">'-'</span>, (void*)&amp;hook_try_buy_vip },</code></pre></figure>
-<p>hook 内不再执行原始购买，而是直接调用游戏自己的<br><code>PassBase::SuccessPurchasePassStep(stepIndex)</code> —— 等价于一次真实的购买成功，<br>完全绕开 Google Play，且走的是游戏原生解锁/存档路径。</p>
-<p>细节：</p>
-<ul><li><code>stepIndex</code> 的形参位置在运行时用 <code>p_method_get_param()</code> 探测（挑第一个 <code>Int32</code>），不硬编码。</li><li><code>SuccessPurchasePassStep</code> 的代码指针在 <code>setup_pass_buy()</code> 里解析（兼容 m0/m8 两种 code ptr 布局）。</li><li>全程计数：<code>通行证购买接管: calls=N ok=M lastStep=X</code>。</li></ul>
+<p>Inside the hook, the original purchase no longer runs; instead it directly calls the game's own<br><code>PassBase::SuccessPurchasePassStep(stepIndex)</code> — equivalent to a real successful purchase,<br>completely bypassing Google Play while using the game's native unlock/save path.</p>
+<p>Details:</p>
+<ul><li>The parameter position of <code>stepIndex</code> is probed at runtime with <code>p_method_get_param()</code> (picking the first <code>Int32</code>), not hardcoded.</li><li>The code pointer of <code>SuccessPurchasePassStep</code> is resolved in <code>setup_pass_buy()</code> (compatible with both m0/m8 code-ptr layouts).</li><li>Counting throughout: <code>Pass purchase takeover: calls=N ok=M lastStep=X</code>.</li></ul>
 <hr>
-<h2>三、意外发现：游戏内置开发者作弊系统</h2>
-<p>元数据里有一整套 <code>DevilHunterIdle.Cheat.*</code> + <code>Supercent.Util.Cheat.*</code>：</p>
-<div class="table-wrap"><table><thead><tr><th>组件</th><th>说明</th></tr></thead><tbody><tr><td><code>Supercent.Util.Cheat.CheatManager&lt;T&gt;</code></td><td>作弊管理器（<code>get_IsCheatViewVisible</code> / <code>Init</code> / <code>LoadMetaData</code> / <code>Register</code>）</td></tr><tr><td><code>DevilHunterIdle.Cheat.Core.CheatLoader</code></td><td>作弊注册加载器（<code>ECheatRegisterPhase</code> 分阶段）</td></tr><tr><td><code>DevilHunterIdle.Cheat.CheatView</code></td><td>作弊面板 UI</td></tr><tr><td>37+ 个 <code>Cheat*Group</code></td><td>按功能分组的作弊项</td></tr></tbody></table></div>
-<p>与本项目直接相关的现成作弊：</p>
-<div class="table-wrap"><table><thead><tr><th>需求</th><th>游戏自带作弊</th></tr></thead><tbody><tr><td>经验倍率</td><td><code>CheatPlayerGroup::CheatPlayerExpRate(int)</code> (060092bc)</td></tr><tr><td>通行证内容解锁</td><td><code>CheatCommonPassGroup::ForceOpenPassContents(int)</code> (060091d8)</td></tr><tr><td>通行证内容链</td><td><code>CheatCommonPassGroup::OpenContentsChain(int)</code> (060091db)</td></tr><tr><td>战斗通行证等级</td><td><code>CheatCommonPassGroup::EnsureBattlePassUnlockPlayerLevel()</code> (060091dd)</td></tr><tr><td>广告</td><td><code>CheatAdsGroup::CheatDisableInterstial / CheatDisableVideoRV</code></td></tr><tr><td>无敌/加血</td><td><code>CheatPlayerGroup::CheatInvinsible / CheatPlayerHeal</code></td></tr><tr><td>速度</td><td><code>CheatUtilGroup::CheatChangeSpeed(int)</code></td></tr></tbody></table></div>
-<p>这条线比外部挂钩更「原生」，但需要先弄清作弊面板的开启门槛<br>（<code>CheatLoader</code> 注册阶段 / <code>IsCheatViewVisible</code> 判定）。作为后续可选路线记录，本次未采用。</p>
+<h2>3. Unexpected Find: The Game's Built-in Developer Cheat System</h2>
+<p>The metadata contains a whole set of <code>DevilHunterIdle.Cheat.*</code> + <code>Supercent.Util.Cheat.*</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Notes</th></tr></thead><tbody><tr><td><code>Supercent.Util.Cheat.CheatManager&lt;T&gt;</code></td><td>Cheat manager (<code>get_IsCheatViewVisible</code> / <code>Init</code> / <code>LoadMetaData</code> / <code>Register</code>)</td></tr><tr><td><code>DevilHunterIdle.Cheat.Core.CheatLoader</code></td><td>Cheat registration loader (phased via <code>ECheatRegisterPhase</code>)</td></tr><tr><td><code>DevilHunterIdle.Cheat.CheatView</code></td><td>Cheat panel UI</td></tr><tr><td>37+ <code>Cheat*Group</code>s</td><td>Cheat items grouped by function</td></tr></tbody></table></div>
+<p>Ready-made cheats directly relevant to this project:</p>
+<div class="table-wrap"><table><thead><tr><th>Need</th><th>Built-in cheat</th></tr></thead><tbody><tr><td>XP multiplier</td><td><code>CheatPlayerGroup::CheatPlayerExpRate(int)</code> (060092bc)</td></tr><tr><td>Unlock pass contents</td><td><code>CheatCommonPassGroup::ForceOpenPassContents(int)</code> (060091d8)</td></tr><tr><td>Pass content chain</td><td><code>CheatCommonPassGroup::OpenContentsChain(int)</code> (060091db)</td></tr><tr><td>Battle pass level</td><td><code>CheatCommonPassGroup::EnsureBattlePassUnlockPlayerLevel()</code> (060091dd)</td></tr><tr><td>Ads</td><td><code>CheatAdsGroup::CheatDisableInterstial / CheatDisableVideoRV</code></td></tr><tr><td>Invincibility/heal</td><td><code>CheatPlayerGroup::CheatInvinsible / CheatPlayerHeal</code></td></tr><tr><td>Speed</td><td><code>CheatUtilGroup::CheatChangeSpeed(int)</code></td></tr></tbody></table></div>
+<p>This route is more "native" than external hooking, but the cheat panel's entry threshold needs figuring out first<br>(the <code>CheatLoader</code> registration phases / the <code>IsCheatViewVisible</code> check). Recorded as a possible future route; not adopted this time.</p>
 <hr>
-<h2>四、复现 / 自检</h2>
-<figure class="code"><figcaption>text</figcaption><pre><code>bash mod/build.sh        <span class="c"># 编译 .so + dex（含上述改动）</span>
-bash tools/repack.sh     <span class="c"># 合并 ABI split + classes18.dex + libxpmod.so → zipalign → v1/v2/v3 签名</span>
+<h2>4. Reproduction / Self-Check</h2>
+<figure class="code"><figcaption>text</figcaption><pre><code>bash mod/build.sh        <span class="c"># compile .so + dex (including the changes above)</span>
+bash tools/repack.sh     <span class="c"># merge ABI split + classes18.dex + libxpmod.so → zipalign → v1/v2/v3 signing</span>
 sh out/verify_on_device.sh</code></pre></figure>
-<p>实机报告 <code>Download/xpmod_report.txt</code> 新增字段：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>   打怪经验x100: scaled=N last X -&gt; Y
+<p>New fields in the on-device report <code>Download/xpmod_report.txt</code>:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>   Monster XP x100: scaled=N last X -&gt; Y
      AddExp        calls=N (arg x0,64bit=<span class="n">0</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
      AddHunterExp  calls=N (arg x0,64bit=<span class="n">0</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
-   通行证购买接管: calls=N ok=M lastStep=S successFn=0x… stepArg=<span class="n">0</span></code></pre></figure>
+   Pass purchase takeover: calls=N ok=M lastStep=S successFn=0x… stepArg=<span class="n">0</span></code></pre></figure>
 <hr>
-<h2>五、实机验证结果（2026-09-14 14:25–14:29，真机 PTP-AN70 / Android 17）</h2>
-<p>MOD 安装后启动，自动战斗一段时间，从<br><code>/sdcard/Android/media/io.supercent.weaponrpg/xpmod_live.txt</code> 读到的实测数据：</p>
+<h2>5. On-Device Verification Results (2026-09-14 14:25–14:29, real device PTP-AN70 / Android 17)</h2>
+<p>After installing the MOD and letting auto-battle run for a while, the measured data read from<br><code>/sdcard/Android/media/io.supercent.weaponrpg/xpmod_live.txt</code>:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>== live == AddStackableItem: calls=<span class="n">66</span> scaled=<span class="n">66</span> (x100) (amtParam=<span class="n">1</span> is64=<span class="n">1</span> static=<span class="n">1</span>)
    TryPayStackableItem: calls=<span class="n">128</span> granted=<span class="n">131</span> | cargo: calls=<span class="n">3</span>
 patched=<span class="n">83</span>/<span class="n">96</span>  report_dropped=<span class="n">0</span> report_len=<span class="n">28555</span>
-   打怪经验x100: scaled=<span class="n">6</span> last <span class="n">2</span> -&gt; <span class="n">200</span>
+   Monster XP x100: scaled=<span class="n">6</span> last <span class="n">2</span> -&gt; <span class="n">200</span>
      AddExp        calls=<span class="n">6</span> (arg x0,64bit=<span class="n">1</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
      AddHunterExp  calls=<span class="n">0</span> (arg x0,64bit=<span class="n">1</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
-   通行证购买接管: calls=<span class="n">1</span> ok=<span class="n">1</span> lastStep=<span class="n">0</span> successFn=<span class="n">0x7b591d0ad0</span> stepArg=<span class="n">0</span>
-   feat8 installed=<span class="n">0</span>/<span class="n">11</span>  &lt;== 未全打
+   Pass purchase takeover: calls=<span class="n">1</span> ok=<span class="n">1</span> lastStep=<span class="n">0</span> successFn=<span class="n">0x7b591d0ad0</span> stepArg=<span class="n">0</span>
+   feat8 installed=<span class="n">0</span>/<span class="n">11</span>  &lt;== not fully applied
    feat9 installed=<span class="n">2</span>/<span class="n">2</span>
 resolved=<span class="n">96</span>/<span class="n">96</span></code></pre></figure>
-<h3>5.1 结论</h3>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>结论</th></tr></thead><tbody><tr><td>打怪经验 ×100</td><td>✓ <strong>生效</strong>。<code>AddExp</code> 被真实调用 6 次、全部放大（样例 <code>2 → 200</code>）</td></tr><tr><td>打怪经验走哪条</td><td>✓ <strong>实测是 <code>AddExp</code></strong>；<code>AddHunterExp</code> 调用次数 = <strong>0</strong>，本次玩法中未被使用</td></tr><tr><td>双挂钩是否安全</td><td>✓ 两条都 <code>ready=1</code> 且 <code>feat9 installed=2/2</code>，重入保护未触发异常</td></tr><tr><td>通行证购买接管</td><td>✓ <strong>生效</strong>。<code>calls=1 ok=1</code>，<code>successFn</code> 成功解析（<code>0x7b591d0ad0</code>），调用后<strong>无崩溃</strong>（无 <code>xpmod_crash.txt</code>）</td></tr><tr><td>元数据解析</td><td>✓ <code>resolved=96/96</code>，全程无 <code>[x]</code> 行</td></tr></tbody></table></div>
-<h3>5.2 关于 <code>feat8 installed=0/11</code></h3>
-<p><strong>不是 bug</strong> —— 报告头部的 <code>toggles = 0=1 … 7=1 8=0 9=1</code> 表明<br>「去升级」是自己被关掉的（用户面板操作），所以 11 个目标全部 <code>patch_off</code>。<br>11 个目标本身都 <code>resolved</code>，无解析失败。</p>
-<h3>5.3 顺带修掉的真 bug：加速滑杆拖了不生效</h3>
-<p>同一份报告里 <code>speed = x7.00</code> 但 <code>feat10 installed=0/2</code> —— 滑杆拖到 7 倍却没挂钩。</p>
-<p>根因：<code>nativeSetSpeed()</code> 只设了 <code>g_speed</code> 就调 <code>apply_feature(FEAT_SPEED)</code>，<br>而 <code>apply_feature()</code> 读的是 <code>g_feat[FEAT_SPEED]</code>；启动时 speed=1.0 →<br>Java 侧把它当成「不启用」→ <code>g_feat[10]</code> 一直是 0 → <code>apply_feature</code> 走 <code>patch_off</code> 分支。</p>
-<p>修复：在 <code>nativeSetSpeed()</code> 里同步 <code>g_feat[FEAT_SPEED] = (v != 1.0f)</code>。</p>
-<p>同时修掉状态串里的字面量 <code>\n</code>（写成 <code>\\n</code>，导致报告头部挤成一整行）。</p>
-<blockquote>上述两项修复在 <code>out/XP_Hero_25.3.0_mod.apk</code>（14:30 构建）中，<br>需要在关闭游戏后卸载重装才会生效；本次已验证的核心功能（打怪经验 / 通行证购买）<br>在 14:25 构建里就已生效。</blockquote>
+<h3>5.1 Conclusions</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Conclusion</th></tr></thead><tbody><tr><td>Monster XP ×100</td><td>✓ <strong>Works</strong>. <code>AddExp</code> was really called 6 times, all scaled (sample <code>2 → 200</code>)</td></tr><tr><td>Which path monster XP takes</td><td>✓ <strong>Measured: <code>AddExp</code></strong>; <code>AddHunterExp</code> call count = <strong>0</strong>, unused in this play mode</td></tr><tr><td>Is dual-hooking safe</td><td>✓ Both <code>ready=1</code> and <code>feat9 installed=2/2</code>; the reentrancy guard triggered no anomalies</td></tr><tr><td>Pass purchase takeover</td><td>✓ <strong>Works</strong>. <code>calls=1 ok=1</code>, <code>successFn</code> resolved successfully (<code>0x7b591d0ad0</code>), <strong>no crash</strong> after the call (no <code>xpmod_crash.txt</code>)</td></tr><tr><td>Metadata resolution</td><td>✓ <code>resolved=96/96</code>, no <code>[x]</code> lines throughout</td></tr></tbody></table></div>
+<h3>5.2 About <code>feat8 installed=0/11</code></h3>
+<p><strong>Not a bug</strong> — the <code>toggles = 0=1 … 7=1 8=0 9=1</code> at the top of the report shows<br>"no-update" was switched off by hand (panel operation by the user), so all 11 targets are <code>patch_off</code>.<br>All 11 targets themselves <code>resolved</code> fine, with no resolution failures.</p>
+<h3>5.3 A real bug fixed along the way: dragging the speed slider did nothing</h3>
+<p>In the same report, <code>speed = x7.00</code> but <code>feat10 installed=0/2</code> — the slider was dragged to 7× yet nothing was hooked.</p>
+<p>Root cause: <code>nativeSetSpeed()</code> only set <code>g_speed</code> and then called <code>apply_feature(FEAT_SPEED)</code>,<br>while <code>apply_feature()</code> reads <code>g_feat[FEAT_SPEED]</code>; at startup speed=1.0 →<br>the Java side treats that as "not enabled" → <code>g_feat[10]</code> stays 0 → <code>apply_feature</code> takes the <code>patch_off</code> branch.</p>
+<p>Fix: in <code>nativeSetSpeed()</code>, sync <code>g_feat[FEAT_SPEED] = (v != 1.0f)</code>.</p>
+<p>Also fixed the literal <code>\n</code> in the status string (written as <code>\\n</code>, which squeezed the report header into one long line).</p>
+<blockquote>The two fixes above are in <code>out/XP_Hero_25.3.0_mod.apk</code> (built 14:30);<br>the game must be closed and the app reinstalled for them to take effect. The core features verified this time (monster XP / pass purchases)<br>already worked in the 14:25 build.</blockquote>
 <hr>
-<h2>六、迁移到 XP Hero 26.0.0（versionCode 76）</h2>
-<blockquote>起因：之前一直拿 25.3.0（<code>XP Hero_25.3.0.apks</code>）在做；实际目标文件是<br><code>/storage/emulated/0/Crack/XP Hero_26.0.0.apks</code>（14:07 替换，25.3.0 已不在）。<br>下面记录 26.0.0 的完整迁移过程与踩到的坑。</blockquote>
-<h3>6.1 版本差异</h3>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>25.3.0</th><th>26.0.0</th></tr></thead><tbody><tr><td>versionCode / versionName</td><td>75 / 25.3.0</td><td><strong>76 / 26.0.0</strong></td></tr><tr><td>base.apk</td><td>223,085,282 B</td><td>226,694,749 B</td></tr><tr><td>split_config.arm64_v8a.apk</td><td>34,625,934 B</td><td>35,383,694 B</td></tr><tr><td>global-metadata.dat</td><td>17,489,932 B</td><td>18,263,796 B</td></tr><tr><td>libil2cpp.so</td><td>79,841,176 B</td><td>82,415,008 B</td></tr><tr><td>类型 / 方法</td><td>19473 / 134481</td><td>20250 / 139693</td></tr><tr><td>PairIP 所在 dex</td><td>classes2.dex</td><td>classes2.dex（仍是）</td></tr></tbody></table></div>
-<h3>6.2 挂钩表兼容性：<strong>100% 可原样复用</strong></h3>
-<p>mod 是在运行时用 il2cpp API 按「类名+方法名」解析挂钩点的，所以只要名字在就不受影响。</p>
-<p>逐个核对 96 个 TARGETS 条目：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>在 <span class="n">26.0</span>.<span class="n">0</span> 里缺失: <span class="n">0</span>
-flags/params 真正变化的: <span class="n">0</span>        ← 只有 token= 偏移，属版本间正常现象</code></pre></figure>
-<p><strong>结论：<code>xpmod.c</code> 的 TARGETS 表一行都不用改。</strong></p>
-<h3>6.3 必须重做的两处（版本相关）</h3>
-<p><strong>① PairIP 补丁（classes2.dex）</strong></p>
-<p>原来的 License 校验在 <code>com.pairip.application.Application.attachBaseContext</code>：</p>
+<h2>6. Migrating to XP Hero 26.0.0 (versionCode 76)</h2>
+<blockquote>Background: work had been done against 25.3.0 (<code>XP Hero_25.3.0.apks</code>) all along; the actual target file is<br><code>/storage/emulated/0/Crack/XP Hero_26.0.0.apks</code> (replaced at 14:07; 25.3.0 is gone).<br>Below is the full 26.0.0 migration process and the pitfalls hit along the way.</blockquote>
+<h3>6.1 Version differences</h3>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>25.3.0</th><th>26.0.0</th></tr></thead><tbody><tr><td>versionCode / versionName</td><td>75 / 25.3.0</td><td><strong>76 / 26.0.0</strong></td></tr><tr><td>base.apk</td><td>223,085,282 B</td><td>226,694,749 B</td></tr><tr><td>split_config.arm64_v8a.apk</td><td>34,625,934 B</td><td>35,383,694 B</td></tr><tr><td>global-metadata.dat</td><td>17,489,932 B</td><td>18,263,796 B</td></tr><tr><td>libil2cpp.so</td><td>79,841,176 B</td><td>82,415,008 B</td></tr><tr><td>Types / methods</td><td>19473 / 134481</td><td>20250 / 139693</td></tr><tr><td>dex containing PairIP</td><td>classes2.dex</td><td>classes2.dex (still)</td></tr></tbody></table></div>
+<h3>6.2 Hook-table compatibility: <strong>100% reusable as-is</strong></h3>
+<p>The mod resolves hook points at runtime by "class name + method name" via the il2cpp API, so as long as the names exist, it's unaffected.</p>
+<p>Checking all 96 TARGETS entries one by one:</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Missing in <span class="n">26.0</span>.<span class="n">0</span>: <span class="n">0</span>
+flags/params actually changed: <span class="n">0</span>        ← only token= offsets, normal between versions</code></pre></figure>
+<p><strong>Conclusion: not a single line of the TARGETS table in <code>xpmod.c</code> needs changing.</strong></p>
+<h3>6.3 The two things that must be redone (version-specific)</h3>
+<p><strong>① PairIP patch (classes2.dex)</strong></p>
+<p>The original license check sits in <code>com.pairip.application.Application.attachBaseContext</code>:</p>
 <figure class="code lang-smali"><figcaption>smali</figcaption><pre><code>invoke-static {p1}, Lcom/pairip/licensecheck/LicenseClient;-&gt;checkLicense(Landroid/content/Context;)V</code></pre></figure>
-<p>补丁把它整行替换为：</p>
+<p>The patch replaces that whole line with:</p>
 <figure class="code lang-smali"><figcaption>smali</figcaption><pre><code><span class="c"># [XPMOD] PairIP license/signature check removed, mod loader injected instead</span>
 invoke-static {p0}, Lcom/xpmod/ModEntry;-&gt;init(Landroid/app/Application;)V</code></pre></figure>
-<blockquote>工具：用 <code>nfbox/libs</code> 里的独立 <strong>smali / baksmali 2.5.2</strong>（入口是 <code>org.jf.*</code>，<br>不是 apktool 内嵌的 <code>com.android.tools.smali.*</code>，后者没有 main 方法）。<br>2.5.2 的 jar 也没有 Main-Class，必须用 <code>-cp</code> + 全限定类名调用。</blockquote>
-<p><strong>② AndroidManifest 两处改动</strong>（顺序不能反）</p>
-<figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="c"># 1) 剥掉「必须带 split」的强制属性 —— 否则单 APK 安装报</span>
+<blockquote>Tooling: the standalone <strong>smali / baksmali 2.5.2</strong> in <code>nfbox/libs</code> (entry point <code>org.jf.*</code>,<br>not apktool's embedded <code>com.android.tools.smali.*</code>, which has no main method).<br>The 2.5.2 jar also has no Main-Class, so it must be invoked with <code>-cp</code> + the fully qualified class name.</blockquote>
+<p><strong>② Two AndroidManifest changes</strong> (order must not be reversed)</p>
+<figure class="code lang-bash"><figcaption>bash</figcaption><pre><code><span class="c"># 1) Strip the "split required" forced attributes — otherwise a single-APK install reports</span>
 <span class="c">#    INSTALL_FAILED_MISSING_SPLIT: Missing split for io.supercent.weaponrpg</span>
-<span class="k">python3</span> tools/axml_strip_attrs.py &lt;原清单&gt; &lt;中间&gt; requiredSplitTypes splitTypes
-<span class="c"># 2) 注入悬浮面板权限</span>
-<span class="k">python3</span> tools/axml_add_perm.py    &lt;中间&gt; &lt;成品&gt; android.permission.SYSTEM_ALERT_WINDOW</code></pre></figure>
-<blockquote><code>requiredSplitTypes="base__abi"</code> 在两版里<strong>都存在</strong>。25.3.0 当时能装上，<br>正是因为旧流水线偷偷剥掉了它；这次迁移漏了这一步，才在第一次安装时暴露出来。</blockquote>
-<h3>6.4 26.0.0 实机验证结果（2026-09-14 14:41）</h3>
+<span class="k">python3</span> tools/axml_strip_attrs.py &lt;original manifest&gt; &lt;intermediate&gt; requiredSplitTypes splitTypes
+<span class="c"># 2) Inject the floating-panel permission</span>
+<span class="k">python3</span> tools/axml_add_perm.py    &lt;intermediate&gt; &lt;final&gt; android.permission.SYSTEM_ALERT_WINDOW</code></pre></figure>
+<blockquote><code>requiredSplitTypes="base__abi"</code> exists in <strong>both</strong> versions. 25.3.0 installed fine back then<br>precisely because the old pipeline quietly stripped it; this migration missed that step, which is why it surfaced on the first install.</blockquote>
+<h3>6.4 26.0.0 on-device verification (2026-09-14 14:41)</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>build    = <span class="n">3.9</span>-exp100-pass
 overlay  = granted
 libload  = ok
 
 == live == AddStackableItem: calls=<span class="n">62</span> scaled=<span class="n">62</span> (x100), last <span class="n">100</span> -&gt; <span class="n">10000</span>
 patched=<span class="n">83</span>/<span class="n">96</span>   report_dropped=<span class="n">0</span>
-   打怪经验x100: scaled=<span class="n">1</span> last <span class="n">14</span> -&gt; <span class="n">1400</span>
+   Monster XP x100: scaled=<span class="n">1</span> last <span class="n">14</span> -&gt; <span class="n">1400</span>
      AddExp        calls=<span class="n">1</span> (arg x0,64bit=<span class="n">1</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
      AddHunterExp  calls=<span class="n">0</span> (arg x0,64bit=<span class="n">1</span>,static=<span class="n">1</span>) ready=<span class="n">1</span>
-   通行证购买接管: successFn=<span class="n">0x7b5432a564</span> stepArg=<span class="n">0</span>
+   Pass purchase takeover: successFn=<span class="n">0x7b5432a564</span> stepArg=<span class="n">0</span>
 
-resolved=<span class="n">96</span>/<span class="n">96</span>          ← 零 [x]
-feat0..feat7 全部 installed 满额
-feat9 installed=<span class="n">2</span>/<span class="n">2</span>     ← 打怪经验
-无 xpmod_crash.txt</code></pre></figure>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>26.0.0 结论</th></tr></thead><tbody><tr><td>PairIP 绕过</td><td>✓ 应用正常启动（前台 UnityPlayerActivity，进程存活）</td></tr><tr><td>挂钩点解析</td><td>✓ <code>resolved=96/96</code>，无 <code>[x]</code></td></tr><tr><td>打怪百倍经验</td><td>✓ <strong>实测生效</strong>：<code>last 14 -&gt; 1400</code>（×100）</td></tr><tr><td>经验实际入口</td><td>✓ 仍是 <code>AddExp</code>（calls=1）；<code>AddHunterExp</code> calls=0</td></tr><tr><td>通行证购买接管</td><td>✓ armed，<code>successFn</code> 解析成功</td></tr><tr><td>材料 ×100</td><td>✓ <code>calls=62 scaled=62</code></td></tr></tbody></table></div>
-<h3>6.5 26.0.0 流水线</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>bash mod/build.sh            <span class="c"># .so + dex（与版本无关，通用）</span>
-python3 tools/package26.py   <span class="c"># 组装 26.0.0 包（splits26 + work26/dex_patched + 26 清单）</span>
-bash tools/repack26.sh       <span class="c"># zipalign + v1/v2/v3 签名 → out/XP_Hero_26.0.0_mod.apk</span></code></pre></figure>
+resolved=<span class="n">96</span>/<span class="n">96</span>          ← zero [x]
+feat0..feat7 all installed in full
+feat9 installed=<span class="n">2</span>/<span class="n">2</span>     ← monster XP
+No xpmod_crash.txt</code></pre></figure>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>26.0.0 conclusion</th></tr></thead><tbody><tr><td>PairIP bypass</td><td>✓ App starts normally (UnityPlayerActivity in foreground, process alive)</td></tr><tr><td>Hook-point resolution</td><td>✓ <code>resolved=96/96</code>, no <code>[x]</code></td></tr><tr><td>Monster XP ×100</td><td>✓ <strong>Verified working</strong>: <code>last 14 -&gt; 1400</code> (×100)</td></tr><tr><td>Actual XP entry point</td><td>✓ Still <code>AddExp</code> (calls=1); <code>AddHunterExp</code> calls=0</td></tr><tr><td>Pass purchase takeover</td><td>✓ armed, <code>successFn</code> resolved successfully</td></tr><tr><td>Materials ×100</td><td>✓ <code>calls=62 scaled=62</code></td></tr></tbody></table></div>
+<h3>6.5 26.0.0 pipeline</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>bash mod/build.sh            <span class="c"># .so + dex (version-independent, generic)</span>
+python3 tools/package26.py   <span class="c"># assemble the 26.0.0 package (splits26 + work26/dex_patched + 26 manifest)</span>
+bash tools/repack26.sh       <span class="c"># zipalign + v1/v2/v3 signing → out/XP_Hero_26.0.0_mod.apk</span></code></pre></figure>
 <hr>
-<h2>七、回归事故：地图资源不再触发下载（26.0.0）</h2>
-<h3>7.1 症状</h3>
-<p>用户登录账号读取存档后：</p>
-<ul><li>想去下面的地图，<strong>不触发「下载地图弹窗」</strong></li><li>该地图里 <strong>打怪没有经验</strong>、<strong>物品捡不起来</strong></li><li>原版正常</li></ul>
-<h3>7.2 审计结论：没有文件级误操作</h3>
-<p>对整个 APK 做了逐条目 CRC 审计（原版 base+split 合并视图 vs 我的 mod 包）：</p>
-<figure class="code"><figcaption>text</figcaption><pre><code>原版条目 <span class="n">11822</span>  →  mod 条目 <span class="n">11826</span>
+<h2>7. Regression Incident: Map Resources No Longer Trigger Downloads (26.0.0)</h2>
+<h3>7.1 Symptoms</h3>
+<p>After the user logged in and loaded their save:</p>
+<ul><li>Trying to enter the map below, <strong>no "download map" dialog appeared</strong></li><li>In that map, <strong>killing monsters gave no XP</strong> and <strong>items couldn't be picked up</strong></li><li>The original worked fine</li></ul>
+<h3>7.2 Audit conclusion: no file-level mishandling</h3>
+<p>A per-entry CRC audit of the whole APK (original base+split merged view vs my mod package):</p>
+<figure class="code"><figcaption>text</figcaption><pre><code>Original entries <span class="n">11822</span>  →  mod entries <span class="n">11826</span>
 
-内容被改变的 (<span class="n">2</span>)    AndroidManifest.xml     ← 意图内
-                    classes2.dex            ← 意图内（PairIP 补丁）
-新增的 (<span class="n">5</span>)          META-INF/MANIFEST.MF, XPMOD.RSA, XPMOD.SF
+Content changed (<span class="n">2</span>)    AndroidManifest.xml     ← intended
+                    classes2.dex            ← intended (PairIP patch)
+Added (<span class="n">5</span>)          META-INF/MANIFEST.MF, XPMOD.RSA, XPMOD.SF
                     classes18.dex, lib/arm64-v8a/libxpmod.so
-丢失的 (<span class="n">1</span>)          stamp-cert-sha256</code></pre></figure>
-<ul><li>11822 个条目里只有 2 个被改，<strong>没有夹带误伤</strong>（资源、assets、其他 dex 全部字节一致）。</li><li><code>stamp-cert-sha256</code> 在 <code>mod_unsigned.apk</code> 里是<strong>存在</strong>的，是 <strong><code>apksigner</code> 重签名时剥掉的</strong> （Google Play 源码戳与原签名绑定，重签必然失效）。这是所有重签包的固有现象， 25.3.0 那版同样如此，<strong>不是新引入的错误</strong>。</li></ul>
-<h3>7.3 根因：「去升级」篡改了全局版本比较（设计用力过猛）</h3>
-<p>游戏侧的下载门槛链：</p>
+Missing (<span class="n">1</span>)          stamp-cert-sha256</code></pre></figure>
+<ul><li>Only 2 of 11,822 entries were changed; <strong>no collateral damage</strong> (resources, assets, and other dex files are all byte-identical).</li><li><code>stamp-cert-sha256</code> <strong>exists</strong> in <code>mod_unsigned.apk</code>; it was <strong>stripped by <code>apksigner</code> during re-signing</strong> (the Google Play source stamp is bound to the original signature and inevitably invalid after re-signing). This is inherent to all re-signed packages, the 25.3.0 build included, and <strong>not a newly introduced error</strong>.</li></ul>
+<h3>7.3 Root cause: "no-update" tampered with the global version comparison (over-engineered design)</h3>
+<p>The download-gate chain on the game side:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>DevilHunterIdle.Chapter.ChapterBundleDownloadHelper::AreBundlesReady(int,int)
-DevilHunterIdle.Chapter.ChapterBundleDownloadHelper::TryEnsureBundlesReady(<span class="n">5</span> 参)
+DevilHunterIdle.Chapter.ChapterBundleDownloadHelper::TryEnsureBundlesReady(<span class="n">5</span> args)
   → UI.CommonUI.BundleDownloadView / DownloadMessageBoxView
-表字符串: CHAPTER_DOWNLOAD_MAIN_TITLE / DOWNLOAD_POPUP_TITLE / DownloadBundles
-内容版本: SaveData_Quest::LastCheckContentsVersion / OnFetchLastCheckContentsVersion
+Table strings: CHAPTER_DOWNLOAD_MAIN_TITLE / DOWNLOAD_POPUP_TITLE / DownloadBundles
+Content version: SaveData_Quest::LastCheckContentsVersion / OnFetchLastCheckContentsVersion
           KEY_LAST_CHECK_CONTENTS_VERSION</code></pre></figure>
-<p><strong>这些方法一个都不在 mod 的挂钩表里</strong> —— 所以不是「直接改坏了下载逻辑」，<br>而是<strong>间接污染</strong>：</p>
-<p><code>DevilHunterIdle.Common.AppVersionComparer</code> 是整个 <code>DevilHunterIdle</code> 里<strong>唯一</strong>的<br>版本比较工具类，共 7 个方法：</p>
+<p><strong>None of these methods are in the mod's hook table</strong> — so it wasn't "directly breaking the download logic",<br>but <strong>indirect contamination</strong>:</p>
+<p><code>DevilHunterIdle.Common.AppVersionComparer</code> is the <strong>only</strong> version-comparison<br>utility class in all of <code>DevilHunterIdle</code>, with 7 methods:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>Compare  IsEqual  IsNotEqual  IsGreater  IsLess  IsGreaterOrEqual  IsLessOrEqual</code></pre></figure>
-<p>旧版 feat8 只把其中 <strong>3 个</strong>改成恒定值：</p>
+<p>The old feat8 turned only <strong>3</strong> of them into constants:</p>
 <figure class="code lang-c"><figcaption>c</figcaption><pre><code>{ FEAT_NO_UPDATE, <span class="s">"...AppVersionComparer"</span>, <span class="s">"Compare"</span>,     A_FALSE, <span class="s">'i'</span> },  <span class="c">// → 0</span>
 { FEAT_NO_UPDATE, <span class="s">"...AppVersionComparer"</span>, <span class="s">"IsGreater"</span>,   A_FALSE, <span class="s">'b'</span> },  <span class="c">// → false</span>
 { FEAT_NO_UPDATE, <span class="s">"...AppVersionComparer"</span>, <span class="s">"IsNotEqual"</span>,  A_FALSE, <span class="s">'b'</span> },  <span class="c">// → false</span></code></pre></figure>
-<p>于是出现<strong>自相矛盾</strong>的判定：<code>IsGreater</code> 说「不大于」、<code>IsNotEqual</code> 说「不相等」，<br>而未改的 <code>IsLess</code> 仍按真实值返回「小于」。任何复用这个工具做<br>「服务端内容版本 vs 本地内容版本」判断的逻辑，都会得到错乱结果 →<br>不再判定「需要拉取新的章节资源」→ 弹窗不出现 → 进图后资源缺失<br>（怪物没经验、物品捡不起来）。</p>
-<p>时间线也吻合：<code>8=0</code>（关）时正常，用户打开去升级（<code>8=1</code>）后才出问题。</p>
-<h3>7.4 修复</h3>
-<p><strong>只压弹窗，不篡改版本比较</strong>：从 feat8 移除上面 3 个 <code>AppVersionComparer</code> 挂钩<br>（11 → 8 个），保留 7 个弹窗入口钩子 —— 它们已足以实现「去升级」的本意<br>（不让升级弹窗出现）：</p>
+<p>That produced <strong>self-contradictory</strong> verdicts: <code>IsGreater</code> says "not greater", <code>IsNotEqual</code> says "not equal",<br>while the untouched <code>IsLess</code> still returns "less" based on the real values. Any logic reusing this utility to judge<br>"server content version vs local content version" gets garbled results →<br>it no longer decides "new chapter resources need pulling" → the dialog never appears → resources are missing in-map<br>(monsters give no XP, items can't be picked up).</p>
+<p>The timeline also fits: normal with <code>8=0</code> (off); problems only after the user enabled no-update (<code>8=1</code>).</p>
+<h3>7.4 Fix</h3>
+<p><strong>Suppress only the dialog; don't tamper with version comparison</strong>: remove the 3 <code>AppVersionComparer</code> hooks above from feat8<br>(11 → 8), keeping the 7 dialog-entry hooks — they are enough to achieve the intent of "no-update"<br>(keeping the update dialog from appearing):</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>UpdateNotifyHelper::get_IsVisiblePopup / ShowPopup / TryLoadView
 AppUpdateNotifyManager::get_IsVisiblePopup / ShowPopup
 AppUpdateNotifyPopupView::Show / RefreshView</code></pre></figure>
-<p><code>InvasionManager::get_IsClientVersionMismatch → false</code> 暂留（仅影响入侵玩法，<br>用户未反馈该处问题），但已在注释中标记同类风险。</p>
-<blockquote>输出：<code>out/XP_Hero_26.0.0_mod.apk</code>（15:02 构建）</blockquote>
-<h3>7.5 用户实测确认</h3>
-<p>用户关闭「9. 去升级」后<strong>下面地图恢复正常</strong> → 根因确认：<br>就是那 3 个 <code>AppVersionComparer</code> 算改污染了内容版本判定。</p>
-<h3>7.6 修复版实机验证（15:11）</h3>
+<p><code>InvasionManager::get_IsClientVersionMismatch → false</code> stays for now (it only affects the invasion mode, and<br>the user hasn't reported problems there), but the same class of risk is marked in a comment.</p>
+<blockquote>Output: <code>out/XP_Hero_26.0.0_mod.apk</code> (built 15:02)</blockquote>
+<h3>7.5 User verification</h3>
+<p>After the user turned off "9. No-update", <strong>the map below returned to normal</strong> → root cause confirmed:<br>those 3 <code>AppVersionComparer</code> constant-returns contaminated the content-version check.</p>
+<h3>7.6 Fixed-build on-device verification (15:11)</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code>build    = <span class="n">3.9</span>-exp100-pass
 libload  = ok
 toggles  = <span class="n">0</span>=<span class="n">1</span> <span class="n">1</span>=<span class="n">1</span> <span class="n">2</span>=<span class="n">1</span> <span class="n">3</span>=<span class="n">1</span> <span class="n">4</span>=<span class="n">1</span> <span class="n">5</span>=<span class="n">1</span> <span class="n">6</span>=<span class="n">1</span> <span class="n">7</span>=<span class="n">1</span> <span class="n">8</span>=<span class="n">0</span> <span class="n">9</span>=<span class="n">1</span>
 
-resolved=<span class="n">93</span>/<span class="n">93</span>            ← <span class="n">96</span> - <span class="n">3</span>（移除的算改）
-AppVersionComparer 命中数 = <span class="n">0</span>   ← 已彻底移出挂钩表
-feat8 installed=<span class="n">0</span>/<span class="n">8</span>       ← 当前开关为关（沿用既有设置）
+resolved=<span class="n">93</span>/<span class="n">93</span>            ← <span class="n">96</span> - <span class="n">3</span> (the removed constant-returns)
+AppVersionComparer hits = <span class="n">0</span>   ← completely removed from the hook table
+feat8 installed=<span class="n">0</span>/<span class="n">8</span>       ← toggle currently off (carried-over setting)
 
-保留并已解析的 <span class="n">7</span> 个弹窗抑制钩子：
+The <span class="n">7</span> retained, resolved dialog-suppression hooks:
   UpdateNotifyHelper::get_IsVisiblePopup / ShowPopup / TryLoadView
   AppUpdateNotifyManager::get_IsVisiblePopup / ShowPopup
   AppUpdateNotifyPopupView::Show / RefreshView</code></pre></figure>
-<p><strong>待最终确认</strong>：把「9. 去升级」重新打开，再进一次下层地图 ——<br>应当<strong>既能保持无升级弹窗、地图也能正常下载</strong>。</p>
-<h3>7.7 修复最终确认（15:13，用户实测「可以了」）</h3>
-<figure class="code"><figcaption>text</figcaption><pre><code>toggles  = <span class="n">0</span>=<span class="n">1</span> <span class="n">1</span>=<span class="n">1</span> <span class="n">2</span>=<span class="n">1</span> <span class="n">3</span>=<span class="n">1</span> <span class="n">4</span>=<span class="n">1</span> <span class="n">5</span>=<span class="n">1</span> <span class="n">6</span>=<span class="n">1</span> <span class="n">7</span>=<span class="n">1</span> 【<span class="n">8</span>=<span class="n">1</span>】<span class="n">9</span>=<span class="n">1</span>   ← 去升级已重新打开
-feat8 installed=<span class="n">8</span>/<span class="n">8</span>        ← 收窄后的 <span class="n">8</span> 个弹窗抑制钩子全部生效
-feat9 installed=<span class="n">2</span>/<span class="n">2</span>        ← 打怪经验
+<p><strong>Final confirmation pending</strong>: turn "9. No-update" back on and enter the lower map once more —<br>it should <strong>both stay free of the update dialog and download the map normally</strong>.</p>
+<h3>7.7 Fix finally confirmed (15:13, user tested: "it works")</h3>
+<figure class="code"><figcaption>text</figcaption><pre><code>toggles  = <span class="n">0</span>=<span class="n">1</span> <span class="n">1</span>=<span class="n">1</span> <span class="n">2</span>=<span class="n">1</span> <span class="n">3</span>=<span class="n">1</span> <span class="n">4</span>=<span class="n">1</span> <span class="n">5</span>=<span class="n">1</span> <span class="n">6</span>=<span class="n">1</span> <span class="n">7</span>=<span class="n">1</span> [<span class="n">8</span>=<span class="n">1</span>] <span class="n">9</span>=<span class="n">1</span>   ← no-update turned back on
+feat8 installed=<span class="n">8</span>/<span class="n">8</span>        ← all <span class="n">8</span> narrowed dialog-suppression hooks in effect
+feat9 installed=<span class="n">2</span>/<span class="n">2</span>        ← monster XP
 resolved=<span class="n">93</span>/<span class="n">93</span>
-打怪经验x100: scaled=<span class="n">2</span>  last <span class="n">8500</span> -&gt; <span class="n">850000</span>    ← 实机 ×<span class="n">100</span> 已验证
-无 xpmod_crash.txt</code></pre></figure>
-<p><strong>结论：「去升级」现在既能抑制升级弹窗，又不再破坏章节地图资源下载。</strong><br>问题彻底闭环。</p>
+Monster XP x100: scaled=<span class="n">2</span>  last <span class="n">8500</span> -&gt; <span class="n">850000</span>    ← ×<span class="n">100</span> verified on device
+No xpmod_crash.txt</code></pre></figure>
+<p><strong>Conclusion: "no-update" now suppresses the update dialog without breaking chapter map resource downloads.</strong><br>The issue is fully closed out.</p>
     </article>
-    <div class="prev-next"><a class="pn-item" href="p-02-README.html?v=muimg3a0"><div class="pn-label">上一篇</div><div>WinZip Mac Edition 12 12.0.7282 授权机制分析与授权服务程序</div></a><a class="pn-item" href="p-06-红果短剧_去更新_完整解剖文档.html?v=muimg3a0"><div class="pn-label">下一篇</div><div>红果短剧（红果免费短剧 / 果短剧）去更新 —— 完整解剖文档（终版）</div></a></div>
-    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← 返回首页</a></p>
+    <div class="prev-next"><a class="pn-item" href="p-02-README.html?v=muimg3a0"><div class="pn-label">Previous</div><div>WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server</div></a><a class="pn-item" href="p-06-红果短剧_去更新_完整解剖文档.html?v=muimg3a0"><div class="pn-label">Next</div><div>Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)</div></a></div>
+    <p class="back-wrap"><a class="back" href="../?v=muimg3a0">← Back to Home</a></p>
     <section class="comments">
-      <div class="panel-head">评论</div>
+      <div class="panel-head">Comments</div>
       <div class="ut-box" id="ut-box"></div>
     </section>
   </div>
@@ -1346,31 +1346,31 @@ resolved=<span class="n">93</span>/<span class="n">93</span>
 <footer class="site-footer">
   <div class="cloud-rule"></div>
   <div class="foot-rule"></div>
-  <div class="copyright">© 2026 - <span id="year"></span> ZY驿站 · 保留所有权利</div>
+  <div class="copyright">© 2026 - <span id="year"></span> Nothing · All rights reserved</div>
   <div class="foot-stats">
-    <span>浏览量 <b id="busuanzi_value_site_pv">—</b></span>
-    <span>访客数 <b id="busuanzi_value_site_uv">—</b></span>
-    <span>本页阅读 <b id="busuanzi_value_page_pv">—</b></span>
-    <span>本站已运行 <b id="runtime" data-start="2026-09-22">—</b></span>
+    <span>Page views <b id="busuanzi_value_site_pv">—</b></span>
+    <span>Visitors <b id="busuanzi_value_site_uv">—</b></span>
+    <span>This page <b id="busuanzi_value_page_pv">—</b></span>
+    <span>Uptime <b id="runtime" data-start="2026-09-22">—</b></span>
   </div>
   <div class="foot-note">felixdsh2.eu.cc</div>
 </footer>
 <div class="search-modal" id="search-modal" hidden style="display:none">
   <div class="search-box">
-    <div class="search-head"><span>检 索</span> <a href="javascript:;" id="search-close">×</a></div>
-    <input id="search-input" type="search" placeholder="输入关键词，如 授权 / 补丁 / Android" autocomplete="off">
-    <div class="search-result" id="search-result"><p class="tip">输入关键词开始检索</p></div>
+    <div class="search-head"><span>Search</span> <a href="javascript:;" id="search-close">×</a></div>
+    <input id="search-input" type="search" placeholder="Enter keywords, e.g. licensing / patches / Android" autocomplete="off">
+    <div class="search-result" id="search-result"><p class="tip">Enter keywords to start searching</p></div>
   </div>
 </div>
-<button id="top" class="to-top" aria-label="回到顶部"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
-<script>/* app.js —— 墨雪 / 墨迹拖尾 / 侧栏 / 搜索 / 列表 / 统计 / 留言板（零依赖） */
-/* 特效开关（记忆在 localStorage，可在顶栏一键关闭） */
-/* 特效常开：墨雪与墨迹一直运行（不再提供开关） */
+<button id="top" class="to-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6.5 11.5L12 6l5.5 5.5"/></svg></button>
+<script> 
+ 
+ 
 window.__FX = { on: true, snowResume: null, dreamResume: null };
-/* 构建版本戳：与页面注入的 window.__VQ 一致，动态渲染出来的链接同样免缓存 */
+ 
 var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
-/* app.js —— 飘雪 / 指针流光 / 侧栏 / 搜索 / 列表渲染 / 统计 / 留言板（合并版，零依赖） */
-/* snow.js —— 飘雪氛围层（系统减少动态时自动关闭） */
+ 
+ 
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv = document.getElementById('snow-canvas');
@@ -1416,7 +1416,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (running) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
   });
 })();
-/* dream.js —— 全局指针流光拖尾 + 星尘（Canvas 2D，无依赖） */
+ 
 (function () {
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canvas = document.getElementById('dream-canvas');
@@ -1523,7 +1523,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     if (d > 40) { spawn(1, Math.random() * W, scrollY > 0 ? H * 0.85 : H * 0.2, 0.6); ensure(); }
   }, { passive: true });
 })();
-/* ui.js —— 侧栏 / 顶栏 / 打字机 / 搜索 / 文章列表 / 归档 / 计时 */
+ 
 (function () {
   var SVm = function (p) { return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var MG = {
@@ -1532,15 +1532,15 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     chars: SVm('<path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 4v16"/>')
   };
   var CAT_ART = {
-    '授权算法': ['#efe9dd','#e3dccd','授'], '补丁改造': ['#f1ece2','#e5ded0','补'],
-    '逆向分析': ['#eee9de','#e0d9ca','逆'], '技术笔记': ['#f2eee6','#e6e0d3','笔'],
-    '安全研究': ['#f0ebe1','#e4ddce','安']
+    'Licensing Algorithms': ['#efe9dd','#e3dccd','L'], 'Patch Mods': ['#f1ece2','#e5ded0','P'],
+    'Reverse Engineering': ['#eee9de','#e0d9ca','R'], 'Tech Notes': ['#f2eee6','#e6e0d3','T'],
+    'Security Research': ['#f0ebe1','#e4ddce','S'], 'Dev Environment': ['#eef0e6','#dfe3d2','D']
   };
-  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', '文']; }
+  function catArt(c) { return CAT_ART[c] || ['#f2eee6', '#e6e0d3', 'A']; }
   var depth = document.body.getAttribute('data-depth') === '1';
   var UP = depth ? '../' : './';
 
-  /* ---- 侧栏抽屉 ---- */
+   
   var side = document.getElementById('sidebar'), mask = document.getElementById('sidebar-mask');
   function toggleSide(on) {
     if (!side) return;
@@ -1558,7 +1558,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (location.hash === '#search') setTimeout(function () { openSearch(); }, 120);
   if (innerWidth >= 1180) { try { if (localStorage.getItem('side') === '1') document.body.classList.add('fixed-side'); } catch (e) {} }
 
-  /* ---- 顶栏滚动变实心 ---- */
+   
   var header = document.getElementById('site-header');
   var onScroll = function () {
     if (header) header.classList.toggle('solid', scrollY > 60);
@@ -1572,18 +1572,18 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   var topBtn = document.getElementById('top');
   if (topBtn) topBtn.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* ---- 主题 ---- */
+   
   var root = document.documentElement, tb = document.getElementById('theme-btn');
   var cur = localStorage.getItem('theme');
   if (cur) root.dataset.theme = cur;
-  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '纸' : '墨'; };
+  var paint = function () { if (tb) tb.textContent = root.dataset.theme === 'dark' ? '☀' : '☾'; };
   paint();
   if (tb) tb.addEventListener('click', function () {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', root.dataset.theme); paint();
   });
 
-  /* ---- 打字机 ---- */
+   
   var typed = document.getElementById('typed');
   if (typed) {
     var lines = (typed.getAttribute('data-lines') || '').split('|').filter(Boolean);
@@ -1598,11 +1598,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     })();
   }
 
-  /* ---- 数据：文章清单 ---- */
+   
   var posts = window.__POSTS || [];
   function loadPosts(cb) { cb(posts); }
 
-  /* ---- 首页列表 + 分类筛选 ---- */
+   
   var list = document.getElementById('post-list');
   if (list) {
     var strip = document.getElementById('cat-strip');
@@ -1613,7 +1613,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       var cats = {};
       all.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; });
       if (strip) {
-        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">全部 <b>' + all.length + '</b></button>';
+        var html = '<button class="cat-pill' + (!fCat && !fTag ? ' on' : '') + '" data-cat="">All <b>' + all.length + '</b></button>';
         Object.keys(cats).forEach(function (c) {
           html += '<button class="cat-pill' + (fCat === c ? ' on' : '') + '" data-cat="' + c + '">' + c + ' <b>' + cats[c] + '</b></button>';
         });
@@ -1632,8 +1632,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var bar = document.createElement('div');
         bar.className = 'filter-bar';
         bar.id = 'filter-bar';
-        bar.innerHTML = '当前筛选：<b>' + (fCat ? '分类 · ' + fCat : '标签 · #' + fTag) + '</b>' +
-          '　<a href="' + UP + 'index.html' + VQ + '">清除 ×</a>';
+        bar.innerHTML = 'Current filter: <b>' + (fCat ? 'Category · ' + fCat : 'Tag · #' + fTag) + '</b>' +
+          '　<a href="' + UP + 'index.html' + VQ + '">Clear ×</a>';
         strip.parentNode.insertBefore(bar, strip);
       }
       render(fCat, fTag);
@@ -1646,7 +1646,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
         var filtered = !!(cat || tag);
         if (!arr.length) {
           list.innerHTML = '';
-          if (empty) { empty.hidden = false; empty.textContent = filtered ? '这个筛选下还没有文章' : '没有找到匹配的文章'; }
+          if (empty) { empty.hidden = false; empty.textContent = filtered ? 'No posts under this filter yet' : 'No matching posts found'; }
           return;
         }
         if (empty) empty.hidden = true;
@@ -1657,8 +1657,8 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
             '<span class="cat-badge">' + p.category + '</span></a>' +
             '<div class="card-body"><h2><a href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></h2>' +
             '<p class="excerpt">' + p.desc + '</p>' +
-            '<div class="card-meta"><span class="author">ZY</span>' +
-            '<span>' + MG.date + p.date + '</span><span>' + MG.time + '约 ' + p.readMins + ' 分钟</span><span>' + MG.chars + p.chars + ' 字</span></div>' +
+            '<div class="card-meta"><span class="author">Alex</span>' +
+            '<span>' + MG.date + p.date + '</span><span>' + MG.time + p.readMins + ' min read</span><span>' + MG.chars + p.chars + ' chars</span></div>' +
             '<div class="card-tags">' + (p.tags || []).map(function (t, k) {
               return '<a class="tag-pill' + (k % 2 ? ' alt' : '') + '" href="' + UP + 'index.html?tag=' + encodeURIComponent(t) + VQA + '">#' + t + '</a>';
             }).join('') + '</div></div></article>';
@@ -1667,27 +1667,27 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 归档时间轴 ---- */
+   
   var tl = document.getElementById('timeline');
   if (tl) {
     loadPosts(function (all) {
       var c = document.getElementById('archive-count');
-      if (c) c.textContent = '共 ' + all.length + ' 篇文章';
+      if (c) c.textContent = all.length + ' posts in total';
       var byYear = {};
       all.forEach(function (p) { (byYear[p.date.slice(0, 4)] = byYear[p.date.slice(0, 4)] || []).push(p); });
       var out = '';
       Object.keys(byYear).sort().reverse().forEach(function (y) {
-        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' 年 <span class="tip" style="font-size:13px">（' + byYear[y].length + ' 篇）</span></h2>';
+        out += '<h2 style="margin:26px 0 6px;font-size:20px">' + y + ' <span class="tip" style="font-size:13px">(' + byYear[y].length + ' posts)</span></h2>';
         byYear[y].forEach(function (p) {
           out += '<div class="tl-item"><div class="tl-date">' + p.date + ' · ' + p.category + '</div>' +
             '<a class="tl-title" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '">' + p.title + '</a></div>';
         });
       });
-      tl.innerHTML = out || '<p class="tip center">还没有文章</p>';
+      tl.innerHTML = out || '<p class="tip center">No posts yet</p>';
     });
   }
 
-  /* ---- 标签墙 / 分类墙 ---- */
+   
   var tagWall = document.getElementById('tag-wall'), catWall = document.getElementById('cat-wall');
   if (tagWall || catWall) {
     loadPosts(function (all) {
@@ -1709,7 +1709,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     });
   }
 
-  /* ---- 搜索弹窗（显式 style 控制，避免 hidden 失效导致遮挡）---- */
+   
   var modal = document.getElementById('search-modal'), input = document.getElementById('search-input'),
       result = document.getElementById('search-result');
   function toggleSearch(on) {
@@ -1720,7 +1720,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     document.body.classList.toggle('modal-open', show);
     if (show) {
       if (input) { input.value = ''; setTimeout(function () { input.focus(); }, 30); }
-      if (result) result.innerHTML = '<p class="tip">输入关键词开始检索</p>';
+      if (result) result.innerHTML = '<p class="tip">Enter keywords to start searching</p>';
       if (history.replaceState) history.replaceState(null, '', location.pathname + '#search');
     } else if (location.hash === '#search' && history.replaceState) {
       history.replaceState(null, '', location.pathname + location.search);
@@ -1735,11 +1735,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
   if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
   if (result) result.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a.sr-item') : null;
-    if (a) closeSearch();            // 允许默认跳转，仅关闭弹窗
+    if (a) closeSearch();
   });
   if (input) input.addEventListener('input', function () {
     var kw = input.value.trim().toLowerCase();
-    if (!kw) { result.innerHTML = '<p class="tip">输入关键词检索全部文章…</p>'; return; }
+    if (!kw) { result.innerHTML = '<p class="tip">Enter keywords to search all posts…</p>'; return; }
     loadPosts(function (all) {
       var hit = all.filter(function (p) {
         return (p.title + p.desc + (p.tags || []).join(' ') + p.category).toLowerCase().indexOf(kw) > -1;
@@ -1747,29 +1747,29 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       result.innerHTML = hit.length ? hit.map(function (p) {
         return '<a class="sr-item" href="' + UP + 'posts/' + p.slug + '.html' + VQ + '"><div class="sr-t">' + p.title +
           '</div><div class="sr-d">' + p.date + ' · ' + p.category + ' · ' + p.desc + '</div></a>';
-      }).join('') : '<p class="tip">没有匹配的文章</p>';
+      }).join('') : '<p class="tip">No matching posts</p>';
     });
   });
 
-  /* ---- 页脚运行时间 ---- */
+   
   var rt = document.getElementById('runtime');
   if (rt) {
     var start = new Date(rt.getAttribute('data-start') + 'T00:00:00');
     (function up() {
       var d = Date.now() - start.getTime();
       var day = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1000);
-      rt.textContent = day + ' 天 ' + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+      rt.textContent = day + 'd ' + h + 'h ' + m + 'm ' + s + 's';
       setTimeout(up, 1000);
     })();
   }
 })();
-/* main.js —— 访问统计 / 留言板 / year / 进度条兜底 */
+ 
 (function () {
   var y = document.getElementById('year'), y2 = document.getElementById('year2');
   if (y) y.textContent = new Date().getFullYear();
   if (y2) y2.textContent = new Date().getFullYear();
 
-  /* ---- 浏览量 / 访客数 / 本页阅读（不蒜子 2.4，写入 busuanzi_value_* 元素）---- */
+   
   (function () {
     var IDS = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
     var slot = document.getElementById('busuanzi_value_site_pv');
@@ -1777,10 +1777,10 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    document.head.appendChild(s);   /* 由脚本直接写入上面三个元素；不可用时保持 — */
+    document.head.appendChild(s);    
   })();
 
-  /* ---- 在线留言 ---- */
+   
   var ut = document.getElementById('ut-box');
   if (ut) {
     var sc = document.createElement('script');
@@ -1795,7 +1795,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     setTimeout(function () { if (!ut.querySelector('iframe')) { var f = document.getElementById('ut-fallback'); if (f) f.hidden = false; } }, 7000);
   }
 
-  /* ---- 留言板（本地）---- */
+   
   var form = document.getElementById('msg-form');
   if (form) {
     var KEY = 'felix_msgs';
@@ -1807,11 +1807,11 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
       wrap.innerHTML = list.length ? list.map(function (m) {
         return '<div class="msg-item"><span class="who">' + m.who + '</span><span class="when">' + m.when +
           '</span><p style="margin:6px 0 0">' + m.text.replace(/</g, '&lt;') + '</p></div>';
-      }).join('') : '<p class="tip center">还没有留言，来做第一个吧</p>';
+      }).join('') : '<p class="tip center">No messages yet — be the first to leave one</p>';
     }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var who = (document.getElementById('msg-who').value || '').trim() || '匿名同学';
+      var who = (document.getElementById('msg-who').value || '').trim() || 'Anonymous';
       var text = (document.getElementById('msg-text').value || '').trim();
       if (!text) return;
       var list = read();
@@ -1823,7 +1823,7 @@ var VQ = (window.__VQ || ''), VQA = VQ.replace('?', '&');
     paint();
   }
 
-  /* ---- 首页 banner 底部"回到顶部"图标 ---- */
+   
   var bt = document.getElementById('banner-top');
   if (bt) bt.addEventListener('click', function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
 })();</script>
