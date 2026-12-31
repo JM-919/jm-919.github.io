@@ -243,13 +243,9 @@ const navLinks = [
      line instead of letting it overflow the viewport. Harmless on
      wider phones where everything already fits on one row. */
     .nav {
-      flex-wrap: wrap;
-      row-gap: 0.5rem;
-    }
-
-    .nav-tools {
-      flex-basis: 100%;
-      justify-content: flex-end;
+      flex-wrap: nowrap;
+      padding: 0.65rem 1rem;
+      gap: 0.5rem;
     }
   }
 </style>
