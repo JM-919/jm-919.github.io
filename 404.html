@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Nothing</title>
+<meta name="description" content="Page not found.">
+<meta name="theme-color" content="#0A0B08">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20fill=%22%23090A07%22/%3E%3Ctext%20x=%2232%22%20y=%2244%22%20font-family=%22monospace%22%20font-size=%2236%22%20font-weight=%22700%22%20text-anchor=%22middle%22%20fill=%22%23D7F651%22%3EN%3C/text%3E%3C/svg%3E">
+<style>
+body{margin:0;background:#090A07;color:#C4C8B2;font:15px/1.9 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+main{max-width:560px;width:100%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#D7F651;margin-right:10px}
+h1{color:#E8EBDC;font-size:clamp(44px,9vw,68px);margin:18px 0 6px;letter-spacing:-.02em;
+font-family:-apple-system,system-ui,sans-serif;font-weight:800}
+h1::after{content:"_";color:#D7F651}
+p{color:#8F947C;margin:0 0 28px}
+.prompt{color:#D7F651}
+a{color:#D7F651;text-decoration:none;border:1px solid #39402C;border-radius:3px;padding:9px 18px;
+display:inline-block;margin-right:10px;font-size:13px;letter-spacing:.08em}
+a:hover{border-color:#D7F651}
+.dim{color:#62674F;font-size:12px;margin-top:36px}
+</style>
+</head>
+<body>
+<main>
+  <div><span class="dot"></span>Nothing ~/</div>
+  <h1>404</h1>
+  <p><span class="prompt">nothing@felixdsh2:~$</span> cat <span id="path">this-page</span><br>
+  cat: no such file or directory — nothing here. Literally.</p>
+  <a href="/">HOME</a><a href="/archive.html">ARCHIVE</a>
+  <div class="dim">STATUS ● ONLINE · felixdsh2.eu.cc</div>
+</main>
+<script>document.getElementById('path').textContent=decodeURIComponent(location.pathname);</script>
+</body>
+</html>

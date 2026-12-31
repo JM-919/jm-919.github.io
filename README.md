@@ -187,7 +187,7 @@ normalized to monochrome ✓/✗/! at build time).
 | Where | What to use |
 |---|---|
 | Browser title / top-bar brand / sidebar and about-page heading | **Nothing** (seal A before the top-bar name) |
-| Card author / "by Alex" on post pages / home footer copyright | **Alex** |
+| Card author / byline / footer copyright | **nothing** |
 | Seal (top-bar mini seal / banner large seal / favicon) | **A** |
 | Domain / GitHub / email | felixdsh2.eu.cc · JM-919 · xyxf13@gmail.com |
 

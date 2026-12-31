@@ -57,7 +57,7 @@
   });
   var sideFoot = document.querySelector(".sidebar-foot");
   if (sideFoot) sideFoot.appendChild(el("div", "term-side-status",
-    "STATUS <b>● ONLINE</b><br>POSTS 10 · CHARS 220,000"));
+    "STATUS <b>● ONLINE</b><br>POSTS 10 · WORDS 50,638"));
   document.querySelectorAll(".term-nav a").forEach(function (a) {
     var file = (a.getAttribute("href") || "").split("/").pop();
     if (file === here || (inPosts && file === "ARCHIVE.html")) a.classList.add("on");
@@ -78,21 +78,21 @@
       ["0x0000", "push", "rbp ; Nothing"],
       ["0x0004", "mov", "rdi, [posts] ; 10 entries"],
       ["0x000B", "call", "analyze_license"],
-      ["0x0010", "cmp", "eax, 0x220000 ; chars"],
+      ["0x0010", "cmp", "eax, 50638 ; words"],
       ["0x0016", "je", "publish"],
       ["0x001C", "xor", "eax, eax ; keep digging"],
       ["0x0021", "jmp", "0x000B"]
     ];
     var panel = el("div", "term-panel");
     panel.innerHTML =
-      '<div class="term-panel-head"><b>binary.view</b><span>alex_blog.bin · x86_64</span></div>' +
+      '<div class="term-panel-head"><b>binary.view</b><span>nothing.bin · x86_64</span></div>' +
       '<div class="term-panel-body">' +
       rows.map(function (r) {
         return '<div class="row"><span class="addr">' + r[0] + '</span>' +
           '<span class="op">' + r[1] + '</span><span class="arg">' + esc(r[2]) + "</span></div>";
       }).join("") + "</div>" +
       '<div class="term-panel-foot"><span>POSTS <b data-stat="posts">10</b></span>' +
-      '<span>CHARS <b data-stat="chars">220,000</b></span>' +
+      '<span>WORDS <b data-stat="words">50,638</b></span>' +
       '<span>STATUS <b>ONLINE</b></span></div>';
     bannerInner.appendChild(panel);
     var lineEls = panel.querySelectorAll(".row"), cur = 0;
@@ -140,7 +140,7 @@
   if (postHeader) {
     var file = decodeURIComponent(location.pathname.split("/").pop() || "");
     postHeader.insertBefore(
-      el("p", "term-file", "alex@felixdsh2:~/posts$ cat <b>" + esc(file) + "</b>"),
+      el("p", "term-file", "nothing@felixdsh2:~/posts$ cat <b>" + esc(file) + "</b>"),
       postHeader.firstChild);
   }
 
@@ -162,9 +162,9 @@
   // refresh hero stats from real data when available
   if (isIndex) loadPosts().then(function (ps) {
     if (!ps.length) return;
-    var total = ps.reduce(function (a, p) { return a + (p.chars || 0); }, 0);
+    var total = ps.reduce(function (a, p) { return a + (p.words || 0); }, 0);
     var a = document.querySelector('[data-stat="posts"]');
-    var b = document.querySelector('[data-stat="chars"]');
+    var b = document.querySelector('[data-stat="words"]');
     if (a) a.textContent = ps.length;
     if (b && total) b.textContent = total.toLocaleString("en-US");
   });
@@ -176,9 +176,9 @@
     '</span><span>// TERMINAL</span><span class="rule"></span>' +
     '<span class="hint">type `help`</span></div>' +
     '<div class="term-shell">' +
-    '<div class="term-shell-head"><b>alex@felixdsh2: ~</b><span>bash · utf-8</span></div>' +
+    '<div class="term-shell-head"><b>nothing@felixdsh2: ~</b><span>bash · utf-8</span></div>' +
     '<div class="term-shell-out" aria-live="polite"></div>' +
-    '<form class="term-shell-form"><span class="prompt">alex@felixdsh2:~$</span>' +
+    '<form class="term-shell-form"><span class="prompt">nothing@felixdsh2:~$</span>' +
     '<input class="term-shell-input" type="text" autocomplete="off" ' +
     'autocapitalize="off" spellcheck="false" aria-label="terminal input"></form>' +
     '<div class="term-shell-pills">' +
@@ -230,7 +230,7 @@
     } else if (cmd === "clear") {
       out.innerHTML = "";
     } else if (cmd === "whoami") {
-      print("alex — Code · Reverse Engineering · Always on the road");
+      print("nothing — Code · Reverse Engineering · Always on the road");
     } else if (cmd === "date") {
       print(esc(new Date().toString()));
     } else if (cmd === "about") {
@@ -265,7 +265,7 @@
         } else {
           print('<span class="lime">[' + hit.n + "] " + esc(p.title) + "</span>\n" +
             '<span class="dim">' + esc(p.date || "") + " · " + esc(p.category || "") +
-            " · " + (p.chars ? p.chars.toLocaleString("en-US") + " chars" : "") +
+            " · " + (p.words ? p.words.toLocaleString("en-US") + " words" : "") +
             (p.readMins ? " · " + p.readMins + " min read" : "") + "</span>\n" +
             esc(p.desc || "") + "\n" +
             '<span class="dim">tags:</span> ' + esc((p.tags || []).join(" / ")) + "\n" +
@@ -278,7 +278,7 @@
     }
   }
 
-  print('<span class="dim">Alex\'s Blog terminal — type</span> <span class="lime">help</span> ' +
+  print('<span class="dim">nothing terminal — type</span> <span class="lime">help</span> ' +
     '<span class="dim">for commands,</span> <span class="lime">ls</span> <span class="dim">to list posts.</span>');
   form.addEventListener("submit", function (e) {
     e.preventDefault();
