@@ -1,0 +1,24 @@
+# Nothing - personal notes, not indexed
+User-agent: *
+Disallow: /
+
+User-agent: Googlebot
+Disallow: /
+User-agent: Bingbot
+Disallow: /
+User-agent: Baiduspider
+Disallow: /
+User-agent: YandexBot
+Disallow: /
+User-agent: Sogou web spider
+Disallow: /
+User-agent: 360Spider
+Disallow: /
+User-agent: Bytespider
+Disallow: /
+User-agent: PetalBot
+Disallow: /
+User-agent: DuckDuckBot
+Disallow: /
+User-agent: Applebot
+Disallow: /

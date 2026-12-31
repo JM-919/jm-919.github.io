@@ -1,0 +1,9 @@
+---
+import { fmtDate, postUrl } from '../lib/posts';
+const { post, index, prefix = '' } = Astro.props; const p = post.data;
+---
+<article class="work-card reveal" data-cat={p.category} data-tags={p.tags.join(' ')} data-title={p.title.toLowerCase()}>
+<a class="work-main" href={postUrl(p.slug, prefix)}><div class="work-eyebrow"><span>{String(index+1).padStart(2,'0')} / {p.category.toUpperCase()}</span><span>{fmtDate(p.date)}</span></div>
+<h3>{p.title}</h3><p>{p.desc}</p>
+<div class="work-meta"><span>{p.words.toLocaleString()} words</span><span>{p.readMins} min read</span><span class="read">READ POST ↗</span></div></a>
+<div class="work-tags">{p.tags.map((t:string) => <a href={`${prefix}index.html?tag=${t}`}>#{t}</a>)}</div></article>

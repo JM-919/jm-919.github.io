@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
+const posts = await getPosts();
+const total = posts.reduce((a,p)=>a+p.data.words,0);
+---
+<Base title="About · Nothing" desc="About — Nothing" path="about.html" active="ABOUT">
+<main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · ABOUT</div>
+<h1 class="reveal">ABOUT<span class="cursor-blink">_</span></h1></div></section>
+<section class="section"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">01</span><h2>ABOUT</h2><span class="sec-note"></span></div>
+<div class="about-grid reveal"><div class="about-text">
+<p class="lead">I'm <b>nothing</b> — Code · Reverse Engineering · Always on the road.</p>
+<p>Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering. Ten long-form lab notebooks, {total.toLocaleString()} words, hashes and offsets included.</p>
+<p><span class="prompt">nothing@felixdsh2:~$</span> whoami → nothing</p></div>
+<div class="toolchain"><div class="panel-head"><span>PRIMARY TOOLCHAIN</span></div>
+<div class="tc-row"><span>DESKTOP</span><p>IDA Pro · Ghidra · x64dbg · WinDbg</p></div>
+<div class="tc-row"><span>MOBILE</span><p>JADX · Frida · Smali · APKTool</p></div>
+<div class="tc-row"><span>CRYPTO</span><p>RSA · ECDSA · AES-GCM · Keystore</p></div>
+<div class="tc-row"><span>ENGINEERING</span><p>Python · C/C++ · WSL2</p></div></div></div>
+</div></section></main></Base>
