@@ -5,7 +5,6 @@ const posts = await getPosts();
 ---
 <Base title="Archive · Nothing" desc="Archive — Nothing" path="archive.html" active="ARCHIVE">
 <main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · ARCHIVE</div>
-<h1 class="reveal">ARCHIVE<span class="cursor-blink">_</span></h1></div></section>
-<section class="section"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">01</span><h2>ARCHIVE</h2><span class="sec-note"></span></div>
-<div class="rows">{posts.map(p=><a class="row reveal" href={postUrl(p.data.slug)}><span class="row-date">{fmtDate(p.data.date)}</span><span class="row-title">{p.data.title}</span><span class="row-cat">{p.data.category}</span><span class="row-words">{p.data.words.toLocaleString()}w</span></a>)}</div>
+<h1 class="reveal">ARCHIVE<span class="cursor-blink">_</span></h1><p class="page-sub reveal">Ten lab notebooks, newest first — every hash and offset kept.</p></div></section>
+<section class="section"><div class="wrap"><div class="rows">{posts.map(p=><a class="row reveal" href={postUrl(p.data.slug)}><span class="row-date">{fmtDate(p.data.date)}</span><span class="row-title">{p.data.title}</span><span class="row-cat">{p.data.category}</span><span class="row-words">{p.data.words.toLocaleString()}w</span></a>)}</div>
 </div></section></main></Base>

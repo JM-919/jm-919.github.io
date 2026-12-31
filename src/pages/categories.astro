@@ -6,8 +6,7 @@ const cats = [...posts.reduce((m,p)=>m.set(p.data.category,(m.get(p.data.categor
 ---
 <Base title="Categories · Nothing" desc="Categories — Nothing" path="categories.html" active="POSTS">
 <main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · CATEGORIES</div>
-<h1 class="reveal">CATEGORIES<span class="cursor-blink">_</span></h1></div></section>
-<section class="section"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">01</span><h2>CATEGORIES</h2><span class="sec-note"></span></div>
-{cats.map(([c,n])=><div class="group reveal"><div class="group-head"><h3>{c}</h3><span>{n} posts</span><a href={`index.html?cat=${c}`}>filter on home →</a></div>
+<h1 class="reveal">CATEGORIES<span class="cursor-blink">_</span></h1><p class="page-sub reveal">Five shelves. Pick one, or filter the full list on the home page.</p></div></section>
+<section class="section"><div class="wrap">{cats.map(([c,n])=><div class="group reveal"><div class="group-head"><h3>{c}</h3><span>{n} posts</span><a href={`index.html?cat=${c}`}>filter on home →</a></div>
 {posts.filter(p=>p.data.category===c).map(p=><a class="row" href={postUrl(p.data.slug)}><span class="row-date">{fmtDate(p.data.date)}</span><span class="row-title">{p.data.title}</span><span class="row-words">{p.data.words.toLocaleString()}w</span></a>)}</div>)}
 </div></section></main></Base>
