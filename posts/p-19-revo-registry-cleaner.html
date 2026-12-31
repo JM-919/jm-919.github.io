@@ -1,0 +1,807 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path · Nothing</title><meta name="description" content="Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-19-revo-registry-cleaner.html</p><span class="cat">Licensing Algorithms</span><h1>Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path</h1><p class="meta">nothing · 2026-12-31 · 3,434 words · 17 min read · #Revo Registry Cleaner #.NET #AES #Serial Algorithm</p><div class="prose"><p>This post merges eight unique source documents from <code>re/Revo Registry Cleaner Portable/</code>: the five reports under <code>软件目录/文档/</code> (<code>01_注册算法逆向报告.md</code> through <code>05_字节级确认报告.md</code>), plus <code>re_keygen/README.md</code>, <code>re_keygen/AIDE版/README.md</code>, and <code>re_keygen/Cpp版/README.md</code>. The <code>re_evidence/</code> copies of the five reports are byte-identical duplicates and are included only once, as are the AIDE/C++ READMEs duplicated under <code>软件目录/注册机源码/</code>. The documents were written at different stages of the analysis, so later sections (especially Parts 4 and 5) explicitly correct earlier ones; all stages are preserved in order so the reasoning — including the mistakes — stays traceable.</p>
+<hr>
+<h2 id="part-1-static-reverse-engineering-of-the-registration-algorithm">Part 1. Static reverse engineering of the registration algorithm</h2>
+<h3 id="target-and-scope">Target and scope</h3>
+<ul>
+<li>Sample: <code>x86/Revo Registry Cleaner.dll</code> (.NET 8 WPF, SHA256 <code>f8387156...</code>), corresponding to the 32-bit launcher; <code>x64/Revo Registry Cleaner.dll</code> is the 64-bit build of the same version (SHA256 <code>d47120ec...</code>).</li>
+<li>Source of conclusions: static IL decompilation (dnfile + dncil); the target program was not executed.</li>
+</ul>
+<h3 id="the-real-main-program">The real main program</h3>
+<p><code>Revo Registry Cleaner.exe</code> in the root directory is only a Portable Launcher: it contains no registration logic. The registration logic lives in <code>x86/Revo Registry Cleaner.dll</code> / <code>x64/Revo Registry Cleaner.dll</code>.</p>
+<h3 id="key-functions">Key functions</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right">RVA (x86)</th>
+<th style="text-align: right">RVA (x64)</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utils.SNSumC</td>
+<td style="text-align: right">0x19024</td>
+<td style="text-align: right">0x1901c</td>
+<td>Local serial-number checksum</td>
+</tr>
+<tr>
+<td>Utils.SNSumC_RUP</td>
+<td style="text-align: right">0x190cc</td>
+<td style="text-align: right">0x190c4</td>
+<td>Checksum for the Revo Uninstaller Pro series</td>
+</tr>
+<tr>
+<td>Utils.CheckSNIsValid</td>
+<td style="text-align: right">0x18f64</td>
+<td style="text-align: right">0x18f5c</td>
+<td>SNSumC + local CompareTo</td>
+</tr>
+<tr>
+<td>Utils.CheckSNIsValid_RUP</td>
+<td style="text-align: right">0x18fc4</td>
+<td style="text-align: right">0x18fbc</td>
+<td>RUP checksum + CompareTo</td>
+</tr>
+<tr>
+<td>Utils.CheckActivationPort</td>
+<td style="text-align: right">0x18a8c</td>
+<td style="text-align: right">0x18a84</td>
+<td>Reads and verifies license.dat at startup</td>
+</tr>
+<tr>
+<td>Dlg_Update_Subscription.OnRegisterPort</td>
+<td style="text-align: right">0x5029c</td>
+<td style="text-align: right">0x50294</td>
+<td>Register-button logic</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-snsumc-algorithm-byte-for-byte">The SNSumC algorithm, byte for byte</h3>
+<pre><code>a=68 (0x44), b=157 (0x9D)
+for ch in serial[0:20]:
+    b = b + ord(ch)
+    if b &gt; 255: b -= 255    # subtract-255 saturating wraparound, not &amp; 0xFF
+    a = a + b
+    if a &gt; 255: a -= 255
+checksum = (a &lt;&lt; 8) | b
+expected_suffix = String.Format("{0:X}", checksum) + ("F" * (5 - len(hex)))
+</code></pre>
+<p><code>CheckSNIsValid</code> first does <code>serial.Replace("-", "")</code>, takes the first 20 characters to compute the checksum, and compares the result against <code>serial[20:25]</code> with <code>String.CompareTo</code>, requiring a return value of 0. The suffix is uppercase hexadecimal, with no zero-padding on the left and <code>F</code>-padding on the right out to 5 characters. The <code>SNSumC_RUP</code> seeds are a=84, b=173.</p>
+<h3 id="activation-backend">Activation backend</h3>
+<p>After passing the local check, <code>OnRegisterPort</code> also:</p>
+<ol>
+<li>Parses <code>serial[0:4]</code> as an integer n and computes <code>DateTime(1899,12,30,23,59,59).AddDays(n)</code> as the subscription expiry time;</li>
+<li>Reads <code>license.dat</code> (after decrypting its fields) and verifies the serial number and status fields;</li>
+<li>Generates a random 6-digit nonce and requests <code>https://www.revouninstaller.com/rrcactiv/view.php?p0=1&amp;p1=Hash(serial,nonce)&amp;p2=Hash(nonce)</code>;</li>
+<li>When the server returns a 40-character key, writes the encrypted <code>license.dat</code> and sets <code>bIsActivated=true</code>; on failure it marks the <code>p</code> state.</li>
+</ol>
+<p>So the local check is only the first gate; full activation depends on the server and on <code>license.dat</code>.</p>
+<h3 id="reproducible-verification">Reproducible verification</h3>
+<p><code>serial_check.py</code> provides the functions <code>snsumc()</code>, <code>expected_suffix()</code>, <code>is_valid_sn()</code>, and others. An example serial passing the local check:</p>
+<p><code>4WWMKAQYI0O9EJ530BLZ7718F</code> (checksum=0x7718, suffix per the CIL is <code>7718F</code>).</p>
+<hr>
+<h2 id="part-2-the-complete-activation-chain">Part 2. The complete activation chain</h2>
+<h3 id="conclusion">Conclusion</h3>
+<p>The local SNSumC only validates the serial string itself; full activation depends on two further layers:</p>
+<ol>
+<li>Local decryption and field validation of <code>license.dat</code>;</li>
+<li>The online activation endpoint returning a 40-character key, which on success is re-encrypted and written back into <code>license.dat</code>.</li>
+</ol>
+<p>All analysis comes from static IL decompilation; the target program was not run.</p>
+<h3 id="key-methods">Key methods</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right">RVA (x86)</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utils.Hash</td>
+<td style="text-align: right">0x18A10</td>
+<td>SHA1(UTF8(s)) converted to 40 uppercase hex characters</td>
+</tr>
+<tr>
+<td>Utils.DecryptString</td>
+<td style="text-align: right">0x188AC</td>
+<td>AES-CBC decryption; arg0=key, arg1=iv seed</td>
+</tr>
+<tr>
+<td>Utils.EncryptString</td>
+<td style="text-align: right">0x187CC</td>
+<td>AES-CBC encryption; arg0=key, arg1=iv seed</td>
+</tr>
+<tr>
+<td>Utils.DecryptDataStrings</td>
+<td style="text-align: right">0x18344</td>
+<td>Reads license.dat, DecryptString, splits fields on the vertical bar</td>
+</tr>
+<tr>
+<td>Utils.SaveS1S2ToFile</td>
+<td style="text-align: right">0x184FC</td>
+<td>Generates and writes license.dat: plaintext passed through EncryptString, then to disk</td>
+</tr>
+<tr>
+<td>Utils.CheckActivationPort</td>
+<td style="text-align: right">0x18A8C</td>
+<td>Verifies license.dat at startup; renews online when necessary</td>
+</tr>
+<tr>
+<td>Dlg_Update_Subscription.OnRegisterPort</td>
+<td style="text-align: right">0x5029C</td>
+<td>The complete register-button flow</td>
+</tr>
+<tr>
+<td>Utils.IfSubscriptionAllowToRun</td>
+<td style="text-align: right">0x192BC</td>
+<td>Checks whether the current version is allowed by the subscription expiry</td>
+</tr>
+<tr>
+<td>Utils.VSGetTempFileName</td>
+<td style="text-align: right">0x19870</td>
+<td>Temporary file for the online response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aes-details">AES details</h3>
+<p>CIL sequence (<code>EncryptString @0x187CC</code> / <code>DecryptString @0x188AC</code>):</p>
+<pre><code>    aes = Aes.Create()
+    aes.Key = Encoding.UTF8.GetBytes(arg0)
+    aes.IV  = Encoding.UTF8.GetBytes(arg1)
+    encryptor/decryptor = aes.CreateEncryptor/CreateDecryptor()
+    CryptoStream(MemoryStream, transform, Write/Read)
+    return Convert.ToBase64String(memory.ToArray())
+</code></pre>
+<p>Arguments at the core <code>license.dat</code> call site:</p>
+<pre><code>    key = "1628467662397173"
+    iv  = 16 zero bytes: `newarr byte[16]` (initial values all 0); what is passed is this array itself, not the `ad` string
+</code></pre>
+<p>Static fields from <code>.cctor @0x1A3A8</code>:</p>
+<pre><code>    asd = "3u8uYFbM7m1M"
+    ad  = "OFsTE0iz34DVe98Z"
+    ae  = "sS6X5t5mu"
+</code></pre>
+<p>The free-version detection path also uses key=<code>"1628467662397173"</code>, with iv being the long string <code>"jhsbdklqejhf;..."</code>.</p>
+<h3 id="licensedat-plaintext-format">license.dat plaintext format</h3>
+<p><code>DecryptDataStrings @0x18344</code>: whole file Base64 -&gt; AES-CBC decryption -&gt; UTF8 text -&gt; fields split on the vertical bar:</p>
+<pre><code>    f[0] = serial number
+    f[1] = user name
+    f[2] = online-response key or status field
+    f[3] = DateTime.ToBinary() string (subscription expiry)
+    f[4] = status flag; "off123xxhs" means online renewal is needed, "p" means deactivated/pending
+    f[5] = check/signature string, compared against a concatenated constant
+    concatenated constant = "asdasdqwgyZZRxzX2eZcXo" + vfd + q + ad + blob, where vfd = "AtcAH8N1" (from RRC Common.dll .cctor @0x28C8)
+</code></pre>
+<p>The concatenated constant in <code>CheckActivationPort</code> consists of 5 segments:</p>
+<pre><code>    "asdasdqwgyZZRxzX2eZcXo" + CommonDefs.vfd
+    + "qOGcYbnvCwykY02GtOfWbaMx6b8+OPVnu9NEowHJFrsJUzHOOhz8OTNj7I/Ajj48XEZfh7PiEKXoRjyDXFYUahz48FO2Ao4sd0gNapiNV"
+    + ad
+    + "AD9fwJKo+...(1410 chars)...F4DIo="
+</code></pre>
+<p>The plaintext constructed by <code>SaveS1S2ToFile @0x184FC</code>:</p>
+<pre><code>    "1628467662397173|" + arg3 + "|" + arg1 + "|" + expiryBinary + "|" + state
+</code></pre>
+<p>Expiry rule:</p>
+<pre><code>    n = int(serial[0:4])
+    expiry = DateTime(1899,12,30,23,59,59).AddDays(int(serial[0:4]))
+    if DateTime.Now &gt; expiry, then expiry = DateTime.Now + (expiry - DateTime.Now).TotalDays + 1
+    write expiry.ToBinary().ToString()
+</code></pre>
+<p>This is the actual algorithm by which the first 4 characters of the serial act as the subscription day count. <code>ldc.i4 515</code> is the second parameter of <code>Int32.Parse</code>, <code>NumberStyles</code> (the compressed-encoding meaning of 0x203), not a day offset.</p>
+<h3 id="online-activation-request">Online activation request</h3>
+<p>URL:</p>
+<pre><code>    https://www.revouninstaller.com/rrcactiv/view.php?p0=1&amp;p1={0}&amp;p2={1}
+</code></pre>
+<p>Parameters:</p>
+<pre><code>    p1 = Hash(decrypted_f[0] + "256")
+    p2 = Hash(nonce + "256")
+    nonce = concatenation of 6 random decimal digits
+</code></pre>
+<p><code>Hash(s)</code> = SHA1(UTF8(s)) converted to 40 uppercase hex characters (<code>Utils.Hash @0x18A10</code>).</p>
+<p>Flow: GetTempFileName -&gt; HttpClient.GetStreamAsync(url) -&gt; CopyTo(temp) -&gt; File.ReadAllText:</p>
+<ul>
+<li>content == <code>"0"</code> or length != 40 =&gt; failure</li>
+<li>otherwise the content is the 40-character server key; it is written back into <code>license.dat</code> f[2] and activation succeeds</li>
+</ul>
+<p>When <code>f[4] == "off123xxhs"</code>, <code>CheckActivationPort</code> triggers the same online renewal; the failure path writes <code>'p'</code> and clears <code>bIsActivated</code>.</p>
+<h3 id="state-after-success">State after success</h3>
+<p>The <code>OnRegisterPort</code> success path:</p>
+<pre><code>    bIsActivated = true
+    strLicenseUserName = txtUserName.Text
+    LicenseExpirationDate = DateTime.FromBinary(Int64.Parse(f[3]))
+    displays "Activation successful!"
+    Settings.dat writes General\Mode = random 15..31, General\Number = DateTime.Now.ToBinary()
+</code></pre>
+<h3 id="tooling">Tooling</h3>
+<p><code>activation_tool.py</code> provides:</p>
+<pre><code>    info      show the static parameters and URL
+    hash      compute the SHA1 uppercase hex
+    expiry    compute the expiry corresponding to the serial's first 4 characters
+    aes       encrypt/decrypt per the Aes.Create + UTF8 Key/IV semantics
+    url       generate p1/p2 and the full request URL (does not send the request)
+    vectors   output checkable test vectors
+</code></pre>
+<h3 id="-key-corrections-root-cause-of-registration-failure-2026-12-01">★ Key corrections (root cause of registration failure, 2026-12-01)</h3>
+<ol>
+<li><strong><code>ldc.i4 515</code> is not a day offset</strong>: the <code>Int32.Parse</code> signature has 2 parameters, and 515 = 0x203 = NumberStyles.AllowHexSpecifier|AllowLeadingWhite|AllowTrailingWhite. <code>serial[0:4]</code> is parsed as <strong>hexadecimal</strong> (A–F are legal).</li>
+<li><strong>Subscription version gate</strong>: <code>IfSubscriptionAllowToRun</code> reads the resource BuildDate = -8584120694858378697 =&gt; 2026-09-16, and requires expiry &gt; BuildDate − 1 day = 2026-09-15.</li>
+<li><strong>Root cause of registration failure</strong>: a 4-digit decimal maxes out at 9999 days = year 1927 &lt; 2026, so it necessarily fails. A 4-digit hex maxes out at 0xFFFF=65535 days = year 2079, and must be &gt; 0xB4C8 (46280). ⇒ The keygen's first 4 characters must generate a hex value in 0xB4C9..0xFFFF.</li>
+<li><strong>AES IV = 16 zero bytes</strong> (<code>newarr byte[16]</code>), not the <code>ad</code> string.</li>
+<li><strong>vfd = <code>"AtcAH8N1"</code></strong> (RRC Common.dll <code>.cctor @0x28C8</code>).</li>
+</ol>
+<hr>
+<h2 id="part-3-the-local-license-file--complete-algorithm-final-version">Part 3. The local license file — complete algorithm, final version</h2>
+<blockquote>
+<p>Source: <code>SaveS1S2ToFile @0x184FC</code> / <code>OnRegisterPort @0x5029C</code> / <code>CheckActivationPort @0x18A8C</code>
+Method: byte-by-byte IL re-check + 200 automated regression runs</p>
+</blockquote>
+<h3 id="1-the-key-to-the-case-the-serial-must-pass-snsumc-twice">1. The key to the case: the serial must pass SNSumC twice</h3>
+<pre><code class="language-text">A) SNSumC(serial[0:20])        == serial[20:25]     &lt;- input-box check
+B) SNSumC(KEY + serial[0:4])   == serial[4:9]       &lt;- file read-back check
+</code></pre>
+<p>When writing, <code>SaveS1S2ToFile</code> prepends the KEY directly in front of the serial:</p>
+<pre><code class="language-text">plaintext = "1628467662397173" + serial + "|" + s1s2 + "|" + user + "|" + expiryBinary
+</code></pre>
+<p>After reading it back, <code>CheckActivationPort</code> runs <code>CheckSNIsValid</code> on f[0] (= KEY+serial), so the KEY+serial whole must be self-consistent.</p>
+<h4 id="serial-structure">Serial structure</h4>
+<pre><code class="language-text">serial[0:4]  = HEX day count (must be &gt; 0xB4C8 to pass the version gate)
+serial[4:9]  = 5-char HEX suffix of SNSumC(KEY + serial[0:4])
+serial[9:20] = 11 free filler characters
+serial[20:25]= 5-char HEX suffix of SNSumC(serial[0:20])
+</code></pre>
+<h3 id="2-the-snsumc-algorithm">2. The SNSumC algorithm</h3>
+<pre><code class="language-text">A = 68, B = 157
+for ch in s:
+    B = B + ord(ch);  if B &gt; 255: B -= 255
+    A = A + B;        if A &gt; 255: A -= 255
+checksum = (A &lt;&lt; 8) | B
+suffix   = hex(checksum).upper(), right-padded with 'F' to 5 characters
+</code></pre>
+<p>Note it is subtract-255 saturating wraparound, not <code>&amp;0xFF</code>.</p>
+<h3 id="3-aes-encryptiondecryption">3. AES encryption/decryption</h3>
+<pre><code class="language-text">Algorithm : AES-CBC / PKCS7
+Key       : UTF8("1628467662397173")  (16 bytes)
+IV        : 16 zero bytes (newarr byte[16], not a string)
+Output    : Base64(ciphertext)
+</code></pre>
+<h3 id="4-licensedat-plaintext-structure-6-segments--separated">4. license.dat plaintext structure (6 segments, <code>|</code>-separated)</h3>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Content</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f[0]</td>
+<td>KEY + serial (41 characters)</td>
+<td>CheckSNIsValid(f[0])</td>
+</tr>
+<tr>
+<td>f[1]</td>
+<td>s1s2 string (write <code>test</code>)</td>
+<td>not checked</td>
+</tr>
+<tr>
+<td>f[2]</td>
+<td>user name (display name)</td>
+<td>not checked</td>
+</tr>
+<tr>
+<td>f[3]</td>
+<td>DateTime.ToBinary() string</td>
+<td>IfSubscriptionAllowToRun</td>
+</tr>
+<tr>
+<td>f[4]</td>
+<td>40-character server key</td>
+<td>writing A x40 suffices</td>
+</tr>
+<tr>
+<td>f[5]</td>
+<td>fixed signature constant (1562 characters)</td>
+<td>must match exactly</td>
+</tr>
+</tbody>
+</table>
+<h4 id="the-f5-signature-constant">The f[5] signature constant</h4>
+<pre><code class="language-text">"asdasdqwgyZZRxzX2eZcXo" (22)
++ "AtcAH8N1" (vfd, 8)
++ qOGcYbnv... (106)
++ "OFsTE0iz34DVe98Z" (ad, 16)
++ AD9fwJKo... (1410)
+= 1562 characters
+</code></pre>
+<p>Hard-coded in the program, unrelated to the network.</p>
+<h3 id="5-file-location">5. File location</h3>
+<pre><code class="language-text">&lt;program root&gt;\license.dat
+</code></pre>
+<p>IL: <code>GetExecutingAssembly().Location</code> -&gt; GetParent -&gt; GetParent -&gt; + <code>"\license.dat"</code>, i.e. two levels up from the DLL. The DLL sits under <code>x86\</code>, so the file lands in the root directory, not the x86 directory.</p>
+<h3 id="6-activation-decision-flow-checkactivationport">6. Activation decision flow (CheckActivationPort)</h3>
+<pre><code class="language-text">1. Read &lt;root&gt;\license.dat
+2. AES-decrypt -&gt; split into 6 segments on |
+3. f[0] -&gt; CheckSNIsValid   fail -&gt; return false
+4. f[3] -&gt; DateTime.FromBinary -&gt; IfSubscriptionAllowToRun
+   (requires &gt; BuildDate - 1 day = 2026-09-15)  fail -&gt; return false
+5. f[5].CompareTo(signature constant)
+   == 0 -&gt; bIsActivated = true, return true    &lt;- offline activation succeeds
+   != 0 -&gt; check f[4] == "off123xxhs" -&gt; go through online renewal
+</code></pre>
+<p>Taking the success branch at step 5 requires no network access at all.</p>
+<h3 id="7-regression-verification">7. Regression verification</h3>
+<pre><code class="language-text">selftest OK: 200 serials A/B pass, roundtrip 6 fields, sig match
+
+Final file:
+  f0 serial    '1628467662397173CEC193EBFTQ1AB2KEV8DD2C4F'
+  f1 s1s2      'test'
+  f2 user      '朦胧的睡了'
+  f3 expiry    2079-06-04 23:59:59
+  f4 serverkey 'A' x40
+  f5 sig       [1562]
+
+  f0 CheckSNIsValid : True
+  f3 version gate   : True
+  f5 == sig const   : True
+  VERDICT: ACTIVATABLE
+</code></pre>
+<h3 id="8-usage">8. Usage</h3>
+<pre><code class="language-bash">cd re_keygen/Python版
+python3 licfile_tool.py gen --user "your name" --days 65535 --out ../../license.dat
+python3 licfile_tool.py dec --file ../../license.dat
+python3 licfile_tool.py selftest
+</code></pre>
+<hr>
+<h2 id="part-4-license-file-activation--final-analysis">Part 4. License-file activation — final analysis</h2>
+<blockquote>
+<p>All conclusions come from a byte-by-byte IL re-check of <code>CheckActivationPort @0x18A8C</code>, including branch-target resolution and control experiments.</p>
+</blockquote>
+<hr>
+<h3 id="1-core-conclusion-being-offline-actually-makes-activation-easier">1. Core conclusion: being offline actually makes activation easier</h3>
+<p>Your experience is right. The real control flow is:</p>
+<pre><code class="language-text">IL_16DF8  brtrue IL_17023        ; f[4] != "off123xxhs"  -&gt;  return false (rejected outright)
+IL_16DFD  ...                    ; f[4] == "off123xxhs"  -&gt;  enter the online-renewal block
+IL_16EDB  brfalse IL_16FEA       ; network failure / no response     -&gt;  fall through to the offline success exit
+IL_16FEA  bIsActivated = true    ; &lt;&lt;&lt; offline activation succeeds
+          strLicenseUserName    = f[2]
+          strLicenseSerialNumber= f[0]
+          LicenseExpirationDate = DateTime.FromBinary(f[3])
+          return true
+</code></pre>
+<p><strong>Therefore:</strong></p>
+<ul>
+<li><code>f[4]</code> must be <strong>exactly equal to</strong> <code>"off123xxhs"</code>; any other value means an immediate <code>return false</code></li>
+<li>Online success returning a bad value → writes <code>p</code> and cancels activation (worse)</li>
+<li><strong>Offline</strong> → takes the <code>IL_16FEA</code> offline-success branch and activation completes</li>
+</ul>
+<hr>
+<h3 id="2-the-six-hard-checks">2. The six hard checks</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Requirement</th>
+<th>IL location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>File location</td>
+<td><code>&lt;root&gt;\license.dat</code> (two levels up from the DLL, <strong>not x86/</strong>)</td>
+<td><code>IL_16CA2/16CAC</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Decryption</td>
+<td>AES-CBC, key=<code>1628467662397173</code>, IV=16 zero bytes</td>
+<td><code>EncryptString</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Split</td>
+<td>Split on <code>|</code> into 6 segments</td>
+<td><code>DecryptDataStrings</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>f[0]</td>
+<td>Passes <code>CheckSNIsValid</code> (25 characters, first 4 parsed as HEX)</td>
+<td><code>IL_16D4B</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>f[3]</td>
+<td>Passes <code>IfSubscriptionAllowToRun</code> (&gt; 2026-09-15)</td>
+<td><code>IL_16D70</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>f[5]</td>
+<td><strong>Equals</strong> the fixed signature constant (1562 characters, hard-coded)</td>
+<td><code>IL_16D82</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="3-field-semantics">3. Field semantics</h3>
+<pre><code class="language-text">f[0] serial      25 characters = first 20 + 5-char HEX check (SNSumC)
+f[1] user name   string
+f[2] registered to -&gt; strLicenseUserName (display only, not checked)
+f[3] expiry      DateTime.ToBinary().ToString()
+f[4] status      ""off123xxhs"" (must match exactly)
+f[5] signature   fixed constant
+</code></pre>
+<hr>
+<h3 id="4-serial-algorithm-f0">4. Serial algorithm (f[0])</h3>
+<pre><code class="language-text">serial = prefix20 + suffix5
+
+A = 68, B = 157
+for ch in prefix20:
+    B = B + ord(ch);  if B &gt; 255: B -= 255
+    A = A + B;        if A &gt; 255: A -= 255
+
+checksum = (A &lt;&lt; 8) | B              # 16-bit
+suffix5  = hex(checksum).upper()     # right-padded with 'F' to 5 characters
+</code></pre>
+<ul>
+<li><code>prefix20[0:4]</code> is parsed as <strong>HEX</strong> (<code>Int32.Parse(..., 515)</code>, 515=<code>HexNumber</code>)</li>
+<li>To pass the version gate, the first 4 hex characters must be <strong>&gt; 0xB4C8</strong></li>
+<li>The user name <strong>does not participate</strong> in the check (<code>CheckSNIsValid</code> uses only arg0)</li>
+</ul>
+<hr>
+<h3 id="5-f3-expiry-time">5. f[3] expiry time</h3>
+<p>The construction rule in <code>SaveS1S2ToFile</code>:</p>
+<pre><code class="language-text">base_date = DateTime(1899,12,30,23,59,59).AddDays(Parse(serial[0:4], HEX))
+
+if (arg2 &gt; DateTime.Now):
+    f[3] = (arg2 + (base_date - Now).TotalDays + 1).ToBinary()
+else:
+    f[3] = base_date.ToBinary()
+</code></pre>
+<p>It only needs to guarantee <code>f[3] &gt; BuildDate - 1 day</code> (<code>BuildDate = 2026-09-16</code>).</p>
+<hr>
+<h3 id="6-control-experiments-6-groups">6. Control experiments (6 groups)</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Result</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct config + offline</td>
+<td><strong>PASS</strong></td>
+<td>Falls through to IL_16FEA offline success</td>
+</tr>
+<tr>
+<td>f[4]=on</td>
+<td>FAIL</td>
+<td><code>IL_16DF8 brtrue -&gt; return false</code></td>
+</tr>
+<tr>
+<td>f[4]=p</td>
+<td>FAIL</td>
+<td>Same as above</td>
+</tr>
+<tr>
+<td>f[5] signature wrong</td>
+<td>FAIL</td>
+<td><code>CompareTo</code> is not 0</td>
+</tr>
+<tr>
+<td>f[3] expired</td>
+<td>FAIL</td>
+<td>Blocked by the version gate</td>
+</tr>
+<tr>
+<td>f[0] serial wrong</td>
+<td>FAIL</td>
+<td><code>CheckSNIsValid</code> returns false</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="7-about-the-30-character-serial-in-the-screenshot">7. About the 30-character serial in the screenshot</h3>
+<p><code>B6W5D-TCQVO-WG9C4-MSB07-554KA-7WOQD</code></p>
+<ul>
+<li>The <code>SNSumC</code> output charset = <code>0-9A-F</code> (<code>Format("{0:X}")</code>)</li>
+<li>That code's suffix contains <code>K / W / O / Q</code>, <strong>outside the charset</strong></li>
+<li>Exhaustive search over all 65536 seed pairs: 0 hits</li>
+<li>⇒ It cannot pass the original program's <code>CheckSNIsValid</code>; that tool writes its own <code>license.dat</code> to bypass it</li>
+</ul>
+<hr>
+<h3 id="8-usage-steps">8. Usage steps</h3>
+<ol>
+<li>Close Revo Registry Cleaner</li>
+<li>Put <code>license.dat</code> in the <strong>root directory</strong> (same level as <code>Revo Registry Cleaner.exe</code>)</li>
+<li><strong>Disconnect the network</strong></li>
+<li>Launch the program → it should show as registered</li>
+</ol>
+<p>If a bad <code>license.dat</code> was written before, delete <code>Settings.dat</code> (same directory) and then launch again.</p>
+<hr>
+<h2 id="part-5-licensedat-byte-level-confirmation-report-revised-2026-12-01">Part 5. license.dat byte-level confirmation report (revised 2026-12-01)</h2>
+<blockquote>
+<p>This round re-checked everything with dncil + byte-by-byte dumps, correcting three key errors from earlier versions.</p>
+</blockquote>
+<h3 id="correction-1-encryptstrings-parameter-order-was-reversed">Correction 1: EncryptString's parameter order was reversed</h3>
+<p>Byte-level evidence (<code>EncryptString @0x187CC</code>):</p>
+<pre><code class="language-text">IL_169EC ldarg.0
+IL_169ED Encoding.GetBytes
+IL_169F2 SymmetricAlgorithm.set_Key     &lt;- arg0 = KEY
+IL_169F8 ldloc.0                        &lt;- local.0 = newarr byte[16]
+IL_169F9 SymmetricAlgorithm.set_IV      &lt;- IV is always 16 zero bytes
+IL_16A2E ldarg.1
+IL_16A2F TextWriter.Write                &lt;- arg1 = plaintext
+</code></pre>
+<p>Signature <code>00020e0e0e</code> = static, 2 string parameters. So it is <code>EncryptString(key, plaintext)</code>, not <code>(plaintext, key)</code>.</p>
+<h3 id="correction-2-f0-is-not-keyserial-it-is-a-plain-25-character-serial">Correction 2: f[0] is not KEY+serial, it is a plain 25-character serial</h3>
+<p>The check chain in <code>CheckActivationPort @0x18A8C</code>:</p>
+<pre><code class="language-text">IL_16D33 ldloc.2 / IL_16D34 ldloc.0      -&gt; DecryptDataStrings(key, path)
+IL_16D4B call CheckSNIsValid(f[0])
+IL_16D70 call IfSubscriptionAllowToRun(FromBinary(f[3]))
+IL_16D82 f[5].CompareTo(signature constant)
+</code></pre>
+<p>The f[0] written by <code>SaveS1S2ToFile</code> does carry the KEY prefix, but that is just how it writes it. To make <code>CheckSNIsValid(f[0])</code> pass, putting a plain 25-character serial directly in f[0] suffices; the B check (<code>SNSumC(KEY+serial[0:4]) == serial[4:9]</code>) is not needed.</p>
+<h3 id="correction-3-encryptdatastrings-concatenation-semantics">Correction 3: EncryptDataStrings' concatenation semantics</h3>
+<pre><code class="language-text">EncryptDataStrings(List&lt;string&gt; arg0, string arg1) @0x1840C
+  IL_16652..16664  join items with "|" into plain, one by one
+  IL_16672 ldarg.1 -&gt; key
+  IL_16673 ldloc.1 -&gt; plain
+  IL_16674 EncryptString(key, plain)
+</code></pre>
+<h3 id="final-licensedat-structure">Final license.dat structure</h3>
+<pre><code class="language-text">AES-128-CBC / PKCS7
+Key = UTF8("1628467662397173")
+IV  = 16 zero bytes
+Plaintext = 6 fields joined with |
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Content</th>
+<th>Check point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f[0]</td>
+<td>25-character serial</td>
+<td>IL_16D4B CheckSNIsValid</td>
+</tr>
+<tr>
+<td>f[1]</td>
+<td>test</td>
+<td>not checked</td>
+</tr>
+<tr>
+<td>f[2]</td>
+<td>user name</td>
+<td>display</td>
+</tr>
+<tr>
+<td>f[3]</td>
+<td>DateTime.ToBinary()</td>
+<td>IL_16D70 version gate</td>
+</tr>
+<tr>
+<td>f[4]</td>
+<td>A x 40</td>
+<td>not checked</td>
+</tr>
+<tr>
+<td>f[5]</td>
+<td>signature constant, 1562 characters</td>
+<td>IL_16D82 CompareTo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="four-platform-consistency-verification">Four-platform consistency verification</h3>
+<pre><code class="language-text">Python CLI  selftest OK (400 serials / 200 dual / 30 roundtrips)
+Python GUI  selftest OK
+Web         selftest OK
+
+Cross-platform byte comparison (same serial + days + user):
+  Python ciphertext 2240 bytes
+  Web    ciphertext 2240 bytes
+  Ciphertexts identical: True
+  f3 identical: True
+
+AES independent implementation vs pycryptodome: MATCH
+C++ ticks formula vs Python:                    MATCH (655887455990000000)
+</code></pre>
+<hr>
+<h2 id="part-6-keygen-readme-v3-including-the-license-file">Part 6. Keygen README (v3, including the license file)</h2>
+<h3 id="1-algorithm-core">1. Algorithm core</h3>
+<h4 id="serial--25-characters-must-pass-snsumc-twice">Serial = 25 characters, must pass SNSumC twice</h4>
+<p>When writing, <code>SaveS1S2ToFile</code> prepends the KEY in front of the serial:</p>
+<pre><code>    f[0] = "1628467662397173" + serial
+</code></pre>
+<p>After reading it back, <code>CheckActivationPort</code> runs <code>CheckSNIsValid</code> on f[0], so both must hold simultaneously:</p>
+<pre><code>    A) SNSumC(serial[0:20])        == serial[20:25]     input-box check
+    B) SNSumC(KEY + serial[0:4])   == serial[4:9]       file read-back check
+</code></pre>
+<h4 id="serial-structure-1">Serial structure</h4>
+<pre><code>    [0:4]   HEX day count (&gt; 0xB4C8 passes the version gate, BuildDate=2026-09-16)
+    [4:9]   5-char HEX suffix of SNSumC(KEY + [0:4])
+    [9:20]  11 free filler characters
+    [20:25] 5-char HEX suffix of SNSumC([0:20])
+</code></pre>
+<h4 id="snsumc">SNSumC</h4>
+<pre><code>    A = 68, B = 157
+    for ch in s:
+        B = B + ord(ch);  if B &gt; 255: B -= 255
+        A = A + B;        if A &gt; 255: A -= 255
+    checksum = (A &lt;&lt; 8) | B
+    suffix   = hex(checksum).upper(), right-padded with 'F' to 5 characters
+</code></pre>
+<p>Note: it is <strong>subtract-255 saturating wraparound</strong>, not <code>&amp;0xFF</code>.</p>
+<h3 id="2-licensedat">2. license.dat</h3>
+<h4 id="encryption">Encryption</h4>
+<pre><code>    AES-CBC / PKCS7
+    Key = UTF8("1628467662397173")   16 bytes
+    IV  = 16 zero bytes
+    Output = Base64
+</code></pre>
+<h4 id="the-6-fields--separated">The 6 fields (<code>|</code>-separated)</h4>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Content</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f[0]</td>
+<td>KEY + serial (41 characters)</td>
+<td>CheckSNIsValid</td>
+</tr>
+<tr>
+<td>f[1]</td>
+<td>s1s2 (write <code>test</code>)</td>
+<td>not checked</td>
+</tr>
+<tr>
+<td>f[2]</td>
+<td>user name</td>
+<td>display only</td>
+</tr>
+<tr>
+<td>f[3]</td>
+<td>DateTime.ToBinary()</td>
+<td>version gate &gt;2026-09-15</td>
+</tr>
+<tr>
+<td>f[4]</td>
+<td>40-character server key</td>
+<td>write A×40</td>
+</tr>
+<tr>
+<td>f[5]</td>
+<td>fixed signature constant, 1562 characters</td>
+<td>must match exactly</td>
+</tr>
+</tbody>
+</table>
+<h4 id="placement">Placement</h4>
+<pre><code>    &lt;program root&gt;\license.dat
+</code></pre>
+<p>The DLL is under <code>x86\</code>; the IL does GetParent→GetParent, so the file lands in the root, not in x86.</p>
+<h3 id="3-four-platform-capability-comparison">3. Four-platform capability comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Serial</th>
+<th>Dual check</th>
+<th>license.dat</th>
+<th>Decrypt-verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python CLI</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ complete</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Python GUI</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ complete</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Web</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ complete</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C++</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅ complete</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AIDE</td>
+<td>✅</td>
+<td>✅</td>
+<td>plaintext skeleton</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The C++ version bundles a compact AES-128 implementation and needs no external library.</p>
+<h3 id="4-quick-usage">4. Quick usage</h3>
+<h4 id="generate-a-license-file-recommended">Generate a license file (recommended)</h4>
+<pre><code>    cd Python版
+    python3 keygen_cli.py lic --user "your name" --days 65535 --out ../../license.dat
+    python3 keygen_cli.py licdec --file ../../license.dat
+</code></pre>
+<h4 id="generate-serials">Generate serials</h4>
+<pre><code>    python3 keygen_cli.py gen --dual --count 5 --verbose
+</code></pre>
+<h4 id="self-test">Self-test</h4>
+<pre><code>    python3 keygen_cli.py selftest
+    python3 keygen_gui.py --selftest
+    cd ../Web版 &amp;&amp; node selftest.js
+</code></pre>
+<h3 id="5-self-test-coverage">5. Self-test coverage</h3>
+<ul>
+<li>400 serials, A check (std + RUP)</li>
+<li>200 dual-check serials, A+B</li>
+<li>30 license.dat roundtrips (6 fields + signature match)</li>
+<li>Negative cases rejected</li>
+<li>Cross-language: a license.dat generated by the Web version decrypts in Python as ACTIVATABLE</li>
+</ul>
+<h3 id="6-directory-layout">6. Directory layout</h3>
+<pre><code>    Python版/keygen_cli.py      CLI: gen / verify / lic / licdec / selftest
+    Python版/keygen_gui.py      GUI: serial page + license-file page
+    Web版/index.html            browser version
+    Web版/core.js               pure-JS algorithm + AES
+    Cpp版/keygen_core.cpp       C++17 + bundled AES
+    AIDE版/MainActivity.java    Android
+</code></pre>
+<hr>
+<h2 id="part-7-aide-version-readme">Part 7. AIDE version README</h2>
+<h3 id="capabilities">Capabilities</h3>
+<ul>
+<li>Generates 25-character serials (dual check A+B)</li>
+<li>Generates the 5-field plaintext skeleton of license.dat (f[0]~f[4])</li>
+<li>Serial verification</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<p>The f[5] signature constant is 1562 characters, fairly large. The Android side only generates the plaintext skeleton; take the output to a PC and use the Python version to fill in f[5] and AES-encrypt it:</p>
+<pre><code>    python3 keygen_cli.py lic --user "name" --days 65535 --out license.dat
+</code></pre>
+<h3 id="package-name">Package name</h3>
+<p><code>com.revo.keygen</code></p>
+<hr>
+<h2 id="part-8-c-keygen-readme">Part 8. C++ keygen README</h2>
+<p>Build:</p>
+<pre><code>    clang++ -std=c++17 -O2 keygen_cli.cpp keygen_core.cpp -o revo_keygen.exe
+</code></pre>
+<p>Usage:</p>
+<pre><code>    revo_keygen.exe
+    revo_keygen.exe --count 5 --no-dashed
+    revo_keygen.exe --rup --dashed
+    revo_keygen.exe --verify 4WWMKAQYI0O9EJ530BLZ7718F
+</code></pre>
+<p>The algorithm is exactly the same as the Python version: SNSumC's addition-overflow test is <code>if sum &gt; 255 then sum -= 255</code>.</p>
+</div></article><nav class="prevnext"><a href="/posts/p-20-screen-recorder-expert.html"><span class="lbl">← PREV</span>Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy</a><a href="/posts/p-11-tvbox-build.html" style="text-align:right"><span class="lbl">NEXT →</span>Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-19-revo-registry-cleaner.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>

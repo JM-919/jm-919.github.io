@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model · Nothing</title><meta name="description" content="Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification)."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=5"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-25-xiangqi-zhinang-pchess.html</p><span class="cat">Reverse Engineering</span><h1>Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model</h1><p class="meta">nothing · 2026-12-31 · 3,502 words · 18 min read · #Android #Xiangqi #ECDSA #Unpacking</p><div class="prose"><h2 id="1-xiangqi-zhinang-象棋智囊-xqzn40apk-reverse-engineering-report">1. Xiangqi Zhinang (象棋智囊) xqzn40.apk reverse-engineering report</h2>
+<h3 id="11-sample-and-unpacked-file-correspondence">1.1 Sample and unpacked-file correspondence</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original package</td>
+<td><code>xqzn40.apk</code> (101,363,425 B, <code>com.su.chessbot</code>, versionCode=400, versionName=40)</td>
+</tr>
+<tr>
+<td>Signing</td>
+<td>v3 only, <code>CN=suidongyang, OU=SU, O=SU, L=Beijing, ST=Beijing, C=CN</code>, <code>META-INF/CCHESS.RSA</code></td>
+</tr>
+<tr>
+<td>Hardening</td>
+<td>Baidu hardening <code>com.sagittarius.v6.StubApplication</code> + <code>lib/arm64-v8a/libbaiduprotect.so</code> + <code>assets/baiduprotect*.jar</code></td>
+</tr>
+<tr>
+<td>Entry</td>
+<td><code>com.su.chessbot.MainActivity</code> (LAUNCHER)</td>
+</tr>
+<tr>
+<td>Business DEX</td>
+<td><code>com.su.chessbot/cookie_270560.dex</code> (224 classes, all <code>com.su.chessbot.*</code>)</td>
+</tr>
+<tr>
+<td>Shell/dependency DEX</td>
+<td><code>cookie_8722176.dex</code>=<code>classes.dex</code>, <code>cookie_6159640.dex</code>=<code>classes2.dex</code> (differ only in DEX header version 035/039); <code>hook_9072972.dex</code> is a BlackBox/Umeng/dependency merge; <code>cookie_196864.dex</code> is the Baidu-hardening device-fingerprint library <code>ab/yu/yu/c.java</code>; the rest are JUnit/coroutines/BlackBox Vm</td>
+</tr>
+</tbody>
+</table>
+<p>Key conclusion: the original APK's <code>classes.dex</code>/<code>classes2.dex</code> contain no <code>com.su.chessbot.*</code> business classes; business classes are dynamically decrypted and loaded at runtime by Baidu hardening, so editing the original package's smali directly cannot reach the activation logic.</p>
+<h3 id="12-activation-algorithm">1.2 Activation algorithm</h3>
+<h4 id="client-flow-no-local-registration-code-algorithm">Client flow (no local registration-code algorithm)</h4>
+<ol>
+<li>User enters an activation code → <code>RegisterCodeActivity.verifyRegisterCode(vipcode)</code>:
+<ul>
+<li><code>oaid = Settings.getOaid(context)</code>: reads the <code>landemu</code> key of <code>SharedPreferences("ChessBot_Settings")</code>; if absent, generates a 20-character random string from <code>A-Za-z0-9</code> with <code>SecureRandom</code> and saves it (<strong>not a real OAID/IMEI</strong>).</li>
+<li><code>GET https://www.chessbots.cn/activate/{vipcode}/{oaid}</code></li>
+<li>Parses <code>ReqResult{code,status,message,data:User{code,type,status,activate_time,expire_time}}</code>, forcing <code>reqResult.code = response.code()</code>.</li>
+<li>Only when <code>code==200</code> does it <code>Settings.setActivationCode(context, data.code)</code> and pass back <code>registerResultJson</code>.</li>
+</ul>
+</li>
+<li>Status re-check <code>MainActivity.checkVipStatus()</code> / <code>MoreSettingsActivity.checkVipStatus()</code> (triggered by onCreate, onResume, and the <code>check_vip</code> broadcast):
+<ul>
+<li><code>GET https://www.chessbots.cn/check/{activationCode}/{oaid}/</code> (trailing <code>/</code>)</li>
+<li><code>response.code()==200</code> → <code>activated=true</code>, then by <code>data.type</code> suffix:
+<ul>
+<li><code>endsWith("super_16")</code> → <code>isSuper16=true</code> (cloud engine 16 cores, engineType cap 3)</li>
+<li><code>endsWith("super")</code> → <code>isSuper=true</code> (cloud engine 8 cores, engineType cap 2)</li>
+<li>Other (<code>week/month/year/lifetime</code> etc.) → both false (cloud engine 2 cores, engineType cap 1)</li>
+</ul>
+</li>
+<li>Non-200 / network failure / JSON exception → <code>activated=false; isSuper=false; isSuper16=false</code></li>
+</ul>
+</li>
+<li>Membership tiers (12 kinds): <code>week, month, year, lifetime, week_super, month_super, year_super, super, week_super_16, month_super_16, year_super_16, lifetime_super_16</code>.</li>
+<li>Price table <code>DInfo</code> / <code>MoreSettingsActivity$showActivateDesc$wxSpan$1</code>: 2-core 18/58/98 yuan, 8-core 38/98/198 yuan, 16-core 78/198/498 yuan (month/year/lifetime); <code>StoreActivity</code> Google Play Billing shows "temporarily unavailable".</li>
+</ol>
+<h4 id="cloud-engine-request-signature-different-from-the-activation-code">Cloud-engine request signature (different from the activation code)</h4>
+<p><code>MainActivity.callCloudEngine{2c,WithPieces,16cWithPieces}</code> uses:</p>
+<ul>
+<li><code>auth = hex(SHA-256(fen + "swdwy"))</code> (lowercase hex)</li>
+<li>Endpoints: <code>https://enginec-cchess-abmtfgfytk.cn-hangzhou.fcapp.run</code>, <code>https://engine.chessbots.cn/run</code>, <code>https://enginec-cchess-rcxpfgfxak.cn-hangzhou.fcapp.run</code></li>
+</ul>
+<h4 id="activation-algorithm-conclusion">Activation-algorithm conclusion</h4>
+<p>After searching the string tables of all 10 DEXes and 4 <code>.so</code> files: <strong>the client has no local registration-code generation/signature-verification logic, and no public or symmetric key for decrypting activation codes</strong>. Activation codes are issued by the <code>www.chessbots.cn</code> server and bound to the <code>landemu</code> random device identifier (one code per machine). An offline keygen therefore cannot be derived; the client-side implementation is "force the check to pass": short-circuit <code>checkVipStatus()</code> to <code>activated=true; isSuper16=true</code> and no longer send <code>/check/</code> requests.</p>
+<h3 id="13-feature-limits-and-patch-points">1.3 Feature limits and patch points</h3>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Code location</th>
+<th>Patch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10-minute trial expiry</td>
+<td><code>MainActivity$timer$1.onFinish()</code>: <code>CountDownTimer(600000,1000)</code> ending sets <code>trailEnd=true</code> and writes <code>trail_end=1</code>; in <code>MainActivity.start()</code>, <code>if (activated || !trailEnd)</code> else pops <code>MemberNotActivatedDialog</code>; in <code>onFrameAvailable()</code>, <code>trailEnd &amp;&amp; !activated</code> only shows "member not activated"</td>
+<td><code>onFinish()</code> returns directly; <code>start()</code> drops the <code>trailEnd</code> gate; <code>onFrameAvailable()</code> drops the <code>trailEnd &amp;&amp; !activated</code> branch; <code>checkVipStatus()</code> forces <code>activated=true</code></td>
+</tr>
+<tr>
+<td>Engine tier (8/16 cores)</td>
+<td><code>MainActivity.setupHomeList$lambda$12$lambda$8</code>, <code>setupHomeList$lambda$12</code>, <code>checkVipStatus()</code> falling back <code>engineType</code></td>
+<td><code>checkVipStatus()</code> forces <code>isSuper16=true</code>; remove the menu's "engine not purchased" threshold</td>
+</tr>
+<tr>
+<td>Variation / retry buttons</td>
+<td><code>if (!trailEnd || activated)</code> in <code>MainActivity$setFloatingButtonCallback$1$onForceChangeClick$1</code>, <code>onRetryButtonClick$1</code></td>
+<td>Lifted together by <code>activated=true</code></td>
+</tr>
+<tr>
+<td>Cloud opening-book query count</td>
+<td><code>callEngineOrBookWithPieces</code>: <code>bookQueryTimes &lt; dropBookStep</code> (default 15)</td>
+<td>Drop that comparison when needed</td>
+</tr>
+<tr>
+<td>Privacy-policy dialog</td>
+<td><code>MainActivity.checkAndShowPrivacyPolicyDialog()</code>; <code>PrivacyPolicyDialog</code> is non-cancelable, "disagree" does <code>System.exit(0)</code></td>
+<td><code>checkAndShowPrivacyPolicyDialog()</code> returns; <code>Settings.isPrivacyPolicyAccepted()</code> always <code>true</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-privacy-permissions-and-collection-removal">1.4 Privacy permissions and collection removal</h3>
+<h4 id="deleted-from-androidmanifestxml">Deleted from <code>AndroidManifest.xml</code></h4>
+<ul>
+<li><code>android.permission.READ_PHONE_STATE</code>, <code>ACCESS_WIFI_STATE</code>, <code>GET_TASKS</code>, <code>READ_EXTERNAL_STORAGE</code>, <code>RECEIVE_BOOT_COMPLETED</code></li>
+</ul>
+<p>Basis: the business main DEX has no corresponding API calls; these permissions mainly serve the Baidu-hardening device-fingerprint library <code>cookie_196864.dex</code>'s <code>ab/yu/yu/c.java</code>: <code>i()</code> takes <code>TelephonyManager.getDeviceId()</code> (IMEI, line 248), <code>j()</code> takes <code>getSimSerialNumber()</code> (IMSI, line 259), <code>k()</code> takes <code>WifiManager.getConnectionInfo().getMacAddress()</code> (MAC, lines 271-272), <code>l()</code> reads <code>/sys/class/net/eth0/address</code>.</p>
+<h4 id="kept-permissions-core-features">Kept permissions (core features)</h4>
+<p><code>SYSTEM_ALERT_WINDOW</code> (floating window), <code>FOREGROUND_SERVICE</code> + <code>FOREGROUND_SERVICE_MEDIA_PROJECTION</code> (screenshot service), <code>POST_NOTIFICATIONS</code>, <code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code>, <code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code>, <code>com.su.chessbot.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</code>; optionally also deletable: <code>com.android.vending.BILLING</code>, <code>REQUEST_INSTALL_PACKAGES</code>, <code>ACCESSIBILITY_ACCESSIBILITY_SETTINGS</code> (that name is an invalid custom permission; real accessibility is protected by <code>BIND_ACCESSIBILITY_SERVICE</code>).</p>
+<h4 id="code-and-sdk-layer">Code and SDK layer</h4>
+<ul>
+<li><code>Settings.getOaid()</code>'s <code>landemu</code> random identifier is uploaded with <code>/activate/</code> and <code>/check/</code>; after patching, <code>checkVipStatus()</code> no longer sends requests.</li>
+<li>The <code>PrivacyPolicyDialog</code> dialog and forced exit are cleared by <code>checkAndShowPrivacyPolicyDialog()</code> returning + <code>isPrivacyPolicyAccepted()</code> always true.</li>
+<li>Third-party SDKs: Firebase (Analytics/RemoteConfig/Sessions/Installations/Perf/DataTransport), Umeng, BlackBox (<code>com.sagittarius.v6</code>); this patch changes <code>application android:name</code> from <code>com.sagittarius.v6.StubApplication</code> to <code>android.app.Application</code>, so the Baidu hardening shell and its device-fingerprint collection chain never start (the original <code>assets/baiduprotect*</code> and <code>libbaiduprotect.so</code> remain in the package but are no longer loaded).</li>
+</ul>
+<h3 id="15-patch-apk-produced">1.5 Patch APK produced</h3>
+<ul>
+<li>Patch DEX: <code>work/patch/classes_patched.dex</code> (disassembled from <code>work/patch/smali_app/</code>, modified, rebuilt with <code>smali a</code>, DEX version 039)</li>
+<li>Final package: <code>work/patch/out/xqzn40_signed.apk</code> (101,382,555 B, v3 signature valid, <code>zipalign -p 4</code> aligned)</li>
+<li>Verification:
+<ul>
+<li><code>apksigner verify</code> → Verifies (v3: true)</li>
+<li><code>aapt dump badging</code> → <code>com.su.chessbot</code> versionCode=400 versionName=40, launchable=<code>com.su.chessbot.MainActivity</code></li>
+<li>None of the 5 privacy-permission strings exist in the binary Manifest; <code>StubApplication</code> does not exist</li>
+<li>Disassembling <code>classes3.dex</code> confirms <code>MainActivity.checkVipStatus()</code> is short-circuited to <code>activated=true; isSuper16=true</code> and <code>Settings.isPrivacyPolicyAccepted()</code> is always <code>true</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="16-complete-method-for-packing-back-into-the-original-apk-reproducible">1.6 Complete method for packing back into the original APK (reproducible)</h3>
+<h4 id="route-notes">Route notes</h4>
+<p>The original package is a Baidu-hardening shell; business classes exist only in <code>cookie_270560.dex</code>, and the original package is v3-signed only (modifying any entry invalidates the v3 digest). This scheme:</p>
+<ol>
+<li>Modify <code>cookie_270560.dex</code> with <code>baksmali</code>/<code>smali</code> to get <code>classes_patched.dex</code>;</li>
+<li>In <code>AndroidManifest.xml</code>, delete the privacy permissions and change <code>application android:name</code> to <code>android.app.Application</code>;</li>
+<li>Copy ZIP entries one by one using the original APK as template (preserving the original compressed byte streams and ZIP flags), only replacing <code>AndroidManifest.xml</code>, adding <code>classes3.dex</code>, deleting the old <code>META-INF/CCHESS.*</code>, and splicing the original APK Signing Block back verbatim to keep the v3 block structure;</li>
+<li><code>zipalign -f -p 4</code> + <code>apksigner sign --v3-signing-enabled true</code> to re-sign.</li>
+</ol>
+<h4 id="commands-debian-environment-workpatch_commandssh">Commands (Debian environment, <code>work/patch_commands.sh</code>)</h4>
+<pre><code class="language-bash">cd /storage/emulated/0/KB/03_Android_APK/xqxn
+
+# 1) Disassemble the business DEX and edit smali (patches saved in work/patch/smali_app/)
+baksmali d com.su.chessbot/cookie_270560.dex -o work/patch/smali_app
+# ... modify MainActivity.smali / MainActivity$timer$1.smali / MoreSettingsActivity.smali / tools/Settings.smali ...
+smali a work/patch/smali_app -o work/patch/classes_patched.dex
+python3 -c "d=bytearray(open('work/patch/classes_patched.dex','rb').read()); d[4:7]=b'039'; open('work/patch/classes_patched.dex','wb').write(d)"
+
+# 2) Unpack the original APK for Manifest and resources (apktool 3.0.3 needs -p framework dir)
+apktool d xqzn40.apk -o work/patch/project_signed -p work/apktool_framework -f
+# Edit AndroidManifest.xml: delete privacy permissions, change application android:name, add versionCode/versionName
+# Fix apktool-generated res/values/ids.xml: &lt;id &gt; -&gt; &lt;item type="id" &gt;
+# Generate the binary AndroidManifest.xml with aapt2 compile/link (see work/patch/repack.py)
+
+# 3) Repack preserving the APK Signing Block structure (work/patch/repack.py)
+python3 work/patch/repack.py
+
+# 4) Align and re-sign
+zipalign -f -p 4 work/patch/out/xqzn40_patched.apk work/patch/out/xqzn40_aligned.apk
+keytool -genkeypair -keystore work/patch/debug.keystore -alias androiddebugkey \
+  -keyalg RSA -keysize 2048 -validity 10000 -storepass redacted -keypass redacted \
+  -dname "CN=Android Debug,O=Android,C=US"
+apksigner sign --ks work/patch/debug.keystore --ks-key-alias androiddebugkey \
+  --ks-pass pass:redacted --key-pass pass:redacted \
+  --v1-signing-enabled false --v2-signing-enabled false --v3-signing-enabled true \
+  --out work/patch/out/xqzn40_signed.apk work/patch/out/xqzn40_aligned.apk
+
+# 5) Verify and install
+apksigner verify --verbose work/patch/out/xqzn40_signed.apk
+aapt dump badging work/patch/out/xqzn40_signed.apk | head -20
+adb install -r work/patch/out/xqzn40_signed.apk
+</code></pre>
+<h4 id="failure-fallback-notes">Failure fallback notes</h4>
+<ul>
+<li>If it crashes after re-signing or Baidu hardening verification fails: this scheme already changed <code>android:name</code> to <code>android.app.Application</code> and no longer loads <code>libbaiduprotect.so</code>; if verification still fails, remove <code>assets/baiduprotect*</code>, <code>lib/arm64-v8a/libbaiduprotect.so</code>, and the <code>com/sagittarius/v6</code> smali (the dependencies in the original <code>classes.dex</code>/<code>classes2.dex</code> remain usable).</li>
+<li>apktool 3.0.3 under host Termux fails <code>apktool b</code> because <code>java.io.tmpdir</code> does not exist; using Debian's <code>apktool</code> and <code>aapt2</code>, or splicing the ZIP directly per <code>repack.py</code>, bypasses this.</li>
+<li>Keeping the original signature is impossible: the v3 signature covers all ZIP entries, so modifying the Manifest or DEX requires re-signing; the old <code>META-INF/CCHESS.*</code> must be deleted.</li>
+</ul>
+<h3 id="17-three-engine-tiers-changed-to-in-apk-local-pikafish-computation">1.7 Three engine tiers changed to in-APK local Pikafish computation</h3>
+<p>To make the three cloud-engine tiers genuinely usable without an external proxy, the three cloud-engine entry points in <code>MainActivity</code> were changed to the local engine:</p>
+<ul>
+<li><code>callCloudEngine2cWithPieces</code>: <code>setThreadCount(2)</code> → <code>callLocalEngineWithPieces</code></li>
+<li><code>callCloudEngineWithPieces</code>: <code>setThreadCount(8)</code> → <code>callLocalEngineWithPieces</code></li>
+<li><code>callCloudEngine16cWithPieces</code>: <code>setThreadCount(16)</code> → <code>callLocalEngineWithPieces</code></li>
+</ul>
+<p>Behavior after the change:</p>
+<ul>
+<li>Selecting any "cloud engine" tier, <code>callEngine</code> still routes into the corresponding <code>callCloudEngine*</code> method as before, but inside, the method directly sets the thread count and calls the local <code>libpikafish.so</code> JNI computation.</li>
+<li>Measured logs: <code>Using 2 threads</code> / <code>Using 8 threads</code> / <code>Using 16 threads</code>, followed by real moves such as <code>bestmove f6b6 車4平8</code>, <code>bestmove e1f2 士5进4</code>, <code>bestmove f6c6 車4平7</code>; no cloud requests, no crashes.</li>
+<li>Local engine resources <code>lib/arm64-v8a/libpikafish.so</code> and <code>assets/pikafish.nnue</code> are unchanged; NNUE loads normally (<code>NNUE evaluation using .../pikafish.nnue</code>).</li>
+</ul>
+<h3 id="18-files-kept-for-re-checking">1.8 Files kept for re-checking</h3>
+<pre><code>xqzn40.apk                              original package (unmodified)
+com.su.chessbot/                         original unpacked DEX (unmodified)
+work/analysis_report.md                  this report
+work/patch_commands.sh                   packaging command script
+work/jadx_app/                           business DEX decompiled Java
+work/patch/modified_smali/               4 patched smali files (for re-checking, incl. three tiers to local computation)
+work/patch/classes_patched.dex           patched business DEX
+work/patch/repack.py                     signing-block-preserving repack script
+work/patch/project_signed/AndroidManifest.xml  modified Manifest text
+work/patch/debug.keystore                re-signing keystore
+work/patch/out/xqzn40_signed.apk         final patch APK
+work/apktool_framework/                  empty framework directory (apktool needs it to run)
+</code></pre>
+<h2 id="2-p-chess-p象棋-228-licensing-removal--ecdsa-p-256-self-signed-keygen-report">2. P-Chess (P象棋) 2.2.8 licensing removal / ECDSA P-256 self-signed keygen report</h2>
+<h3 id="21-target-and-result">2.1 Target and result</h3>
+<ul>
+<li>Original package: <code>P象棋_2.2.8.apk</code>, <code>com.pchess.phess_flutter</code>, 2.2.8 (100), Baidu hardening shell <code>com.sagittarius.v6.StubApplication</code>.</li>
+<li>Patch package: <code>P象棋_2.2.8_patched.apk</code> (SHA-256 <code>518fa0b32c784c4244a488343fb9f4e315a5064a3f1aa118bd8f25957dcd3d35</code>).</li>
+<li>Keygen: <code>keygen.py</code> (ECDSA P-256 / SHA-256 / ASN.1 DER signatures, PCH1/PCH2 formats).</li>
+<li>Licensing verification result (measured in AndVM, diagnostic file): <code>source:"cross_check"</code>, <code>verdictA:1</code>, <code>verdictB:1</code>, <code>failed:false</code>, <code>expiresAt:0</code>, <code>jcaSignature:true</code>, <code>publicKeySha256:63840bc24574bc57c461f69280d397c941758ee6ba3641f6b734472ae92c8125</code>.</li>
+</ul>
+<h3 id="22-licensing-system">2.2 Licensing system</h3>
+<ul>
+<li>License code: <code>PCH1.&lt;b64url(JSON)&gt;.&lt;b64url(DER ECDSA P-256 SHA-256 sig)&gt;</code>; PCH2 same format.</li>
+<li>JSON fields: <code>v, product="pchess-android", licenseType="universal"|"device"|"account", device="*", issuedAt, expiresAt (0=permanent), features=["engine","online","recognition"], serial, keyId</code>.</li>
+<li>Original PCH1 public key: <code>MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEKQgLF3Ds/41Hpj5UBjALCKGsc8hA84Uhv1H6R/LGT74XZGq3fAct/IChaohSIq3oBDJlHF7PPSbCgv26hiWzGw==</code></li>
+<li>Replacement public key (self-generated): <code>MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEebUnKCzepF8/FDimYBtk1fZPTopSzg5q7ng7e5Tumvm+9Q9SBjr7zLSCnTPjh+zbyCW0WriRmwEXuEfHJztI0w==</code></li>
+<li>Original certificate pin: <code>upkYufPw-pdUzQsy2J2xq2nsj7h6ytWdYMLzKpVzjX0</code> (original certificate SHA-256 <code>ba9918b9f3f0fa9754cd0b32d89db1ab69ec8fb87acad59d60c2f32a95738d7d</code>)</li>
+<li>New certificate pin: <code>bQkBlA2XeHwho6NH2NilUirUY9qQNxHBe_eBuBJscZw</code> (new certificate SHA-256 <code>6d0901940d97787c21a3a347d8d8a5522ad463da903711c17bf781b8126c719c</code>)</li>
+</ul>
+<h3 id="23-unpacking-and-patch-points">2.3 Unpacking and patch points</h3>
+<ul>
+<li>The real Dex dumped from memory, <code>cookie_8985664.dex</code> (4194 classes, including <code>ChessApplication</code>, <code>MainActivity</code>, <code>galJFzWX93</code>), replaces the original shell <code>classes.dex</code>; <code>cookie_1053452.dex</code> serves as <code>classes2.dex</code> supplying AndroidX/Kotlin classes.</li>
+<li>Manifest application changed to <code>com.pchess.phess_flutter.ChessApplication</code>; Baidu shell assets/so deleted.</li>
+<li><code>galJFzWX93.smali</code> patches (<code>patch_smali.py</code> reproduces them):
+<ol>
+<li><code>array_2b4</code> XOR <code>array_2f6</code> → PCH1 public-key replacement; <code>array_36</code> XOR <code>array_78</code> → PCH2 public-key replacement.</li>
+<li><code>array_292</code> XOR <code>array_2ac</code> → certificate pin replaced with the new signing certificate's digest.</li>
+<li><code>syvvkhp5DF</code>: after <code>NativeProbe.qva</code> returns, <code>goto :cond_15</code>, skipping the native signature-verification result and taking the Java <code>SHA256withECDSA</code> path instead (using the replacement public key).</li>
+<li><code>bxih75EEpF</code>: always returns true (AUTO_TIME).</li>
+<li><code>nEkOh0mG5r</code>: entry <code>const/4 v12, 0x0</code>, making the time-state cross-check return null.</li>
+<li><code>t7D6uAq1Ts</code>: <code>NativeProbe.qvb</code> → <code>const/4 v6, 0x1</code>, <code>NativeAux.qwa</code> → <code>const/4 v0, 0x1</code>.</li>
+<li><code>sEBUq8JU0M</code>: <code>NativeProbe.qvb</code> → <code>const/4 v7, 0x1</code>, <code>NativeAux.qwa</code> → <code>const/4 v3, 0x1</code>.</li>
+</ol>
+</li>
+<li><code>MainActivity.smali</code>:
+<ul>
+<li><code>onCreate</code> window layout hook <code>pWsDpR0ZSU.nZWWCR2hqE</code> → <code>nop</code> (avoids the activation page being misjudged into an error dialog).</li>
+<li><code>kAGHB6qmfJ</code> (<code>returnHomeAfterStart</code>) always false.</li>
+</ul>
+</li>
+<li><code>wzNiE8qnM5.smali</code> case 1 (OnlineCapture returns to desktop): <code>startActivity(ACTION_MAIN, CATEGORY_HOME)</code> and <code>moveTaskToBack</code> → <code>nop</code>.</li>
+<li><code>lib/arm64-v8a/libapp.so</code> offset 393095: PCH1 public-key base64 replaced in sync (same length, 124 bytes).</li>
+</ul>
+<h3 id="24-keygen-usage">2.4 Keygen usage</h3>
+<pre><code class="language-bash">cd work/pchess
+python3 keygen.py --verify --out generated_code.txt
+# Specify tier:
+python3 keygen.py --type universal --device '*' --features engine,online,recognition --expires-at 0 --verify
+python3 keygen.py --type device --device PCH-XXXX-XXXX-XXXX-XXXX --expires-at 1798335352 --verify
+python3 keygen.py --prefix PCH2 --verify
+</code></pre>
+<h3 id="25-measured-records">2.5 Measured records</h3>
+<ul>
+<li>Clean cold start: no crashes, no <code>ClassNotFoundException</code>, no dex2oat verification errors.</li>
+<li>Official trial-code baseline (original APK): <code>verdictA:1, verdictB:1, failed:false</code>.</li>
+<li>Keygen permanent code (patch APK): <code>verdictA:1, verdictB:1, failed:false, expiresAt:0, jcaSignature:true</code>.</li>
+<li>Engine initialization log: <code>APK 中未找到条目 lib/arm64-v8a/libpikafish.so</code> ("entry lib/arm64-v8a/libpikafish.so not found in APK"); the original APK likewise has no such so — a built-in engine absence, not a licensing problem.</li>
+<li>Frida unavailable in AndVM: <code>Unable to locate the Android linker</code> (<code>/system/bin/linker64</code> does not match frida 16.7.4's expected path).</li>
+</ul>
+<h3 id="26-reproduction">2.6 Reproduction</h3>
+<pre><code class="language-bash">cd work/pchess
+python3 build_final.py
+</code></pre>
+<h3 id="27-pikafish-engine-package-now-built-in">2.7 Pikafish engine package (now built in)</h3>
+<ul>
+<li>Official source: <code>https://github.com/official-pikafish/Pikafish/releases/download/Pikafish-2026-09-06/Pikafish.2026-09-06.7z</code></li>
+<li>Built into the patch APK:
+<ul>
+<li><code>lib/arm64-v8a/libpikafish.so</code> (2,413,440 B, from <code>Pikafish-Android-arm64-universal</code>)</li>
+<li><code>assets/pikafish.nnue</code> (50,706,378 B)</li>
+<li><code>assets/pikafishassets.zip</code> (51,652,774 B, containing the two items above, for <code>importPikafishResourcePack</code>)</li>
+</ul>
+</li>
+<li>The original package has no engine so, causing the log <code>APK 中未找到条目: lib/arm64-v8a/libpikafish.so</code> / <code>Engine init failed</code>; now supplied.</li>
+<li>Standalone files: <code>Pikafish.2026-09-06.7z</code>, <code>pikafishassets.zip</code>, <code>Pikafish_extract/</code> (the extracted Pikafish tree is third-party open-source documentation and is not reproduced here).</li>
+</ul>
+<h2 id="3-chinese-chess-recognition--game-record-recognition-modelsreadme">3. Chinese chess recognition / game-record recognition (models/readme)</h2>
+<ul>
+<li>Chinese Chess Recognition</li>
+<li>Xiangqi Recognition</li>
+</ul>
+<h3 id="online-demo">Online demo</h3>
+<p><a href="https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition">huggingface space demo</a></p>
+<blockquote>
+<p>Black pieces （将士相马车炮卒， general/advisor/elephant/horse/chariot/cannon/soldier, abbreviated <code>kabnrcp</code>), red pieces （帅将相马车炮卒， abbreviated <code>KABNRCP</code>) + other, abbreviated <code>x</code> + empty square, abbreviated <code>.</code></p>
+</blockquote>
+<p><a href="https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_pose/examples/run_on_colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="colab"></a> pose-detection</p>
+<p><a href="https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_reg/examples/run_on_colab.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="colab"></a> cchess_reg</p>
+<blockquote>
+<p>[pose_data.zip download]<a href="https://drive.google.com/file/d/1z5iIw3M_cpYW9Wyu33RPszoz0HWsQdiM/view?usp=drive_link">https://drive.google.com/file/d/1z5iIw3M_cpYW9Wyu33RPszoz0HWsQdiM/view?usp=drive_link</a></p>
+</blockquote>
+<h3 id="pretrained-model">Pretrained model</h3>
+<ul>
+<li><a href="https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/tree/main/onnx">https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/tree/main/onnx</a></li>
+</ul>
+<h3 id="abstract">Abstract</h3>
+<p>Xiangqi recognition in real scenes: predict the game information directly from an image (board position, piece positions, piece types).</p>
+<p>In real scenes, shooting angle, board, and pieces all affect recognition. This project tries deep learning with two steps: <strong>board alignment</strong> and <strong>multi-region classification detection</strong>.</p>
+<p>It also adopts a Swin Transformer2 network architecture, finally generating a 10x9x16 feature map to predict the game information.</p>
+<p><code>[Figure 1: assets/flow.jpg — image not included in source notes]</code></p>
+<h3 id="background">Background</h3>
+<p>In everyday game recognition, besides piece positions and classification, one must also consider board tilt, pieces placed askew, and complex board backgrounds.</p>
+<h3 id="related-work">Related work</h3>
+<ul>
+<li>Stepwise processing strategy
+<ul>
+<li>Attempted methods</li>
+<li>End-to-end recognition</li>
+<li>Object detection and keypoint detection</li>
+<li>Multi-region classification detection</li>
+</ul>
+</li>
+</ul>
+<h4 id="stepwise-processing-strategy">Stepwise processing strategy</h4>
+<h5 id="other-methods-attempted">Other methods attempted</h5>
+<p>Early in the project, many methods were tried, all with limitations.</p>
+<p>For example:</p>
+<ol>
+<li>Based on text recognition; results not ideal.</li>
+<li>YOLO, needing pieces at different angles and sizes, requiring lots of diverse data.</li>
+<li>Using the LineNet model, detecting the board's straight lines.
+<ul>
+<li><code>[Figure 3: assets/detected_lines.png — image not included]</code></li>
+<li>But xiangqi pieces sit on the lines and interfere with line prediction</li>
+</ul>
+</li>
+</ol>
+<h5 id="end-to-end-recognition">End-to-end recognition</h5>
+<p>This is the final goal? But also the hardest, most complex scheme, needing enough data resources. Referring to international chess's <a href="https://arxiv.org/html/2310.04086?_immersive_translate_auto_translate=1">End-to-End Chess Recognition</a>, it can be implemented following that paper's ideas. Real-scene annotated samples are also hard to obtain and annotate.</p>
+<p>In sum, stepwise processing is, for me, the more feasible scheme; each step is relatively simple and easier to verify.</p>
+<h5 id="keypoint-detection">Keypoint detection</h5>
+<p>Find the board's four corner points, for predicting board alignment:</p>
+<pre><code>A0         ...          A8
+...
+...
+...
+...
+...
+...
+...
+J0         ...          J8
+</code></pre>
+<ul>
+<li>A0 and A8 are black's two corner points</li>
+<li>J0 and J8 are red's two corner points</li>
+</ul>
+<h5 id="multi-region-classification-detection">Multi-region classification detection</h5>
+<ul>
+<li>Prerequisite: perspective transform, aligning the board
+<ul>
+<li>Through the 4 corner points, the image can be perspective-transformed into a top-down view.</li>
+</ul>
+</li>
+</ul>
+<p>This method fits xiangqi very well:</p>
+<ol>
+<li>It reduces the effect of board tilt: everything converts to a top-down angle, and tilt's effect can basically be ignored. (A top-down view doesn't suit international chess.)</li>
+<li>It reduces background interference.</li>
+<li>Board and piece size variation: after perspective transform, board sizes are basically made consistent, and piece sizes fall within a range too.</li>
+</ol>
+<p>Multi-region: 10x9 regions, each region 16-class. Coupled to the xiangqi layout.</p>
+<p>Pass the top-down view through the backbone, then use convolution to process feature information; the final feature size is 10x9x16.</p>
+<p>Final output feature map:</p>
+<pre><code>          +----------+
+         /          /|
+        /         16 |
+       /          /  |
+      +----9-----+   |
+      |          |   |
+      |          |   |
+      |          |   |
+      |         10   +
+      |          |  /
+      |          | /
+      |          |/
+      +----------+
+</code></pre>
+<h5 id="16-classes">16 classes</h5>
+<p>The 16 classes include: black pieces （将士相马车炮卒 abbreviated <code>kabnrcp</code>), red pieces （帅将相马车炮卒 abbreviated <code>KABNRCP</code>) + other abbreviated <code>x</code> + empty square abbreviated <code>.</code></p>
+<h3 id="dataset-and-evaluation">Dataset and evaluation</h3>
+<ul>
+<li>Dataset</li>
+<li>Data augmentation</li>
+<li>Loss function</li>
+<li>Evaluation metrics</li>
+<li>SOTA</li>
+</ul>
+<h4 id="dataset">Dataset</h4>
+<p>pose demo: <a href="https://drive.google.com/file/d/1pbUt9mTVxpNQahZUmYKMPYMh0MS7KJ3O/view?usp=drive_link">https://drive.google.com/file/d/1pbUt9mTVxpNQahZUmYKMPYMh0MS7KJ3O/view?usp=drive_link</a></p>
+<p>cchess_reg demo: <a href="https://drive.google.com/file/d/1EHv_pafyCb6qa0DTwZVL3yrz4wHt7TuM/view?usp=drive_link">https://drive.google.com/file/d/1EHv_pafyCb6qa0DTwZVL3yrz4wHt7TuM/view?usp=drive_link</a></p>
+<h4 id="data-augmentation">Data augmentation</h4>
+<p>Besides conventional methods, xiangqi-specific augmentations were added:</p>
+<ol>
+<li><code>CChessMixSinglePngCls</code>: fill pieces onto the board and modify the corresponding label, with random rotation of the pieces.</li>
+<li><code>CChessHalfFlip</code>: the xiangqi version of flipping.</li>
+</ol>
+<h4 id="loss-function">Loss function</h4>
+<p>Loss uses <code>KLDiscretLoss</code> + <code>SmoothL1Loss</code></p>
+<p>todo:</p>
+<ol>
+<li><code>Wing Loss</code></li>
+<li><code>FocalLoss</code></li>
+</ol>
+<h4 id="evaluation-metrics">Evaluation metrics</h4>
+<p>Besides conventional multi-class methods (Accuracy, Recall, F1) — but the differences are small:</p>
+<ul>
+<li>A whole game of 90 pieces all correct counts as fully correct
+<ul>
+<li>full-err-k: $= \frac{\text{games with} \leq k \text{ wrong pieces}}{\text{all games}}$</li>
+</ul>
+</li>
+<li>On this validation set
+<ul>
+<li>full-err-zero: 0.83</li>
+<li>full-err-1: 0.90</li>
+<li>full-err-3: 0.96</li>
+</ul>
+</li>
+</ul>
+<h4 id="todo">TODO</h4>
+<ul>
+<li>Limitations
+<ul>
+<li>Black chariot vs. black soldier: high similarity</li>
+<li>Angle: top-down is best; tilt angle also affects recognition rate</li>
+</ul>
+</li>
+<li>More directions
+<ul>
+<li>Collect data (more piece styles, board styles)</li>
+</ul>
+</li>
+</ul>
+<h4 id="sota">SOTA</h4>
+<p>So far only Qilu （棋路） and Tiantian Xiangqi （天天象棋） have been found with similar functionality.</p>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>cchess_reg</th>
+<th>Tiantian Xiangqi</th>
+<th>Qilu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>❌</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>3</td>
+<td>4</td>
+<td>6</td>
+</tr>
+<tr>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>17</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Details: <a href="/docs/sota_comparison.md">SOTA comparison</a></p>
+<h3 id="technical-framework">Technical framework</h3>
+<p>This project is developed based on the following open-source frameworks:</p>
+<ul>
+<li><a href="https://github.com/open-mmlab/mmpose">MMPose</a>: for board keypoint detection</li>
+<li><a href="https://github.com/open-mmlab/mmpretrain">MMPretrain</a>: for piece classification recognition</li>
+</ul>
+<p>Thanks to the OpenMMLab team for providing these excellent tools, making this project's development possible.</p>
+<h3 id="references">References</h3>
+<h3 id="appendix">Appendix</h3>
+<ul>
+<li><a href="https://arxiv.org/html/2310.04086?_immersive_translate_auto_translate=1">End-to-End Chess Recognition</a></li>
+<li><a href="">RTMPose</a></li>
+</ul>
+<h4 id="source-code">Source code</h4>
+<p><a href="https://github.com/TheOne1006/chinese-chess-recognition">https://github.com/TheOne1006/chinese-chess-recognition</a></p>
+<p>Install:</p>
+<pre><code class="language-bash">pip install -e .
+</code></pre>
+<p>File structure:</p>
+<pre><code>.
+├── cchess_pose/  # keypoint detection
+├── cchess_reg/  # game classification
+</code></pre>
+<h4 id="dataset-1">Dataset</h4>
+<ul>
+<li>
+<p>Data statistics</p>
+</li>
+<li>
+<p>Example image</p>
+</li>
+</ul>
+<p><code>[result: assets/demo001_result.png — image not included]</code></p>
+</div></article><nav class="prevnext"><a href="/posts/p-26-zhouyi-apps-unpacking.html"><span class="lbl">← PREV</span>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones</a><a href="/posts/p-24-slow-read-cad-scanner.html" style="text-align:right"><span class="lbl">NEXT →</span>Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner&#39;s Client-Only Paywall</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-25-xiangqi-zhinang-pchess.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=5" defer></script></body></html>
