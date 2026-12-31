@@ -22,7 +22,7 @@ const banner = [
   </div>
 
   <div class="welcome">
-    <pre class="banner" aria-label="NOTHING">{banner}</pre>
+    <svg class="banner-svg" viewBox="0 0 580 92" role="img" aria-label="NOTHING" preserveAspectRatio="xMidYMid meet">{banner.split('\n').map((line,i)=>(<text x="290" y={14+i*15} text-anchor="middle" textLength="570" lengthAdjust="spacingAndGlyphs">{line}</text>))}</svg>
     <p class="ver"><b>NOTHING BLOG v2.0</b> — reverse engineering notes · felixdsh2.eu.cc</p>
     <p class="hint">welcome. type <code>help</code> in the command line below, or press <code>/</code> to focus it.</p>
   </div>
