@@ -1,26 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts } from '../lib/posts';
-const posts = await getPosts();
-const total = posts.reduce((a,p)=>a+p.data.words,0);
-import { fmtDate, postUrl } from '../lib/posts';
-const notes=[...posts].sort((a,b)=>b.data.words-a.data.words).slice(0,4);
 ---
-<Base title="About · Nothing" desc="About — Nothing" path="about.html" active="ABOUT">
-<main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · ABOUT</div>
-<h1 class="reveal">ABOUT<span class="cursor-blink">_</span></h1><p class="page-sub reveal">Code · Reverse Engineering · Always on the road.</p></div></section>
-<section class="section"><div class="wrap"><div class="about-grid reveal"><div class="about-text">
-<p class="lead">I'm <b>nothing</b> — Code · Reverse Engineering · Always on the road.</p>
-<p>Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering. Ten long-form lab notebooks, {total.toLocaleString()} words, hashes and offsets included.</p>
-<p><span class="prompt">nothing@felixdsh2:~$</span> whoami → nothing</p></div>
-<div class="toolchain"><div class="panel-head"><span>PRIMARY TOOLCHAIN</span></div>
-<div class="tc-row"><span>DESKTOP ANALYSIS</span><p>IDA Pro · Ghidra · x64dbg · WinDbg</p></div>
-<div class="tc-row"><span>MOBILE ANALYSIS</span><p>JADX · Frida · Smali · APKTool</p></div>
-<div class="tc-row"><span>CRYPTO &amp; LICENSING</span><p>RSA · ECDSA · AES-GCM · Keystore</p></div>
-<div class="tc-row"><span>ENGINEERING</span><p>Python · C/C++ · PowerShell · WSL2</p></div></div></div>
-<div class="about-stats reveal"><div><b>{posts.length}</b><span>POSTS</span></div><div><b>{total.toLocaleString()}</b><span>WORDS</span></div><div><b>5</b><span>CATEGORIES</span></div><div><b class="lime">ONLINE</b><span>STATUS</span></div></div>
-</div></section>
-<section class="section alt"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">02</span><h2>SELECTED NOTES</h2><span class="sec-note">long-form</span></div>
-<div class="notes-grid">{notes.map((p,i)=><a class="note reveal" href={postUrl(p.data.slug)}><span class="note-eyebrow">{String(i+1).padStart(2,'0')} / {p.data.category.toUpperCase()}</span><h3>{p.data.title}</h3><span class="note-meta">{p.data.words.toLocaleString()} words · {fmtDate(p.data.date)}</span></a>)}</div>
-<div class="hero-btns reveal" style="margin:44px 0 0"><a class="btn solid" href="index.html#posts">READ POSTS</a><a class="btn" href="contact.html">CONTACT →</a></div>
-</div></section></main></Base>
+<Base title="About · Nothing" active="about" statusFile="~/blog/about">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> whoami</div>
+  <div class="grid2">
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ PROFILE ├</span><span class="r">whoami</span></div>
+      <div class="panel-b">
+        <div class="profile-name">nothing<span class="cursor"></span></div>
+        <div class="profile-role">Code · Reverse Engineering · Always on the road</div>
+        <p class="profile-bio">Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering. Ten long-form lab notebooks, 50,638 words, hashes and offsets included.</p>
+        <div class="kv" style="margin-top:8px">
+          <div><span class="k">POSTS</span><a href="/#posts">ls ~/posts →</a></div>
+          <div><span class="k">CONTACT</span><a href="/contact.html">ping →</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ TOOLCHAIN ├</span><span class="r">~/tools</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">DESKTOP</span>IDA Pro · Ghidra · x64dbg · WinDbg</div>
+        <div><span class="k">MOBILE</span>JADX · Frida · Smali · APKTool</div>
+        <div><span class="k">CRYPTO</span>RSA · ECDSA · AES-GCM · Keystore</div>
+        <div><span class="k">ENGINEERING</span>Python · C/C++ · PowerShell · WSL2</div>
+      </div>
+    </section>
+  </div>
+</Base>

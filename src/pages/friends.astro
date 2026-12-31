@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Friends · Nothing" desc="Friends — Nothing" path="friends.html" active="CONTACT">
-<main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · FRIENDS</div>
-<h1 class="reveal">FRIENDS<span class="cursor-blink">_</span></h1><p class="page-sub reveal">Neighbours on the same road.</p></div></section>
-<section class="section"><div class="wrap"><div class="contact-grid duo reveal">
-<a class="contact-card" href="https://github.com/JM-919" target="_blank" rel="noopener"><span>GITHUB</span><b>JM-919</b><i>↗</i></a>
-<a class="contact-card" href="index.html"><span>THIS SITE</span><b>Nothing · felixdsh2.eu.cc</b><i>→</i></a></div>
-<p class="reveal muted">Want to swap links? Ping me via GitHub or email.</p>
-</div></section></main></Base>
+<Base title="Friends · Nothing" active="contact" statusFile="~/blog/friends">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> cat ~/friends</div>
+  <section class="panel" style="max-width:680px">
+    <div class="panel-h"><span class="t">┤ FRIENDS ├</span><span class="r">neighbours on the same road</span></div>
+    <div class="panel-b kv">
+      <div><span class="k">GITHUB</span><a href="https://github.com/JM-919" target="_blank" rel="noopener">github.com/JM-919 ↗</a></div>
+      <div><span class="k">THIS SITE</span><a href="/">Nothing · felixdsh2.eu.cc</a></div>
+      <div><span class="k">SWAP LINKS</span>ping me via GitHub</div>
+    </div>
+  </section>
+</Base>

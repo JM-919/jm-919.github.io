@@ -1,1 +1,15 @@
-{"name":"nothing-blog","type":"module","version":"1.0.0","scripts":{"dev":"astro dev","build":"astro build && pagefind --site dist","preview":"astro preview","new":"node scripts/new-post.mjs"},"dependencies":{"astro":"^5.0.0","@astrojs/rss":"^4.0.0"},"devDependencies":{"pagefind":"^1.0.0"}}
+{
+  "name": "nothing-blog",
+  "type": "module",
+  "version": "2.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "new": "node scripts/new-post.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "@astrojs/rss": "^4.0.0"
+  }
+}

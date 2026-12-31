@@ -1,30 +1,26 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts, fmtDate } from '../../lib/posts';
-import { render } from 'astro:content';
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post, i) => ({ params: { slug: post.data.slug }, props: { post, i, prev: posts[i-1], next: posts[i+1] } }));
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths(){
+  const posts=(await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+  return posts.map((p,i)=>({params:{slug:p.data.slug},props:{post:p,prev:posts[i-1],next:posts[i+1]}}));
 }
-const { post, i, prev, next } = Astro.props; const p = post.data;
+const { post, prev, next } = Astro.props;
 const { Content } = await render(post);
+const fmt=(d:Date)=>d.toISOString().slice(0,10);
 ---
-<Base title={`${p.title} · Nothing`} desc={p.desc} path={`posts/${p.slug}.html`} prefix="../" active="POSTS">
-<main><section class="post-hero"><div class="wrap">
-<div class="crumb mono reveal"><span class="prompt">nothing@felixdsh2:~/posts$</span> cat {p.slug}.html</div>
-<div class="work-eyebrow reveal"><span>{String(i+1).padStart(2,'0')} / {p.category.toUpperCase()}</span><span>{fmtDate(p.date)}</span></div>
-<h1 class="reveal">{p.title}</h1>
-<p class="post-desc reveal">{p.desc}</p>
-<div class="post-meta reveal"><span>by <b>nothing</b></span><span>{fmtDate(p.date)}</span><span>{p.category}</span><span>{p.words.toLocaleString()} words</span><span>{p.readMins} min read</span></div>
-<div class="work-tags reveal">{p.tags.map((t:string)=><a href={`../index.html?tag=${t}`}>#{t}</a>)}</div>
-</div></section>
-<div class="wrap post-layout"><aside class="toc" id="toc"><div class="panel-head"><span>◈ outline</span></div><nav id="toc-nav"></nav></aside>
-<article class="article-body" data-pagefind-body><Content />
-<hr /><div class="comments"><div class="sec-head sm"><span class="sec-num">§</span><h2>COMMENTS</h2></div>
-<div id="ut-box"></div><p id="ut-fallback" hidden>Comments load from GitHub Issues — if this stays blank, the network blocked it.</p></div>
-<nav class="prev-next">
-{prev ? <a class="pn" href={`${prev.data.slug}.html`}><span>← PREVIOUS</span><b>{prev.data.title}</b></a> : <span class="pn dim"><span>← PREVIOUS</span><b>—</b></span>}
-{next ? <a class="pn" href={`${next.data.slug}.html`}><span>NEXT →</span><b>{next.data.title}</b></a> : <span class="pn dim"><span>NEXT →</span><b>—</b></span>}
-</nav>
-</article></div></main>
+<Base title={`${post.data.title} · Nothing`} desc={post.data.desc} active="posts" statusFile={`~/posts/${post.data.slug}.html`} progress={true}>
+  <article class="post">
+    <p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat {post.data.slug}.html</p>
+    <span class="cat">{post.data.category}</span>
+    <h1>{post.data.title}</h1>
+    <p class="meta">nothing · {fmt(post.data.date)} · {post.data.words.toLocaleString()} words · {post.data.readMins} min read · {post.data.tags.map(t=>'#'+t).join(' ')}</p>
+    <div class="prose"><Content /></div>
+  </article>
+  <section class="panel"><div class="panel-h"><span class="t">┤ COMMENTS ├</span><span class="r">github issues</span></div>
+  <div class="panel-b"><div id="ut-box"></div><p id="ut-fallback" hidden>Comments load from GitHub Issues — if this stays blank, the network blocked it.</p></div></section>
+  <nav class="prevnext">
+    {prev ? <a href={`/posts/${prev.data.slug}.html`}><span class="lbl">← PREV</span>{prev.data.title}</a> : <span></span>}
+    {next ? <a href={`/posts/${next.data.slug}.html`} style="text-align:right"><span class="lbl">NEXT →</span>{next.data.title}</a> : <span></span>}
+  </nav>
 </Base>

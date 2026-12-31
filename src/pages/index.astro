@@ -1,73 +1,112 @@
 ---
 import Base from '../layouts/Base.astro';
-import Shell from '../components/Shell.astro';
-import PostCard from '../components/PostCard.astro';
-import { getPosts, fmtDate, postUrl } from '../lib/posts';
-const posts = await getPosts();
-const totalWords = posts.reduce((a,p)=>a+p.data.words,0);
-const cats = [...posts.reduce((m,p)=>m.set(p.data.category,(m.get(p.data.category)||0)+1),new Map())];
-const skills = [
- ["Licensing Algorithms","ALGORITHM RECOVERY / KEYGEN LOGIC","Recover serial, machine-binding and license-validation logic from installers and apps; rebuild it as reproducible prototypes.",["RSA","ECDSA","Keystore"]],
- ["Android Reverse Engineering","APK / DEX / NATIVE CODE","Trace APK, DEX and native libraries through decompilation, runtime observation and patch verification.",["DEX","Smali","ARM64"]],
- ["Patch Mods","BINARY PATCHING / UPDATE BYPASS","Locate checks, neutralize forced updates and VIP gates, and document every byte that changed.",["Patch","Hook","Diff"]],
- ["Server Anatomy","PROTOCOL / ENDPOINT ANALYSIS","Map validation servers, request signing and offline fallbacks when the original service disappears.",["HTTP","Signing","Replay"]],
- ["Dev Environment","WSL2 / TOOLCHAIN NOTES","Keep Windows, WSL2 and plugin toolchains working — and write down what actually fixed it.",["Win11","WSL2","Ubuntu"]],
-];
-const ticker = ["REVERSE ENGINEERING","LICENSING","ANDROID","DEX","SMALI","ARM64","KEYSTORE","PATCH MODS","WSL2","IDA","HOOK","KEYGEN"];
-const notes = [...posts].sort((a,b)=>b.data.words-a.data.words).slice(0,4);
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+const cats = ['All', ...new Set(posts.map(p=>p.data.category))];
+const totalWords = posts.reduce((s,p)=>s+p.data.words,0);
+const fmt = (d:Date)=>d.toISOString().slice(0,10);
+const banner = [
+'███╗   ██╗ ██████╗ ████████╗██╗  ██╗██╗███╗   ██╗ ██████╗',
+'████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║██║████╗  ██║██╔════╝',
+'██╔██╗ ██║██║   ██║   ██║   ███████║██║██╔██╗ ██║██║  ███╗',
+'██║╚██╗██║██║   ██║   ██║   ██╔══██║██║██║╚██╗██║██║   ██║',
+'██║ ╚████║╚██████╔╝   ██║   ██║  ██║██║██║ ╚████║╚██████╔╝',
+'╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝',
+].join('\n');
 ---
-<Base title="Nothing — Reverse Engineering Notes" desc="Notes on Android reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering." path="" active="HOME">
-<main>
-<section class="hero"><div class="wrap hero-grid">
-<div class="hero-left">
-<div class="eyebrow reveal">NOTHING · REVERSE ENGINEER</div>
-<h1 class="reveal">NOTH<span class="lime">ING</span><span class="cursor-blink">_</span></h1>
-<div class="hero-prompt reveal"><span class="prompt">nothing@felixdsh2:~$</span> <span id="typewriter"></span><span class="caret"></span></div>
-<p class="hero-sub reveal"><b>Reverse Engineer</b> · licensing algorithms, Android patch mods and binary anatomy — written down so the next dig starts further in.</p>
-<div class="hero-btns reveal"><a class="btn solid" href="#posts">READ POSTS</a><a class="btn" href="https://github.com/JM-919" target="_blank" rel="noopener">GITHUB ↗</a></div>
-<div class="hero-stats reveal"><div><b>{posts.length}</b><span>POSTS</span></div><div><b>{totalWords.toLocaleString()}</b><span>WORDS</span></div><div><b>{cats.length}</b><span>CATEGORIES</span></div><div><b class="lime">ONLINE</b><span>STATUS</span></div></div>
-</div>
-<div class="binary reveal" id="binary">
-<div class="panel-head"><span>◈ nothing / binary.view</span><span>DEMO · x86_64</span></div>
-<div class="bin-title"><span>INSIDE THE BINARY</span><span class="mono lime">analyze(post)</span></div>
-<ol class="disasm" id="disasm"></ol>
-<div class="regs" id="regs"></div>
-<div class="bin-foot"><span>SYSV AMD64 · DEMO</span><span id="bin-note">stepping…</span></div>
-</div></div></section>
-<div class="ticker"><div class="ticker-track">{[...ticker,...ticker].map(k=><span>{k} //</span>)}</div></div>
+<Base active="home" statusFile="~/blog — index">
+  <div class="boot">
+    [ <span class="ok">OK</span> ] mounting /dev/notes … {posts.length} entries<br>
+    [ <span class="ok">OK</span> ] loading toolchain: ida · ghidra · jadx · frida<br>
+    [ <span class="ok">OK</span> ] nothing@felixdsh2 login successful
+  </div>
 
-<section class="section" id="about"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">01</span><h2>ABOUT</h2><span class="sec-note">whoami</span></div>
-<div class="about-grid reveal"><div class="about-text">
-<p class="lead">I'm <b>nothing</b>. I study how software behaves beneath the surface — from license checks and activation flows to the protection layers that obscure them.</p>
-<p>My work spans Android apps, Windows installers and the occasional macOS binary. I recover program logic, follow runtime transformations, and separate useful semantics from obfuscation — then turn the findings into reproducible notes, algorithm prototypes and reversible patches.</p>
-<p>Every post here is a lab notebook: targets, hashes, offsets and dead ends included.</p></div>
-<div class="toolchain"><div class="panel-head"><span>PRIMARY TOOLCHAIN</span></div>
-<div class="tc-row"><span>DESKTOP ANALYSIS</span><p>IDA Pro · Ghidra · x64dbg · WinDbg</p></div>
-<div class="tc-row"><span>MOBILE ANALYSIS</span><p>JADX · Frida · Smali · APKTool</p></div>
-<div class="tc-row"><span>CRYPTO &amp; LICENSING</span><p>RSA · ECDSA · AES-GCM · Keystore</p></div>
-<div class="tc-row"><span>ENGINEERING</span><p>Python · C/C++ · PowerShell · WSL2</p></div></div></div>
-</div></section>
+  <div class="welcome">
+    <pre class="banner" aria-label="NOTHING">{banner}</pre>
+    <p class="ver"><b>NOTHING BLOG v2.0</b> — reverse engineering notes · felixdsh2.eu.cc</p>
+    <p class="hint">welcome. type <code>help</code> in the command line below, or press <code>/</code> to focus it.</p>
+  </div>
 
-<section class="section alt" id="posts"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">02</span><h2>POSTS</h2><span class="sec-note">ls -lt ~/posts</span></div>
-<div class="posts-bar reveal"><div class="pills"><button class="pill on" data-filter="All">All <sup>{posts.length}</sup></button>{cats.map(([c,n])=><button class="pill" data-filter={c}>{c} <sup>{n}</sup></button>)}</div>
-<input id="post-search" type="search" placeholder="grep posts…" aria-label="Search posts" /></div>
-<div class="works" id="works">{posts.map((p,i)=><PostCard post={p} index={i} />)}</div>
-<p class="empty" id="posts-empty" hidden>grep: no matches. <button id="reset-filter">reset</button></p>
-</div></section>
+  <div class="grid2">
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ PROFILE ├</span><span class="r">whoami</span></div>
+      <div class="panel-b">
+        <div class="profile-name">nothing<span class="cursor"></span></div>
+        <div class="profile-role">Code · Reverse Engineering · Always on the road</div>
+        <p class="profile-bio">I study how software behaves beneath the surface — license checks, activation flows, and the protection layers that obscure them. Every post is a lab notebook: targets, hashes, offsets and dead ends included.</p>
+        <div class="kv" style="margin-top:8px">
+          <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+          <div><span class="k">GITHUB</span><a href="https://github.com/JM-919">github.com/JM-919</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ SYSINFO ├</span><span class="r">nothing@felixdsh2</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">OS</span>Android / Win11 + WSL2</div>
+        <div><span class="k">SHELL</span>bash · termux userland</div>
+        <div><span class="k">FOCUS</span>licensing · patch mods</div>
+        <div><span class="k">TARGETS</span>apk · pe · mach-o · dmg</div>
+        <div><span class="k">POSTS</span><span class="bar">██████████</span> {posts.length}/10</div>
+        <div><span class="k">WORDS</span>{totalWords.toLocaleString()}</div>
+        <div><span class="k">STATUS</span><span class="acc">● ONLINE</span> — always on the road</div>
+      </div>
+    </section>
+  </div>
 
-<section class="section" id="skills"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">03</span><h2>SKILLS</h2><span class="sec-note">selected focus</span></div>
-<div class="acc-list">{skills.map(([t,s,d,ch],i)=><div class="acc reveal"><button class="acc-head"><span class="acc-idx">{String(i+1).padStart(2,'0')}</span><span class="acc-title">{t}</span><span class="acc-sub">{s}</span><span class="acc-plus">+</span></button>
-<div class="acc-body"><p>{d}</p><div class="chip-row">{(ch as string[]).map(c=><span>{c}</span>)}</div></div></div>)}</div></div></section>
+  <section class="panel" id="posts">
+    <div class="panel-h"><span class="t">┤ POSTS ├</span><span class="r">ls -lt ~/posts — {posts.length} entries</span></div>
+    <div class="filter-row">
+      <span class="grep">grep -i</span>
+      <input class="search" id="postSearch" type="search" placeholder="&quot;keyword&quot; ~/posts …" aria-label="Search posts">
+      <div class="filters">{cats.map((c,i)=><button data-cat={c} class={i===0?'on':''}>{c}</button>)}</div>
+    </div>
+    <div class="tui-table">
+      <div class="thead"><span>#</span><span>DATE</span><span>TITLE</span><span class="cat">CATEGORY</span><span class="num">WORDS</span><span class="num mins">MIN</span></div>
+      {posts.map((p,i)=>(
+        <a class="trow" data-cat={p.data.category} href={`/posts/${p.data.slug}.html`}>
+          <span class="idx">[{String(i+1).padStart(2,'0')}]</span>
+          <span class="date">{fmt(p.data.date)}</span>
+          <span class="title">{p.data.title}<span class="desc" set:html={p.data.desc}></span></span>
+          <span class="cat">{p.data.category}</span>
+          <span class="num">{p.data.words.toLocaleString()}</span>
+          <span class="num mins">{p.data.readMins}m</span>
+        </a>
+      ))}
+    </div>
+    <div class="table-foot"><span id="shownCount">{posts.length} / {posts.length} shown</span><span>hover = select · click = open · or type <span class="acc">open n</span> below</span></div>
+  </section>
 
-<section class="section alt" id="research"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">04</span><h2>SELECTED NOTES</h2><span class="sec-note">long-form</span></div>
-<div class="notes-grid">{notes.map((p,i)=><a class="note reveal" href={postUrl(p.data.slug)}><span class="note-eyebrow">{String(i+1).padStart(2,'0')} / {p.data.category.toUpperCase()}</span><h3>{p.data.title}</h3><span class="note-meta">{p.data.words.toLocaleString()} words · {fmtDate(p.data.date)}</span></a>)}</div>
-</div></section>
-<Shell />
-<section class="section alt" id="contact"><div class="wrap"><div class="sec-head reveal"><span class="sec-num">06</span><h2>CONTACT</h2><span class="sec-note">ping</span></div>
-<div class="contact-grid reveal">
-<a class="contact-card" href="https://github.com/JM-919" target="_blank" rel="noopener"><span>GITHUB</span><b>github.com/JM-919</b><i>↗</i></a>
-<a class="contact-card" href="mailto:xyxf13@gmail.com"><span>EMAIL</span><b>xyxf13@gmail.com</b><i>↗</i></a>
-<a class="contact-card" href="friends.html"><span>FRIENDS</span><b>links &amp; neighbours</b><i>→</i></a>
-</div></div></section>
-</main>
+  <div class="grid3">
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ ABOUT ├</span><span class="r">~/about</span></div>
+      <div class="panel-b profile-bio">
+        Licensing algorithms, Android patch mods and binary anatomy — written down so the next dig starts further in.
+        <div style="margin-top:8px"><a href="/about.html">→ cat ~/about</a></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ TOOLCHAIN ├</span><span class="r">~/tools</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">DESKTOP</span>IDA Pro · Ghidra · x64dbg</div>
+        <div><span class="k">MOBILE</span>JADX · Frida · Smali</div>
+        <div><span class="k">CRYPTO</span>RSA · ECDSA · AES-GCM</div>
+        <div><span class="k">ENG</span>Python · C/C++ · WSL2</div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><span class="t">┤ CONTACT ├</span><span class="r">ping</span></div>
+      <div class="panel-b kv">
+        <div><span class="k">GITHUB</span><a href="https://github.com/JM-919">JM-919 ↗</a></div>
+        <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+        <div><span class="k">SHELL</span>type <span class="acc">contact</span> below</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="body-foot">
+    <span>© 2026 Nothing</span><span>felixdsh2.eu.cc</span>
+    <span class="sp"></span>
+    <a href="https://github.com/JM-919">GITHUB ↗</a><span>UTF-8 · LF</span>
+  </div>
 </Base>

@@ -1,12 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts, fmtDate, postUrl } from '../lib/posts';
-const posts = await getPosts();
-const tags = [...posts.flatMap(p=>p.data.tags).reduce((m,t)=>m.set(t,(m.get(t)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]);
+import { getCollection } from 'astro:content';
+const posts=(await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+const fmt=(d:Date)=>d.toISOString().slice(0,10);
+const tagMap=new Map();posts.forEach(p=>p.data.tags.forEach(t=>tagMap.set(t,(tagMap.get(t)||0)+1)));
 ---
-<Base title="Tags · Nothing" desc="Tags — Nothing" path="tags.html" active="TAGS">
-<main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · TAGS</div>
-<h1 class="reveal">TAGS<span class="cursor-blink">_</span></h1><p class="page-sub reveal">Cross-references across all ten notes.</p></div></section>
-<section class="section"><div class="wrap"><div class="tag-cloud reveal">{tags.map(([t,n])=><a href={`index.html?tag=${t}`}>#{t} <sup>{n}</sup></a>)}</div>
-<div class="rows">{posts.map(p=><a class="row reveal" href={postUrl(p.data.slug)}><span class="row-date">{fmtDate(p.data.date)}</span><span class="row-title">{p.data.title}</span><span class="row-cat">{p.data.category}</span><span class="row-words">{p.data.words.toLocaleString()}w</span></a>)}</div>
-</div></section></main></Base>
+<Base title="Tags · Nothing" active="tags" statusFile="~/blog/tags">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> grep -rh '^tags:' ~/posts | sort | uniq -c</div>
+  <section class="panel">
+    <div class="panel-h"><span class="t">┤ TAGS ├</span><span class="r">{tagMap.size} tags</span></div>
+    <div class="tagcloud">{[...tagMap.entries()].map(([t,n])=><a href="/archive.html">#{t} · {n}</a>)}</div>
+  </section>
+  <section class="panel">
+    <div class="panel-h"><span class="t">┤ POSTS ├</span><span class="r">ls ~/posts</span></div>
+    <div class="tui-table">
+      {posts.map((p,i)=>(
+        <a class="trow" data-cat={p.data.category} href={`/posts/${p.data.slug}.html`}>
+          <span class="idx">[{String(i+1).padStart(2,'0')}]</span>
+          <span class="date">{fmt(p.data.date)}</span>
+          <span class="title">{p.data.title}<span class="desc">{p.data.tags.map(t=>'#'+t).join(' ')}</span></span>
+          <span class="cat">{p.data.category}</span>
+          <span class="num">{p.data.words.toLocaleString()}</span>
+          <span class="num mins">{p.data.readMins}m</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

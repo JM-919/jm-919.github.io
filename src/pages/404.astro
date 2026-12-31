@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="404 · Nothing" desc="Segmentation fault — page not found." path="404.html">
-<main><section class="hero"><div class="wrap"><div class="eyebrow">SIGSEGV · 0x404</div>
-<h1>404<span class="cursor-blink">_</span></h1>
-<p class="hero-prompt"><span class="prompt">nothing@felixdsh2:~$</span> cat ./this-page</p>
-<p class="hero-sub mono coral">cat: ./this-page: No such file or directory</p>
-<div class="hero-btns"><a class="btn solid" href="index.html">cd ~</a><a class="btn" href="archive.html">ls ~/posts</a></div>
-</div></section></main></Base>
+<Base title="404 · Nothing" active="" statusFile="~/blog — 404">
+  <section class="panel" style="max-width:680px;margin:24px auto 0">
+    <div class="panel-h"><span class="t">┤ BASH ├</span><span class="r">exit 404</span></div>
+    <div class="panel-b">
+      <p><span class="acc">nothing@felixdsh2:~/blog$</span> cat requested-page</p>
+      <p class="dim" style="margin-top:8px">cat: requested-page: No such file or directory</p>
+      <p style="margin-top:12px"><a href="/">→ cd ~</a> &nbsp; <a href="/#posts">→ ls ~/posts</a></p>
+    </div>
+  </section>
+</Base>

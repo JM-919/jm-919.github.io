@@ -1,6 +1,6 @@
 # Nothing
 
-Reverse engineering notes. Built with [Astro](https://astro.build), deployed to GitHub Pages via GitHub Actions.
+Reverse engineering notes. CRT terminal theme (phosphor default; lime / amber / mono switchable in the title bar or via the shell `theme` command). Built with [Astro](https://astro.build).
 
 ## Write a new post
 
@@ -15,7 +15,7 @@ Edit the created file in `src/content/posts/` (Markdown + frontmatter), then com
 ```bash
 npm install
 npm run dev     # local preview
-npm run build   # build to dist/ (+ Pagefind search index)
+npm run build   # build to dist/
 ```
 
 ## Deploy

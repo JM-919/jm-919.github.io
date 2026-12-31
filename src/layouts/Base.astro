@@ -1,41 +1,67 @@
 ---
-import { getPosts, fmtDate } from '../lib/posts';
-interface Props { title: string; desc: string; path: string; prefix?: string; active?: string; }
-const { title, desc, path, prefix = '', active = 'HOME' } = Astro.props;
-const posts = await getPosts();
-const clientPosts = posts.map(p => ({ slug: p.data.slug, title: p.data.title, desc: p.data.desc, date: fmtDate(p.data.date), category: p.data.category, tags: p.data.tags, words: p.data.words, readMins: p.data.readMins }));
-const nav = [['HOME',`${prefix}index.html`],['ABOUT',`${prefix}about.html`],['POSTS',`${prefix}index.html#posts`],['ARCHIVE',`${prefix}archive.html`],['TAGS',`${prefix}tags.html`],['TERMINAL',`${prefix}index.html#terminal`],['CONTACT',`${prefix}contact.html`]];
-const FAV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23D7F651'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='34' font-weight='700' text-anchor='middle' fill='%230A0B08'%3EN%3C/text%3E%3C/svg%3E";
+import { getCollection } from 'astro:content';
+const { title = 'Nothing — Reverse Engineering Notes', desc = 'Notes on reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering.', active = 'home', statusFile = '~/blog', progress = false } = Astro.props;
+const nav = [['HOME','/','home'],['POSTS','/#posts','posts'],['ARCHIVE','/archive.html','archive'],['TAGS','/tags.html','tags'],['ABOUT','/about.html','about'],['CONTACT','/contact.html','contact']];
+const posts = (await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
+const fmt = (d:Date)=>d.toISOString().slice(0,10);
+const shellData = posts.map(p=>({title:p.data.title,url:`/posts/${p.data.slug}.html`,date:fmt(p.data.date),cat:p.data.category,words:p.data.words,mins:p.data.readMins,desc:p.data.desc.replace(/&gt;/g,'>').replace(/&amp;/g,'&'),tags:p.data.tags}));
 ---
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>{title}</title><meta name="description" content={desc} />
-<meta name="robots" content="noindex,nofollow" />
-<link rel="canonical" href={`https://felixdsh2.eu.cc/${path}`} />
-<meta property="og:site_name" content="Nothing" /><meta property="og:type" content="website" />
-<meta property="og:title" content={title} /><meta property="og:description" content={desc} />
-<meta name="twitter:card" content="summary" /><link rel="icon" href={FAV} />
-<link rel="alternate" type="application/rss+xml" title="Nothing RSS" href={`${prefix}rss.xml`} />
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href={`${prefix}assets/site.css?v=7`} />
-<script is:inline define:vars={{ clientPosts, prefix }}>window.__POSTS=clientPosts;window.__PREFIX=prefix;</script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={desc}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/crt.css">
+<link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 </head>
-<body><div class="progress"></div>
-<header class="topbar"><a class="brand" href={`${prefix}index.html`}><span class="logo">N</span><span class="brand-name">NOTHING</span><span class="brand-path">~/</span></a>
-<nav class="mainnav">{nav.map(([n,u]) => <a data-nav={n} class={n===active?'on':''} href={u}>{n}</a>)}</nav>
-<div class="top-right"><span class="online"><i></i>ONLINE</span><span class="clock" id="clock">--:--:--</span>
-<button class="icon-btn" id="search-btn" aria-label="Search">⌕</button>
-<button class="icon-btn burger" id="burger" aria-label="Menu">☰</button></div></header>
-<div class="mobile-menu" id="mobile-menu">{nav.map(([n,u]) => <a data-nav={n} class={n===active?'on':''} href={u}>{n}</a>)}<div class="mm-foot">nothing@felixdsh2:~$</div></div>
-<div class="search-overlay" id="search-overlay" hidden><div class="search-box">
-<div class="panel-head"><span>◈ nothing / search</span><button id="search-close" aria-label="Close">×</button></div>
-<input id="global-search" type="search" placeholder='grep -ri "keyword" ~/posts' autocomplete="off" />
-<div id="search-results"></div></div></div>
-<slot />
-<footer><div class="wrap foot-in"><span class="foot-brand"><span class="logo sm">N</span> NOTHING</span>
-<span>Code · Reverse Engineering · Always on the road</span>
-<span class="mono">© <span id="year"></span> Nothing · felixdsh2.eu.cc</span>
-<a href="https://github.com/JM-919" target="_blank" rel="noopener">GITHUB ↗</a></div></footer>
-<button id="to-top" aria-label="Back to top">↑</button>
-<script is:inline src={`${prefix}assets/site.js?v=7`}></script></body></html>
+<body data-theme="phosphor">
+<div class="term-window">
+  <header class="titlebar">
+    <span class="win-dots">● ● ●</span>
+    <span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span>
+    <nav class="tabs" aria-label="Main">
+      {nav.map(([label, href, key]) => <a href={href} class={active === key ? 'on' : ''}>[{label}]</a>)}
+    </nav>
+    <span class="sp"></span>
+    <span class="theme-pick"><span class="lbl">theme:</span>{['phosphor','lime','amber','mono'].map(t=><button data-theme-btn={t} class={t==='phosphor'?'on':''}>{t}</button>)}</span>
+    <span class="online"><span class="dot">●</span> ONLINE</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </header>
+
+  <main class="term-body" id="termBody">
+    <slot />
+  </main>
+
+  <section class="shell-drawer" id="shellDrawer" aria-label="Terminal output">
+    <div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div>
+    <div class="shell-out" id="shellOut"></div>
+  </section>
+
+  <div class="cmdline">
+    <span class="p">nothing@felixdsh2:~/blog$</span>
+    <input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input">
+    <span class="cmd-chips">
+      <button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button>
+    </span>
+  </div>
+
+  <footer class="statusbar">
+    <span class="mode">READY</span>
+    <span class="file">{statusFile}</span>
+    {progress && <span id="statusProgress">0%</span>}
+    <span class="sp"></span>
+    <span class="hide-m">{posts.length} posts</span>
+    <span class="hide-m">UTF-8 · LF</span>
+    <span id="statusClock">--:--:--</span>
+    <span class="hide-m">v2.0</span>
+  </footer>
+</div>
+<script define:vars={{ shellData }}>window.__POSTS = shellData;</script>
+<script src="/assets/crt.js" defer></script>
+</body>
+</html>

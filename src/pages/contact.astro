@@ -1,13 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Contact · Nothing" desc="Contact — Nothing" path="contact.html" active="CONTACT">
-<main><section class="page-hero"><div class="wrap"><div class="eyebrow reveal">NOTHING · CONTACT</div>
-<h1 class="reveal">CONTACT<span class="cursor-blink">_</span></h1><p class="page-sub reveal">GitHub, email, or the shell — pick whichever is closest.</p></div></section>
-<section class="section"><div class="wrap"><div class="contact-grid reveal">
-<a class="contact-card" href="https://github.com/JM-919" target="_blank" rel="noopener"><span>GITHUB</span><b>github.com/JM-919</b><i>↗</i></a>
-<a class="contact-card" href="mailto:xyxf13@gmail.com"><span>EMAIL</span><b>xyxf13@gmail.com</b><i>↗</i></a>
-<a class="contact-card" href="index.html#terminal"><span>TERMINAL</span><b>type 'contact' in the shell</b><i>→</i></a></div>
-<div class="comments reveal"><div class="sec-head sm"><span class="sec-num">§</span><h2>GUESTBOOK</h2></div>
-<div id="ut-box"></div><p id="ut-fallback" hidden>Guestbook loads from GitHub Issues — if this stays blank, the network blocked it.</p></div>
-</div></section></main></Base>
+<Base title="Contact · Nothing" active="contact" statusFile="~/blog/contact">
+  <div class="boot"><span class="acc">nothing@felixdsh2:~/blog$</span> ping nothing</div>
+  <section class="panel" style="max-width:680px">
+    <div class="panel-h"><span class="t">┤ CHANNELS ├</span><span class="r">open</span></div>
+    <div class="panel-b kv">
+      <div><span class="k">GITHUB</span><a href="https://github.com/JM-919">github.com/JM-919</a></div>
+      <div><span class="k">SITE</span>felixdsh2.eu.cc</div>
+      <div><span class="k">SHELL</span>type <span class="acc">contact</span> in the command line below</div>
+    </div>
+  </section>
+  <section class="panel" style="max-width:680px"><div class="panel-h"><span class="t">┤ GUESTBOOK ├</span><span class="r">github issues</span></div>
+  <div class="panel-b"><div id="ut-box"></div><p id="ut-fallback" hidden>Comments load from GitHub Issues — if this stays blank, the network blocked it.</p></div></section>
+</Base>
