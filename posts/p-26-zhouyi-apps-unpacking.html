@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones · Nothing</title><meta name="description" content="Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=6"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-26-zhouyi-apps-unpacking.html</p><span class="cat">Licensing Algorithms</span><h1>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones</h1><p class="meta">nothing · 2026-12-31 · 4,842 words · 24 min read · #Android #Unpacking #Frida #Licensing</p><div class="prose"><h2 id="1-nanfang-zhouyi-series-algorithm-summary-for-12-apps">1. Nanfang Zhouyi series: algorithm summary for 12 apps</h2>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones · Nothing</title><meta name="description" content="Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=7"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><script>try{var t=localStorage.getItem('crt-theme');if(['phosphor','lime','amber','mono'].indexOf(t)>-1)document.body.dataset.theme=t;if(sessionStorage.getItem('nothing-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');}catch(e){}</script><div class="intro" id="intro" role="button" aria-label="Skip intro" tabindex="0"><div class="intro-box"><div class="intro-logo">NOTHING<span class="intro-cursor"></span></div><div class="intro-lines"><div><span class="ok">[ OK ]</span> mounting /dev/notes</div><div><span class="ok">[ OK ]</span> loading toolchain</div><div><span class="ok">[ OK ]</span> nothing@felixdsh2 login</div></div><div class="intro-bar"><span></span></div><div class="intro-skip">click / tap to enter</div></div></div><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-26-zhouyi-apps-unpacking.html</p><span class="cat">Licensing Algorithms</span><h1>The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones</h1><p class="meta">nothing · 2026-12-31 · 4,842 words · 24 min read · #Android #Unpacking #Frida #Licensing</p><div class="prose"><h2 id="1-nanfang-zhouyi-series-algorithm-summary-for-12-apps">1. Nanfang Zhouyi series: algorithm summary for 12 apps</h2>
 <h3 id="unified-algorithm">Unified algorithm</h3>
 <ol>
 <li>Take the first 5 characters of the machine code + the app's 4-digit suffix → concatenate</li>
@@ -203,10 +203,9 @@
 </ul>
 <h3 id="algorithm-restoration-all-7-baidu-hardened-apps-done">Algorithm restoration (all 7 Baidu-hardened apps done)</h3>
 <h4 id="unified-algorithm-structure">Unified algorithm structure</h4>
-<pre><code>expected = vdD( uppercase MD5( vaF( machine code first 5 + suffix 4 ) ) )
-15-digit registration code = 1 + head + expected first 3 + year 2 + month 2 + day 2 + expected last 3 + 3
-check: input[2:5]+input[11:14] == expected
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>expected = vdD( uppercase MD5( vaF( machine code first 5 + suffix 4 ) ) )</span></span>
+<span class="line"><span>15-digit registration code = 1 + head + expected first 3 + year 2 + month 2 + day 2 + expected last 3 + 3</span></span>
+<span class="line"><span>check: input[2:5]+input[11:14] == expected</span></span></code></pre>
 <h4 id="per-app-parameters-in-the-suffix-string--x232-x-is-the-app-number">Per-app parameters (in the suffix string -X232, X is the app number)</h4>
 <table>
 <thead>
@@ -503,12 +502,11 @@ check: input[2:5]+input[11:14] == expected
 </table>
 <h3 id="shell-identification">Shell identification</h3>
 <p><strong>Completely same origin as the Year-of-the-Horse fortune app</strong> — 360 hardening (libjiagu), all four so byte counts identical:</p>
-<pre><code>assets/libjiagu.so          717,800   ← same as Year-of-the-Horse
-assets/libjiagu_a64.so      901,888   ← same
-assets/libjiagu_x64.so      907,112   ← same
-assets/libjiagu_x86.so      812,836   ← same
-classes.dex               2,262,444   (Year-of-the-Horse is 1,395,724; this package is bigger)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>assets/libjiagu.so          717,800   ← same as Year-of-the-Horse</span></span>
+<span class="line"><span>assets/libjiagu_a64.so      901,888   ← same</span></span>
+<span class="line"><span>assets/libjiagu_x64.so      907,112   ← same</span></span>
+<span class="line"><span>assets/libjiagu_x86.so      812,836   ← same</span></span>
+<span class="line"><span>classes.dex               2,262,444   (Year-of-the-Horse is 1,395,724; this package is bigger)</span></span></code></pre>
 <p>The shell dex likewise contains only the four classes <code>Lcom/stub/StubApp;</code>, <code>Lcom/tianyu/util/Configuration;</code>, <code>Lcom/tianyu/util/DtcLoader;</code>, <code>Lcom/tianyu/util/a;</code>.</p>
 <h3 id="unpacking-method">Unpacking method</h3>
 <p><strong>Direct reuse of the Year-of-the-Horse flow</strong>, zero changes:</p>
@@ -567,57 +565,52 @@ classes.dex               2,262,444   (Year-of-the-Horse is 1,395,724; this pack
 <h4 id="two-false-positives-to-exclude">Two false positives to exclude</h4>
 <p><code>0x73e9718dc0</code> (717,376) and <code>0x73e9718e30</code> (68,804) also contain <code>nfzhouyi</code> strings, but <strong>dexdump parses no classes from them</strong>. The reason: they are LinearAlloc heap fragments, also mixed with strings frida itself wrote in (<code>dalvik-classes.dex extracted in memory from /data/app/com.nfzhouyi.zonghepp.../base.apk</code>). Test: <code>dexdump -l plain | grep -c "Class descriptor"</code> returning 0 means fake.</p>
 <h4 id="header-repair">Header repair</h4>
-<pre><code class="language-python">d = bytearray(open(src,'rb').read())
-assert d[:4] == b'dex\n'
-fs = struct.unpack_from('&lt;I', d, 32)[0]
-assert fs &lt;= len(d)                    # this time 5244800 == 5244800, no truncation
-d = d[:fs]
-d[12:32] = b'\x00'*20
-d[12:32] = hashlib.sha1(d[32:]).digest()
-d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:var(--astro-code-foreground)">d </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)"> bytearray</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(src,</span><span style="color:var(--astro-code-token-string-expression)">'rb'</span><span style="color:var(--astro-code-token-punctuation)">).</span><span style="color:var(--astro-code-token-function)">read</span><span style="color:var(--astro-code-token-punctuation)">())</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">assert</span><span style="color:var(--astro-code-foreground)"> d</span><span style="color:var(--astro-code-token-punctuation)">[:</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)"> ==</span><span style="color:var(--astro-code-token-keyword)"> b</span><span style="color:var(--astro-code-token-string-expression)">'dex\n'</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">fs </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> struct</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">unpack_from</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'&lt;I'</span><span style="color:var(--astro-code-token-punctuation)">, d, </span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">)</span><span style="color:var(--astro-code-foreground)">[</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-foreground)">]</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">assert</span><span style="color:var(--astro-code-foreground)"> fs </span><span style="color:var(--astro-code-token-keyword)">&lt;=</span><span style="color:var(--astro-code-token-function)"> len</span><span style="color:var(--astro-code-token-punctuation)">(d)</span><span style="color:var(--astro-code-token-comment)">                    # this time 5244800 == 5244800, no truncation</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> d</span><span style="color:var(--astro-code-token-punctuation)">[:</span><span style="color:var(--astro-code-foreground)">fs</span><span style="color:var(--astro-code-token-punctuation)">]</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> b</span><span style="color:var(--astro-code-token-string-expression)">'\x00'</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">20</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> hashlib</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sha1</span><span style="color:var(--astro-code-token-punctuation)">(d[</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">:]).</span><span style="color:var(--astro-code-token-function)">digest</span><span style="color:var(--astro-code-token-punctuation)">()</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)">  =</span><span style="color:var(--astro-code-foreground)"> struct</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">pack</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'&lt;I'</span><span style="color:var(--astro-code-token-punctuation)">, zlib.</span><span style="color:var(--astro-code-token-function)">adler32</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">bytes</span><span style="color:var(--astro-code-token-punctuation)">(d[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:])) </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-keyword)"> 0x</span><span style="color:var(--astro-code-token-constant)">ffffffff</span><span style="color:var(--astro-code-token-punctuation)">)</span></span></code></pre>
 <p>After repair, <code>checksum: df9d0900</code>, <code>signature: c990...c0c5</code>; both <code>dexdump -f</code> and jadx parse normally.</p>
 <h3 id="decompilation">Decompilation</h3>
 <p><code>jadx 1.5.6 -d src --no-res</code> → <strong>324 .java files</strong>, only 1 class failed (jadx internal error).</p>
 <h4 id="business-package-comnfzhouyizonghepp-30-top-level-classes--inner-classes">Business package <code>com.nfzhouyi.zonghepp</code> (30 top-level classes + inner classes)</h4>
 <p><strong>Main flow</strong></p>
-<pre><code>MainActivity.java          main UI (entry, extends n.a)
-splash_activity.java       splash page
-SelectSet.java             settings
-RuanjianXuyong.java        software usage/renewal
-activity_register.java     registration
-textShareActivity.java     text sharing
-webshow.java               web display
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>MainActivity.java          main UI (entry, extends n.a)</span></span>
+<span class="line"><span>splash_activity.java       splash page</span></span>
+<span class="line"><span>SelectSet.java             settings</span></span>
+<span class="line"><span>RuanjianXuyong.java        software usage/renewal</span></span>
+<span class="line"><span>activity_register.java     registration</span></span>
+<span class="line"><span>textShareActivity.java     text sharing</span></span>
+<span class="line"><span>webshow.java               web display</span></span></code></pre>
 <p><strong>BaZi / charting</strong></p>
-<pre><code>Paibazi.java               BaZi charting
-BazippActivity.java        BaZi charting activity
-BaziToShengri.java         BaZi to birthday
-baziList.java              BaZi list
-DushuList.java             degree list
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Paibazi.java               BaZi charting</span></span>
+<span class="line"><span>BazippActivity.java        BaZi charting activity</span></span>
+<span class="line"><span>BaziToShengri.java         BaZi to birthday</span></span>
+<span class="line"><span>baziList.java              BaZi list</span></span>
+<span class="line"><span>DushuList.java             degree list</span></span></code></pre>
 <p><strong>Divination casting (six kinds)</strong></p>
-<pre><code>FenmiaoQigua.java          minute/second casting
-Liuyaoqigua.java           six-line casting
-MoniQigua.java             simulated casting
-ShouxuanQigua.java         manual-selection casting
-ShuziQigua.java            number casting
-TongqianQigua.java         coin casting
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>FenmiaoQigua.java          minute/second casting</span></span>
+<span class="line"><span>Liuyaoqigua.java           six-line casting</span></span>
+<span class="line"><span>MoniQigua.java             simulated casting</span></span>
+<span class="line"><span>ShouxuanQigua.java         manual-selection casting</span></span>
+<span class="line"><span>ShuziQigua.java            number casting</span></span>
+<span class="line"><span>TongqianQigua.java         coin casting</span></span></code></pre>
 <p><strong>Qimen / other arts</strong></p>
-<pre><code>qimen_active.java          Qimen
-Qimen_ShiliList.java       Qimen examples
-jinkoujue_active.java      Jinkoujue
-jinkoujue_list.java        Jinkoujue list
-Xuankong_active.java       Xuankong
-Ershisishan.java           twenty-four mountains
-Ruzhongxing.java           entering-center star
-baguaList.java             bagua list
-activity_out_andin.java    import/export (main)
-activity_out_andin_jkj.java  Jinkoujue import
-activity_out_andin_ly.java   Liuyao import
-activity_out_andin_qm.java   Qimen import
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>qimen_active.java          Qimen</span></span>
+<span class="line"><span>Qimen_ShiliList.java       Qimen examples</span></span>
+<span class="line"><span>jinkoujue_active.java      Jinkoujue</span></span>
+<span class="line"><span>jinkoujue_list.java        Jinkoujue list</span></span>
+<span class="line"><span>Xuankong_active.java       Xuankong</span></span>
+<span class="line"><span>Ershisishan.java           twenty-four mountains</span></span>
+<span class="line"><span>Ruzhongxing.java           entering-center star</span></span>
+<span class="line"><span>baguaList.java             bagua list</span></span>
+<span class="line"><span>activity_out_andin.java    import/export (main)</span></span>
+<span class="line"><span>activity_out_andin_jkj.java  Jinkoujue import</span></span>
+<span class="line"><span>activity_out_andin_ly.java   Liuyao import</span></span>
+<span class="line"><span>activity_out_andin_qm.java   Qimen import</span></span></code></pre>
 <h4 id="obfuscation-characteristics">Obfuscation characteristics</h4>
 <p>Same obfuscator as the Year-of-the-Horse app:</p>
 <ul>
@@ -682,13 +675,12 @@ activity_out_andin_qm.java   Qimen import
 <p>Zonghe Paipan is a functional superset of the Year-of-the-Horse app: it adds Qimen, Liuyao, Jinkoujue, Xuankong, the twenty-four mountains, and six casting methods.</p>
 <h3 id="artifacts">Artifacts</h3>
 <p><code>/storage/emulated/0/KB/03_Android_APK/zhpp_综合拍盘/</code></p>
-<pre><code>classes.dex        5,244,800  unpacked business dex (header repaired)
-original.apk       5,654,574  original hardened package
-src/                         jadx decompiled source (324 java files)
-tools/scanall.js             unpacking script (frida, shared with Year-of-the-Horse)
-tools/run_dump.py            unpacking driver
-tools/fixdex.py              dex header repair
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>classes.dex        5,244,800  unpacked business dex (header repaired)</span></span>
+<span class="line"><span>original.apk       5,654,574  original hardened package</span></span>
+<span class="line"><span>src/                         jadx decompiled source (324 java files)</span></span>
+<span class="line"><span>tools/scanall.js             unpacking script (frida, shared with Year-of-the-Horse)</span></span>
+<span class="line"><span>tools/run_dump.py            unpacking driver</span></span>
+<span class="line"><span>tools/fixdex.py              dex header repair</span></span></code></pre>
 <h3 id="reproduction-points-same-as-year-of-the-horse">Reproduction points (same as Year-of-the-Horse)</h3>
 <ol>
 <li>frida-server must be the linker-patched 14.2.18 (official 16.x/17.x all fail in this VM)</li>
@@ -791,9 +783,8 @@ tools/fixdex.py              dex header repair
 <p>The shell dex is still 4 classes: StubApp / Configuration / DtcLoader / tianyu.util.a.</p>
 <h3 id="this-times-pitfall-spawn-mode-detected-by-the-new-shell">This time's pitfall: spawn mode detected by the new shell</h3>
 <p>The first two packages succeeded in one shot with "<strong>spawn gating + hooks before resume</strong>". The same script failed this time:</p>
-<pre><code>frida.ProcessNotRespondingError: process with pid ... either refused to load frida-agent,
-or terminated during injection
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>frida.ProcessNotRespondingError: process with pid ... either refused to load frida-agent,</span></span>
+<span class="line"><span>or terminated during injection</span></span></code></pre>
 <p>Troubleshooting process (all measured):</p>
 <table>
 <thead>
@@ -849,20 +840,19 @@ or terminated during injection
 <p><strong>Conclusion</strong>: what the new shell detects is <strong>spawn injection</strong> and <strong>libc's exit function being replaced</strong>; ordinary attach + read-only memory scanning does not trigger it.</p>
 <h3 id="final-scheme">Final scheme</h3>
 <p>Drop the exit hook; attach + scan immediately:</p>
-<pre><code># 1) Normal launch (no spawn)
-am start -n com.nfzhouyi.xuankong/.splash_activity
-
-# 2) Poll for pid (0.02s interval, 200 tries)
-pid = next(p.pid for p in d.enumerate_processes() if p.name == PKG)
-
-# 3) Attach + minimal scan script (only rpc.exports.scan / read, no exit interception)
-sess = d.attach(pid)
-sc = sess.create_script(open("scan_min.js").read())
-sc.load()
-
-# 4) Scan immediately (do not sleep! The process lives under 2 seconds)
-hits = sc.exports.scan()
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span># 1) Normal launch (no spawn)</span></span>
+<span class="line"><span>am start -n com.nfzhouyi.xuankong/.splash_activity</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># 2) Poll for pid (0.02s interval, 200 tries)</span></span>
+<span class="line"><span>pid = next(p.pid for p in d.enumerate_processes() if p.name == PKG)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># 3) Attach + minimal scan script (only rpc.exports.scan / read, no exit interception)</span></span>
+<span class="line"><span>sess = d.attach(pid)</span></span>
+<span class="line"><span>sc = sess.create_script(open("scan_min.js").read())</span></span>
+<span class="line"><span>sc.load()</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># 4) Scan immediately (do not sleep! The process lives under 2 seconds)</span></span>
+<span class="line"><span>hits = sc.exports.scan()</span></span></code></pre>
 <p><strong>Key point</strong>: the first sc.exports.scan() takes about 7 seconds (scanning all memory segments) and must complete before the shell kills the process — in fact it finished ahead of the shell's exit.</p>
 <h3 id="result-1">Result</h3>
 <p>15 candidates scanned; the business dex was the unique hit:</p>
@@ -910,40 +900,37 @@ hits = sc.exports.scan()
 </table>
 <h4 id="header-repair-1">Header repair</h4>
 <p>file_size 4,321,832, exactly matching the actual length, no truncation:</p>
-<pre><code>d[12:32] = hashlib.sha1(d[32:]).digest()
-d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>d[12:32] = hashlib.sha1(d[32:]).digest()</span></span>
+<span class="line"><span>d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)</span></span></code></pre>
 <p>After repair checksum: 476ec7e4, signature: bb32...35ac; both dexdump and jadx are normal.</p>
 <h3 id="decompilation-1">Decompilation</h3>
 <p>jadx 1.5.6 -d src --no-res → <strong>282 .java files</strong>, 1 class failed.</p>
 <h4 id="business-package-comnfzhouyixuankong-15-top-level-classes">Business package com.nfzhouyi.xuankong (15 top-level classes)</h4>
-<pre><code>MainActivity.java          main UI (entry, extends n.a)
-splash_activity.java       splash page
-SelectSet.java             settings
-RuanjianXuyong.java        software usage/renewal
-activity_register.java     registration
-textShareActivity.java     text sharing
-webshow.java               Web display
-Zonghepaipan.java          comprehensive charting
-Bayunxiagua.java           period-8 lower trigram
-Jiuyunxiagua.java          period-9 lower trigram
-Jiugongfeixing.java        nine-palace flying stars
-XiaguatiguaAixing.java     substitute-star method
-Yangzhaikaimen.java        yang-dwelling door opening
-Moreneirong.java           more content
-DushuList.java             degree list
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>MainActivity.java          main UI (entry, extends n.a)</span></span>
+<span class="line"><span>splash_activity.java       splash page</span></span>
+<span class="line"><span>SelectSet.java             settings</span></span>
+<span class="line"><span>RuanjianXuyong.java        software usage/renewal</span></span>
+<span class="line"><span>activity_register.java     registration</span></span>
+<span class="line"><span>textShareActivity.java     text sharing</span></span>
+<span class="line"><span>webshow.java               Web display</span></span>
+<span class="line"><span>Zonghepaipan.java          comprehensive charting</span></span>
+<span class="line"><span>Bayunxiagua.java           period-8 lower trigram</span></span>
+<span class="line"><span>Jiuyunxiagua.java          period-9 lower trigram</span></span>
+<span class="line"><span>Jiugongfeixing.java        nine-palace flying stars</span></span>
+<span class="line"><span>XiaguatiguaAixing.java     substitute-star method</span></span>
+<span class="line"><span>Yangzhaikaimen.java        yang-dwelling door opening</span></span>
+<span class="line"><span>Moreneirong.java           more content</span></span>
+<span class="line"><span>DushuList.java             degree list</span></span></code></pre>
 <h4 id="obfuscation-characteristics-1">Obfuscation characteristics</h4>
 <p>Same obfuscator as Year-of-the-Horse and Zonghe Paipan: top-level packages compressed to single letters (n / u / v …), MainActivity extends n.a, fields renamed to things like f1262r / f1263s, <strong>strings not encrypted</strong>.</p>
 <h3 id="artifacts-1">Artifacts</h3>
 <p>/storage/emulated/0/KB/03_Android_APK/xk_玄空风水/</p>
-<pre><code>classes.dex        4,321,832  unpacked business dex (header repaired)
-original.apk       5,743,455  original hardened package
-src/                         jadx decompiled source (282 java files)
-tools/run6.py                unpacking driver (attach mode)
-tools/scan_min.js            minimal scan script (no exit hook)
-tools/fixdex.py              dex header repair
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>classes.dex        4,321,832  unpacked business dex (header repaired)</span></span>
+<span class="line"><span>original.apk       5,743,455  original hardened package</span></span>
+<span class="line"><span>src/                         jadx decompiled source (282 java files)</span></span>
+<span class="line"><span>tools/run6.py                unpacking driver (attach mode)</span></span>
+<span class="line"><span>tools/scan_min.js            minimal scan script (no exit hook)</span></span>
+<span class="line"><span>tools/fixdex.py              dex header repair</span></span></code></pre>
 <h3 id="three-package-comparison">Three-package comparison</h3>
 <table>
 <thead>
@@ -1067,12 +1054,11 @@ tools/fixdex.py              dex header repair
 </table>
 <h3 id="shell-identification-2">Shell identification</h3>
 <p><strong>360 hardening (libjiagu)</strong>, basis:</p>
-<pre><code>assets/libjiagu.so          717,800
-assets/libjiagu_a64.so      901,888
-assets/libjiagu_x64.so      907,112
-assets/libjiagu_x86.so      812,836
-classes.dex               1,395,724   ← shell only, 4 classes
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>assets/libjiagu.so          717,800</span></span>
+<span class="line"><span>assets/libjiagu_a64.so      901,888</span></span>
+<span class="line"><span>assets/libjiagu_x64.so      907,112</span></span>
+<span class="line"><span>assets/libjiagu_x86.so      812,836</span></span>
+<span class="line"><span>classes.dex               1,395,724   ← shell only, 4 classes</span></span></code></pre>
 <ul>
 <li>No <code>lib/</code> directory; so files all in <code>assets/</code></li>
 <li><code>classes.dex</code> has only 4 class_defs: <code>Lcom/stub/StubApp;</code>, <code>Lcom/tianyu/util/Configuration;</code>, <code>Lcom/tianyu/util/DtcLoader;</code> (and one more)</li>
@@ -1159,38 +1145,36 @@ classes.dex               1,395,724   ← shell only, 4 classes
 </tbody>
 </table>
 <h4 id="final-script-core">Final script core</h4>
-<pre><code class="language-javascript">// 1) Immediately swallow native exits
-['exit','_exit','_Exit'].forEach(n =&gt; {
-  const a = Module.findExportByName(null, n);
-  if (a) Interceptor.replace(a, new NativeCallback(() =&gt; 0, 'void', ['int']));
-});
-
-// 2) Scan all segments for dex magic
-rpc.exports.scanall = function () {
-  const hits = [];
-  ['r--','rw-','r-x','rwx','---'].forEach(p =&gt;
-    Process.enumerateRanges(p).forEach(r =&gt; {
-      Memory.scanSync(r.base, r.size, '64 65 78 0a').forEach(m =&gt; {
-        const v = new DataView(Memory.readByteArray(m.address, 112));
-        const fs = v.getUint32(32, true), hs = v.getUint32(36, true), en = v.getUint32(40, true);
-        if (hs !== 112 || en !== 0x12345678) return;
-        if (fs &lt; 1024 || fs &gt; 120 * 1024 * 1024) return;
-        hits.push({ addr: m.address.toString(), size: fs });
-      });
-    }));
-  return hits;
-};
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:var(--astro-code-token-comment)">// 1) Immediately swallow native exits</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">[</span><span style="color:var(--astro-code-token-string-expression)">'exit'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'_exit'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'_Exit'</span><span style="color:var(--astro-code-foreground)">]</span><span style="color:var(--astro-code-token-function)">.forEach</span><span style="color:var(--astro-code-foreground)">(n </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  const</span><span style="color:var(--astro-code-token-constant)"> a</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> Module</span><span style="color:var(--astro-code-token-function)">.findExportByName</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">null</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> n);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  if</span><span style="color:var(--astro-code-foreground)"> (a) </span><span style="color:var(--astro-code-token-constant)">Interceptor</span><span style="color:var(--astro-code-token-function)">.replace</span><span style="color:var(--astro-code-foreground)">(a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)"> new</span><span style="color:var(--astro-code-token-function)"> NativeCallback</span><span style="color:var(--astro-code-foreground)">(() </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> 'void'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> [</span><span style="color:var(--astro-code-token-string-expression)">'int'</span><span style="color:var(--astro-code-foreground)">]));</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)">// 2) Scan all segments for dex magic</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">rpc</span><span style="color:var(--astro-code-foreground)">.</span><span style="color:var(--astro-code-token-constant)">exports</span><span style="color:var(--astro-code-foreground)">.</span><span style="color:var(--astro-code-token-function)">scanall</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> function</span><span style="color:var(--astro-code-foreground)"> () {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  const</span><span style="color:var(--astro-code-token-constant)"> hits</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> [];</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  [</span><span style="color:var(--astro-code-token-string-expression)">'r--'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'rw-'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'r-x'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'rwx'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'---'</span><span style="color:var(--astro-code-foreground)">]</span><span style="color:var(--astro-code-token-function)">.forEach</span><span style="color:var(--astro-code-foreground)">(p </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    Process</span><span style="color:var(--astro-code-token-function)">.enumerateRanges</span><span style="color:var(--astro-code-foreground)">(p)</span><span style="color:var(--astro-code-token-function)">.forEach</span><span style="color:var(--astro-code-foreground)">(r </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">      Memory</span><span style="color:var(--astro-code-token-function)">.scanSync</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">r</span><span style="color:var(--astro-code-foreground)">.base</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> r</span><span style="color:var(--astro-code-foreground)">.size</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> '64 65 78 0a'</span><span style="color:var(--astro-code-foreground)">)</span><span style="color:var(--astro-code-token-function)">.forEach</span><span style="color:var(--astro-code-foreground)">(m </span><span style="color:var(--astro-code-token-keyword)">=&gt;</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">        const</span><span style="color:var(--astro-code-token-constant)"> v</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> new</span><span style="color:var(--astro-code-token-function)"> DataView</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">Memory</span><span style="color:var(--astro-code-token-function)">.readByteArray</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">m</span><span style="color:var(--astro-code-foreground)">.address</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> 112</span><span style="color:var(--astro-code-foreground)">));</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">        const</span><span style="color:var(--astro-code-token-constant)"> fs</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> v</span><span style="color:var(--astro-code-token-function)">.getUint32</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> true</span><span style="color:var(--astro-code-foreground)">)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> hs</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> v</span><span style="color:var(--astro-code-token-function)">.getUint32</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">36</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> true</span><span style="color:var(--astro-code-foreground)">)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> en</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> v</span><span style="color:var(--astro-code-token-function)">.getUint32</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> true</span><span style="color:var(--astro-code-foreground)">);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">        if</span><span style="color:var(--astro-code-foreground)"> (hs </span><span style="color:var(--astro-code-token-keyword)">!==</span><span style="color:var(--astro-code-token-constant)"> 112</span><span style="color:var(--astro-code-token-keyword)"> ||</span><span style="color:var(--astro-code-foreground)"> en </span><span style="color:var(--astro-code-token-keyword)">!==</span><span style="color:var(--astro-code-token-constant)"> 0x12345678</span><span style="color:var(--astro-code-foreground)">) </span><span style="color:var(--astro-code-token-keyword)">return</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">        if</span><span style="color:var(--astro-code-foreground)"> (fs </span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-constant)"> 1024</span><span style="color:var(--astro-code-token-keyword)"> ||</span><span style="color:var(--astro-code-foreground)"> fs </span><span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-constant)"> 120</span><span style="color:var(--astro-code-token-keyword)"> *</span><span style="color:var(--astro-code-token-constant)"> 1024</span><span style="color:var(--astro-code-token-keyword)"> *</span><span style="color:var(--astro-code-token-constant)"> 1024</span><span style="color:var(--astro-code-foreground)">) </span><span style="color:var(--astro-code-token-keyword)">return</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">        hits</span><span style="color:var(--astro-code-token-function)">.push</span><span style="color:var(--astro-code-foreground)">({ addr</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> m</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">address</span><span style="color:var(--astro-code-token-function)">.toString</span><span style="color:var(--astro-code-foreground)">()</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> size</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> fs });</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">      });</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    }));</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  return</span><span style="color:var(--astro-code-foreground)"> hits;</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">};</span></span></code></pre>
 <h4 id="execution-flow">Execution flow</h4>
-<pre><code class="language-python">pid = device.spawn(['com.nfzhouyi.Liunian'])   # suspended, not resumed
-sess = device.attach(pid)
-sc = sess.create_script(open('scanall.js').read())
-sc.load()                                       # native hooks in place
-device.resume(pid)
-time.sleep(3)                                   # wait for shell decryption
-hits = sc.exports.scanall()                     # 26 dex
-for h in hits: save
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:var(--astro-code-foreground)">pid </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> device</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">spawn</span><span style="color:var(--astro-code-token-punctuation)">([</span><span style="color:var(--astro-code-token-string-expression)">'com.nfzhouyi.Liunian'</span><span style="color:var(--astro-code-token-punctuation)">])</span><span style="color:var(--astro-code-token-comment)">   # suspended, not resumed</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">sess </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> device</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">attach</span><span style="color:var(--astro-code-token-punctuation)">(pid)</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">sc </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> sess</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">create_script</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'scanall.js'</span><span style="color:var(--astro-code-token-punctuation)">).</span><span style="color:var(--astro-code-token-function)">read</span><span style="color:var(--astro-code-token-punctuation)">())</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">sc</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">load</span><span style="color:var(--astro-code-token-punctuation)">()</span><span style="color:var(--astro-code-token-comment)">                                       # native hooks in place</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">device</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">resume</span><span style="color:var(--astro-code-token-punctuation)">(pid)</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">time</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sleep</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">)</span><span style="color:var(--astro-code-token-comment)">                                   # wait for shell decryption</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">hits </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> sc</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-foreground)">exports</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">scanall</span><span style="color:var(--astro-code-token-punctuation)">()</span><span style="color:var(--astro-code-token-comment)">                     # 26 dex</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">for</span><span style="color:var(--astro-code-foreground)"> h </span><span style="color:var(--astro-code-token-keyword)">in</span><span style="color:var(--astro-code-foreground)"> hits</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)"> save</span></span></code></pre>
 <h3 id="result-2">Result</h3>
 <p><strong>26 dex</strong> scanned from memory, 24 of them Android system boot framework dex (<code>035</code>/<code>039</code>, from <code>/apex/com.android.runtime</code> and <code>/system/framework</code>).</p>
 <p><strong>The real business dex is exactly one</strong>:</p>
@@ -1238,29 +1222,27 @@ for h in hits: save
 </table>
 <h4 id="header-repair-2">Header repair</h4>
 <p>The memory-dumped dex header's checksum/signature are stale values and must be recomputed:</p>
-<pre><code class="language-python">d = bytearray(open(src,'rb').read())
-d = d[:struct.unpack_from('&lt;I', d, 32)[0]]      # truncate by file_size
-d[12:32] = b'\x00'*20
-d[12:32] = hashlib.sha1(d[32:]).digest()         # signature
-d[8:12]  = struct.pack('&lt;I', zlib.adler32(bytes(d[12:])) &amp; 0xffffffff)  # checksum
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="python"><code><span class="line"><span style="color:var(--astro-code-foreground)">d </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)"> bytearray</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(src,</span><span style="color:var(--astro-code-token-string-expression)">'rb'</span><span style="color:var(--astro-code-token-punctuation)">).</span><span style="color:var(--astro-code-token-function)">read</span><span style="color:var(--astro-code-token-punctuation)">())</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> d</span><span style="color:var(--astro-code-token-punctuation)">[:</span><span style="color:var(--astro-code-foreground)">struct</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">unpack_from</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'&lt;I'</span><span style="color:var(--astro-code-token-punctuation)">, d, </span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">)</span><span style="color:var(--astro-code-foreground)">[</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-foreground)">]</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-comment)">      # truncate by file_size</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-keyword)"> b</span><span style="color:var(--astro-code-token-string-expression)">'\x00'</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">20</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> hashlib</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sha1</span><span style="color:var(--astro-code-token-punctuation)">(d[</span><span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-punctuation)">:]).</span><span style="color:var(--astro-code-token-function)">digest</span><span style="color:var(--astro-code-token-punctuation)">()</span><span style="color:var(--astro-code-token-comment)">         # signature</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">d</span><span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">]</span><span style="color:var(--astro-code-token-keyword)">  =</span><span style="color:var(--astro-code-foreground)"> struct</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">pack</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'&lt;I'</span><span style="color:var(--astro-code-token-punctuation)">, zlib.</span><span style="color:var(--astro-code-token-function)">adler32</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">bytes</span><span style="color:var(--astro-code-token-punctuation)">(d[</span><span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-punctuation)">:])) </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-keyword)"> 0x</span><span style="color:var(--astro-code-token-constant)">ffffffff</span><span style="color:var(--astro-code-token-punctuation)">)</span><span style="color:var(--astro-code-token-comment)">  # checksum</span></span></code></pre>
 <p>After repair, both <code>dexdump -f</code> and jadx parse normally.</p>
 <h3 id="decompilation-2">Decompilation</h3>
 <p><code>jadx 1.5.6 -d src --no-res classes.dex</code> → <strong>283 .java files</strong>, 16 MB. 4 classes failed to decompile (jadx internal errors, not affecting the main body).</p>
 <h4 id="business-package-comnfzhouyiliunian-12-classes">Business package <code>com.nfzhouyi.Liunian</code> (12 classes)</h4>
-<pre><code>MainActivity.java          main UI (including 30+ inner classes MainActivity$f$A..$j)
-splash_activity.java       splash page
-baziList.java              BaZi list
-ShengxiaoList.java         zodiac list
-DushuList.java             degree list
-LiuniantuActivity.java     annual-fortune chart
-SelectSet.java             selection settings
-RuanjianXuyong.java        software usage/renewal
-activity_register.java     registration
-activity_out_andin.java    import/export
-textShareActivity.java     text sharing
-webshow.java               Web display
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>MainActivity.java          main UI (including 30+ inner classes MainActivity$f$A..$j)</span></span>
+<span class="line"><span>splash_activity.java       splash page</span></span>
+<span class="line"><span>baziList.java              BaZi list</span></span>
+<span class="line"><span>ShengxiaoList.java         zodiac list</span></span>
+<span class="line"><span>DushuList.java             degree list</span></span>
+<span class="line"><span>LiuniantuActivity.java     annual-fortune chart</span></span>
+<span class="line"><span>SelectSet.java             selection settings</span></span>
+<span class="line"><span>RuanjianXuyong.java        software usage/renewal</span></span>
+<span class="line"><span>activity_register.java     registration</span></span>
+<span class="line"><span>activity_out_andin.java    import/export</span></span>
+<span class="line"><span>textShareActivity.java     text sharing</span></span>
+<span class="line"><span>webshow.java               Web display</span></span></code></pre>
 <h4 id="obfuscation-characteristics-2">Obfuscation characteristics</h4>
 <ul>
 <li>Top-level packages compressed to single letters: <code>a/</code> <code>b/</code> <code>c/</code> <code>v/</code> <code>n/</code></li>
@@ -1270,13 +1252,12 @@ webshow.java               Web display
 </ul>
 <h3 id="artifacts-2">Artifacts</h3>
 <p><code>/storage/emulated/0/KB/03_Android_APK/mn_马年运程/</code></p>
-<pre><code>classes.dex        4,363,868  unpacked business dex (header repaired)
-original.apk       11,373,247  original hardened package
-src/                         jadx decompiled source (283 java files)
-tools/scanall.js             unpacking script (frida)
-tools/run_scanall.py         unpacking driver
-tools/fixdex.py              dex header repair
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>classes.dex        4,363,868  unpacked business dex (header repaired)</span></span>
+<span class="line"><span>original.apk       11,373,247  original hardened package</span></span>
+<span class="line"><span>src/                         jadx decompiled source (283 java files)</span></span>
+<span class="line"><span>tools/scanall.js             unpacking script (frida)</span></span>
+<span class="line"><span>tools/run_scanall.py         unpacking driver</span></span>
+<span class="line"><span>tools/fixdex.py              dex header repair</span></span></code></pre>
 <h3 id="reproduction-points-1">Reproduction points</h3>
 <ol>
 <li>frida-server must be the <strong>linker-regex-patched</strong> 14.2.18 (official 16.x/17.x all fail in this VM)</li>
@@ -1286,4 +1267,4 @@ tools/fixdex.py              dex header repair
 <li>The business dex never hits disk; only memory scanning works; shell dex and business dex are both <code>dex\n039</code>, distinguished by <code>nfzhouyi</code>/<code>tianyu</code> strings</li>
 </ol>
 </div></article><nav class="prevnext"><a href="/posts/p-27-zy-video-engineering-notes.html"><span class="lbl">← PREV</span>ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary</a><a href="/posts/p-25-xiangqi-zhinang-pchess.html" style="text-align:right"><span class="lbl">NEXT →</span>Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-26-zhouyi-apps-unpacking.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
-window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=6" defer></script></body></html>
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=7" defer></script></body></html>

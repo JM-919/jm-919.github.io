@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits · Nothing</title><meta name="description" content="Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=6"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-17-regservice-privacy-audit.html</p><span class="cat">Reverse Engineering</span><h1>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits</h1><p class="meta">nothing · 2026-12-30 · 6,400 words · 32 min read · #Android #reverse engineering #privacy #smali #RegService #ADB</p><div class="prose"><h1 id="regservice_1700100apk-user-privacy-over-collection-assembly-level-analysis-report">RegService_17.0.0.100.apk User-Privacy Over-Collection: Assembly-Level Analysis Report</h1>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits · Nothing</title><meta name="description" content="Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=7"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><script>try{var t=localStorage.getItem('crt-theme');if(['phosphor','lime','amber','mono'].indexOf(t)>-1)document.body.dataset.theme=t;if(sessionStorage.getItem('nothing-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');}catch(e){}</script><div class="intro" id="intro" role="button" aria-label="Skip intro" tabindex="0"><div class="intro-box"><div class="intro-logo">NOTHING<span class="intro-cursor"></span></div><div class="intro-lines"><div><span class="ok">[ OK ]</span> mounting /dev/notes</div><div><span class="ok">[ OK ]</span> loading toolchain</div><div><span class="ok">[ OK ]</span> nothing@felixdsh2 login</div></div><div class="intro-bar"><span></span></div><div class="intro-skip">click / tap to enter</div></div></div><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-17-regservice-privacy-audit.html</p><span class="cat">Reverse Engineering</span><h1>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits</h1><p class="meta">nothing · 2026-12-30 · 6,400 words · 32 min read · #Android #reverse engineering #privacy #smali #RegService #ADB</p><div class="prose"><h1 id="regservice_1700100apk-user-privacy-over-collection-assembly-level-analysis-report">RegService_17.0.0.100.apk User-Privacy Over-Collection: Assembly-Level Analysis Report</h1>
 <blockquote>
 <p>Analysis date: 2026-12-30
 Subject: <code>/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/RegService_17.0.0.100.apk</code>
@@ -328,67 +328,62 @@ Conclusion grade: <strong>clear over-collection and undeclared collection behavi
 <h2 id="3-startup-and-scheduling-chain-assembly-level">3. Startup and scheduling chain (assembly level)</h2>
 <h3 id="31-app-entry-dmapplicationoncreate--initialize--initsdk">3.1 App entry: <code>DMApplication.onCreate → initialize → initSDK</code></h3>
 <p><code>smali_out/com/hihonor/regservice/DMApplication.smali:368</code> (<code>onCreate</code>):</p>
-<pre><code class="language-smali">invoke-super {p0}, Landroid/app/Application;-&gt;onCreate()V
-invoke-static {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initialize()Z
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>invoke-super {p0}, Landroid/app/Application;-&gt;onCreate()V</span></span>
+<span class="line"><span>invoke-static {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initialize()Z</span></span></code></pre>
 <p><code>DMApplication.smali:264-355</code> (<code>initialize</code>):</p>
-<pre><code class="language-smali">const/4 v0, 0x1
-invoke-static {p0, v0}, Lcom/hihonor/regservice/DmUtils;-&gt;isConnected(Landroid/content/Context;I)Z
-move-result v1                         # v1 = whether Wi-Fi is connected
-invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)
-invoke-virtual {v2}, ...-&gt;getNetCard()I
-invoke-static {p0, v2}, Lcom/hihonor/regservice/DmUtils;-&gt;isTypeMobile(...)Z
-move-result v2                         # v2 = whether on China Mobile network
-...
-if-nez v1, :cond_39
-if-eqz v2, :cond_38
-goto :goto_39
-:cond_38
-const/4 v0, 0x0                        # neither Wi-Fi nor China Mobile → delayed suicide after 120s
-:cond_39
-if-eqz v0, :cond_52
-invoke-direct {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initSDK()V
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>const/4 v0, 0x1</span></span>
+<span class="line"><span>invoke-static {p0, v0}, Lcom/hihonor/regservice/DmUtils;-&gt;isConnected(Landroid/content/Context;I)Z</span></span>
+<span class="line"><span>move-result v1                         # v1 = whether Wi-Fi is connected</span></span>
+<span class="line"><span>invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)</span></span>
+<span class="line"><span>invoke-virtual {v2}, ...-&gt;getNetCard()I</span></span>
+<span class="line"><span>invoke-static {p0, v2}, Lcom/hihonor/regservice/DmUtils;-&gt;isTypeMobile(...)Z</span></span>
+<span class="line"><span>move-result v2                         # v2 = whether on China Mobile network</span></span>
+<span class="line"><span>...</span></span>
+<span class="line"><span>if-nez v1, :cond_39</span></span>
+<span class="line"><span>if-eqz v2, :cond_38</span></span>
+<span class="line"><span>goto :goto_39</span></span>
+<span class="line"><span>:cond_38</span></span>
+<span class="line"><span>const/4 v0, 0x0                        # neither Wi-Fi nor China Mobile → delayed suicide after 120s</span></span>
+<span class="line"><span>:cond_39</span></span>
+<span class="line"><span>if-eqz v0, :cond_52</span></span>
+<span class="line"><span>invoke-direct {p0}, Lcom/hihonor/regservice/DMApplication;-&gt;initSDK()V</span></span></code></pre>
 <p><code>DMApplication.smali:125-240</code> (<code>initSDK</code>), three branches:</p>
-<pre><code class="language-smali">invoke-static {}, Lcom/hihonor/regservice/FlashlightController;-&gt;getDefault()...
-invoke-virtual {v2, p0}, ...-&gt;init(Landroid/content/Context;)V
-sget-boolean v2, Lcom/hihonor/regservice/DmUtils;-&gt;IS_TABLET:Z
-if-eqz v2, :cond_2b
-  invoke-static {}, Lcom/hihonor/regservice/MtUtils;-&gt;getInstance()...
-  invoke-virtual {v1, p0}, Lcom/hihonor/regservice/MtUtils;-&gt;initMtHttp(...)V   # tablets take the HTTP MT channel
-:cond_2b
-sget-boolean v1, Lcom/hihonor/regservice/DmUtils;-&gt;IS_MULTI_TYPE_DEVICE:Z
-if-eqz v1, :cond_33
-  invoke-static {p0}, Lcom/hihonor/regservice/DmUtils;-&gt;initDmApplication(...)V # watches/tablets take MTSdk
-  return-void
-:cond_33
-invoke-static {p0}, Lcn/richinfo/dm/DMSDK;-&gt;init(Landroid/app/Application;)V   # main phone path
-invoke-static {p0, v1, v2}, Lcn/richinfo/dm/util/SPUtils;-&gt;savePreInstallReportTime(...)V
-const/4 v1, 0x0
-invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setReportApp(Z)V   # app collection off (default)
-invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setServiceKeepAlive(Z)V
-invoke-static {v0}, Lcn/richinfo/dm/DMSDK;-&gt;setHWSdk(Z)V
-invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setKeepSecret(Z)V
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>invoke-static {}, Lcom/hihonor/regservice/FlashlightController;-&gt;getDefault()...</span></span>
+<span class="line"><span>invoke-virtual {v2, p0}, ...-&gt;init(Landroid/content/Context;)V</span></span>
+<span class="line"><span>sget-boolean v2, Lcom/hihonor/regservice/DmUtils;-&gt;IS_TABLET:Z</span></span>
+<span class="line"><span>if-eqz v2, :cond_2b</span></span>
+<span class="line"><span>  invoke-static {}, Lcom/hihonor/regservice/MtUtils;-&gt;getInstance()...</span></span>
+<span class="line"><span>  invoke-virtual {v1, p0}, Lcom/hihonor/regservice/MtUtils;-&gt;initMtHttp(...)V   # tablets take the HTTP MT channel</span></span>
+<span class="line"><span>:cond_2b</span></span>
+<span class="line"><span>sget-boolean v1, Lcom/hihonor/regservice/DmUtils;-&gt;IS_MULTI_TYPE_DEVICE:Z</span></span>
+<span class="line"><span>if-eqz v1, :cond_33</span></span>
+<span class="line"><span>  invoke-static {p0}, Lcom/hihonor/regservice/DmUtils;-&gt;initDmApplication(...)V # watches/tablets take MTSdk</span></span>
+<span class="line"><span>  return-void</span></span>
+<span class="line"><span>:cond_33</span></span>
+<span class="line"><span>invoke-static {p0}, Lcn/richinfo/dm/DMSDK;-&gt;init(Landroid/app/Application;)V   # main phone path</span></span>
+<span class="line"><span>invoke-static {p0, v1, v2}, Lcn/richinfo/dm/util/SPUtils;-&gt;savePreInstallReportTime(...)V</span></span>
+<span class="line"><span>const/4 v1, 0x0</span></span>
+<span class="line"><span>invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setReportApp(Z)V   # app collection off (default)</span></span>
+<span class="line"><span>invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setServiceKeepAlive(Z)V</span></span>
+<span class="line"><span>invoke-static {v0}, Lcn/richinfo/dm/DMSDK;-&gt;setHWSdk(Z)V</span></span>
+<span class="line"><span>invoke-static {v1}, Lcn/richinfo/dm/DMSDK;-&gt;setKeepSecret(Z)V</span></span></code></pre>
 <p>Key fact: on the ordinary phone path, <code>DMSDK.setReportApp(false)</code> actively turns off "app-usage information collection", but <code>DMSDK.isCollectPreinstall()</code> stays at its default <code>true</code>, <code>DMSDK.isDynamicReport()</code> stays at its default <code>true</code>, and <code>DMSDK.getAllowedReportLog()</code> stays at its default <code>true</code>. Preinstalled-app collection, dynamic package download, and log upload therefore all remain enabled.</p>
 <h3 id="32-dmutilsinitdmapplication-leaks-imei1imei2imsi-to-mtsdk-f-02">3.2 <code>DmUtils.initDmApplication</code> leaks IMEI1/IMEI2/IMSI to MTSdk (F-02)</h3>
 <p><code>smali_out/com/hihonor/regservice/DmUtils.smali:3603-3669</code>:</p>
-<pre><code class="language-smali">invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)
-invoke-virtual {v0, v2}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 0 → IMEI1
-invoke-static {p0}, ...-&gt;getDefault(...)
-invoke-virtual {v3, v1}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 1 → IMEI2
-invoke-static {v2, p0}, Lcom/hihonor/regservice/DmUtils;-&gt;getSubscriberId(ILandroid/content/Context;)Ljava/lang/String; # IMSI1
-const-string v3, "M100000748"
-invoke-static {p0, v0, v1, v2, v3}, Lcn/richinfo/mt/MTSdk;-&gt;init(...)V
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>invoke-static {p0}, Lcom/dmyk/android/telephony/DmykAbsTelephonyManager;-&gt;getDefault(...)</span></span>
+<span class="line"><span>invoke-virtual {v0, v2}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 0 → IMEI1</span></span>
+<span class="line"><span>invoke-static {p0}, ...-&gt;getDefault(...)</span></span>
+<span class="line"><span>invoke-virtual {v3, v1}, ...-&gt;getGsmDeviceId(I)Ljava/lang/String;    # slot 1 → IMEI2</span></span>
+<span class="line"><span>invoke-static {v2, p0}, Lcom/hihonor/regservice/DmUtils;-&gt;getSubscriberId(ILandroid/content/Context;)Ljava/lang/String; # IMSI1</span></span>
+<span class="line"><span>const-string v3, "M100000748"</span></span>
+<span class="line"><span>invoke-static {p0, v0, v1, v2, v3}, Lcn/richinfo/mt/MTSdk;-&gt;init(...)V</span></span></code></pre>
 <p><code>MTSdk.smali:66-135</code> writes the three permanent identifiers straight into SharedPreferences:</p>
-<pre><code class="language-smali">invoke-static {p0, p1}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei(...)V      # IMEI1
-invoke-static {p0, p2}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei2(...)V     # IMEI2
-invoke-static {p0, p4}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveAppId(...)V     # "M100000748"
-invoke-static {p0, p3}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImsi(...)V      # IMSI1
-invoke-static {}, Lcn/richinfo/mt/util/LogToFile;-&gt;init()V
-new-instance p1, Landroid/content/Intent;  # startService(MTService)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>invoke-static {p0, p1}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei(...)V      # IMEI1</span></span>
+<span class="line"><span>invoke-static {p0, p2}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImei2(...)V     # IMEI2</span></span>
+<span class="line"><span>invoke-static {p0, p4}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveAppId(...)V     # "M100000748"</span></span>
+<span class="line"><span>invoke-static {p0, p3}, Lcn/richinfo/mt/util/SPUtil;-&gt;saveImsi(...)V      # IMSI1</span></span>
+<span class="line"><span>invoke-static {}, Lcn/richinfo/mt/util/LogToFile;-&gt;init()V</span></span>
+<span class="line"><span>new-instance p1, Landroid/content/Intent;  # startService(MTService)</span></span></code></pre>
 <h3 id="33-dmsdkinit--dmservice-scheduling-center">3.3 <code>DMSDK.init → DMService</code> scheduling center</h3>
 <p><code>cn/richinfo/dm/DMSDK.java:80</code>: <code>application2.startService(new Intent(application2, DMService.class))</code>.
 <code>smali_out/cn/richinfo/dm/service/DMService.smali:1029</code> <code>onCreate</code>: <code>invoke-direct {p0}, ...-&gt;e()V</code> (register dynamic broadcasts) → <code>LogToFile2.init</code> → <code>invoke-direct {p0}, ...-&gt;c()V</code> (load the dynamic package, or <code>DMController.getInstance(this)</code>).</p>
@@ -449,170 +444,149 @@ new-instance p1, Landroid/content/Intent;  # startService(MTService)
 <h2 id="4-privacy-collection-points-item-by-item-at-assembly-level">4. Privacy collection points, item by item at assembly level</h2>
 <h3 id="41-device-unique-identifiers-imei--meid--sn-f-02">4.1 Device unique identifiers IMEI / MEID / SN (F-02)</h3>
 <p>(1) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:1356-1379</code> — <code>getGsmDeviceId(I)</code>:</p>
-<pre><code class="language-smali">1356: .method public getGsmDeviceId(I)Ljava/lang/String;
-1360:   invoke-direct {p0, p1}, ...-&gt;isInvalidPhoneId(I)Z
-1364:   if-eqz v0, :cond_8
-1366:   const/4 p0, 0x0
-1368:   return-object p0
-1372:   :cond_8
-1372:   iget-object p0, p0, ...-&gt;mTelephonyManager:Landroid/telephony/TelephonyManager;
-1374:   invoke-virtual {p0, p1}, Landroid/telephony/TelephonyManager;-&gt;getImei(I)Ljava/lang/String;
-1376:   move-result-object p0
-1378:   return-object p0
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1356: .method public getGsmDeviceId(I)Ljava/lang/String;</span></span>
+<span class="line"><span>1360:   invoke-direct {p0, p1}, ...-&gt;isInvalidPhoneId(I)Z</span></span>
+<span class="line"><span>1364:   if-eqz v0, :cond_8</span></span>
+<span class="line"><span>1366:   const/4 p0, 0x0</span></span>
+<span class="line"><span>1368:   return-object p0</span></span>
+<span class="line"><span>1372:   :cond_8</span></span>
+<span class="line"><span>1372:   iget-object p0, p0, ...-&gt;mTelephonyManager:Landroid/telephony/TelephonyManager;</span></span>
+<span class="line"><span>1374:   invoke-virtual {p0, p1}, Landroid/telephony/TelephonyManager;-&gt;getImei(I)Ljava/lang/String;</span></span>
+<span class="line"><span>1376:   move-result-object p0</span></span>
+<span class="line"><span>1378:   return-object p0</span></span></code></pre>
 <p>(2) <code>smali_out/com/hihonor/regservice/MtUtils.smali:1271</code> — <code>getSn()</code> calls <code>TelephonyManager.getDeviceId()</code> directly:</p>
-<pre><code class="language-smali">1271: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getDeviceId()Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1271: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getDeviceId()Ljava/lang/String;</span></span></code></pre>
 <p>(3) <code>smali_out/cn/richinfo/dm/util/MobileUtil.smali:718</code> — <code>getDeviceID()</code> likewise calls <code>getDeviceId()</code>, and is folded into the <code>verify</code> field by <code>VerifyUtil.getImei</code>; <code>cn/richinfo/mt/util/MobileUtil.smali:208</code> is the same.
 (4) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:895,908</code> — the CDMA branch calls <code>HwTelephonyManager.getMeid(0/1)</code>:</p>
-<pre><code class="language-smali">895: invoke-virtual {v0, v1}, Lcom/hihonor/android/telephony/HwTelephonyManager;-&gt;getMeid(I)Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>895: invoke-virtual {v0, v1}, Lcom/hihonor/android/telephony/HwTelephonyManager;-&gt;getMeid(I)Ljava/lang/String;</span></span></code></pre>
 <p>Call scope: <code>DMDeviceInfoCollection.imei1/imei2</code> is called repeatedly by <code>bean/e.java</code> (heartbeat), <code>bean/RegisterInfo.java</code> (self-registration), <code>bean/l.java</code> (snapshot), <code>cn/richinfo/dm/a/Q.java:101</code> (Wi-Fi list), <code>cn/richinfo/dm/a/C0022d.java:85</code> (charging), <code>cn/richinfo/dm/a/C0024f.java:80</code> (Bluetooth), <code>cn/richinfo/dm/a/r.java:105</code> (preinstalled apps), <code>cn/richinfo/dm/a/O.java:165</code> (update check), and <code>BusinessUtils.getUrlParamsV1/V2</code> (the <code>imei=</code> parameter on every upload URL). IMEI is the mandatory primary key of every network request.</p>
 <h3 id="42-imsi--iccid--sim-serial-number-f-02">4.2 IMSI / ICCID / SIM serial number (F-02)</h3>
 <p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:3121-3247</code> — <code>getSubscriberId(ILandroid/content/Context;)</code>:</p>
-<pre><code class="language-smali">3121: .method public static getSubscriberId(ILandroid/content/Context;)Ljava/lang/String;
-3126:   if-nez p1, :cond_b
-3133:   invoke-static {p0, p1}, ...-&gt;isInvalidPhoneId(...)Z
-3138:   invoke-static {p0}, ...-&gt;getSubIdBySlotId(I)I
-3143:   invoke-static {p0}, ...SubscriptionManagerEx;-&gt;isValidSubscriptionId(I)Z
-3189:   invoke-static {p1, p0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
-3192:   invoke-static {p0}, ...-&gt;getSimType(Ljava/lang/String;)I
-3195:   const/4 v2, 0x1
-3196:   if-ne p1, v2, :cond_45
-3198:     const-string p0, "460111111111111"   # China Unicom IMSI replaced with a fake value
-3202:   :cond_45
-3204:   const/4 v2, 0x3
-3205:   if-ne p1, v2, :cond_4b
-3207:     const-string p0, "460222222222222"   # China Telecom IMSI replaced with a fake value
-3210:   :cond_4b
-3212:   const/4 v2, 0x2
-3213:   if-ne p1, v2, :cond_4f
-3215:     return-object p0                     # China Mobile IMSI returned as-is (real value)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>3121: .method public static getSubscriberId(ILandroid/content/Context;)Ljava/lang/String;</span></span>
+<span class="line"><span>3126:   if-nez p1, :cond_b</span></span>
+<span class="line"><span>3133:   invoke-static {p0, p1}, ...-&gt;isInvalidPhoneId(...)Z</span></span>
+<span class="line"><span>3138:   invoke-static {p0}, ...-&gt;getSubIdBySlotId(I)I</span></span>
+<span class="line"><span>3143:   invoke-static {p0}, ...SubscriptionManagerEx;-&gt;isValidSubscriptionId(I)Z</span></span>
+<span class="line"><span>3189:   invoke-static {p1, p0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;</span></span>
+<span class="line"><span>3192:   invoke-static {p0}, ...-&gt;getSimType(Ljava/lang/String;)I</span></span>
+<span class="line"><span>3195:   const/4 v2, 0x1</span></span>
+<span class="line"><span>3196:   if-ne p1, v2, :cond_45</span></span>
+<span class="line"><span>3198:     const-string p0, "460111111111111"   # China Unicom IMSI replaced with a fake value</span></span>
+<span class="line"><span>3202:   :cond_45</span></span>
+<span class="line"><span>3204:   const/4 v2, 0x3</span></span>
+<span class="line"><span>3205:   if-ne p1, v2, :cond_4b</span></span>
+<span class="line"><span>3207:     const-string p0, "460222222222222"   # China Telecom IMSI replaced with a fake value</span></span>
+<span class="line"><span>3210:   :cond_4b</span></span>
+<span class="line"><span>3212:   const/4 v2, 0x2</span></span>
+<span class="line"><span>3213:   if-ne p1, v2, :cond_4f</span></span>
+<span class="line"><span>3215:     return-object p0                     # China Mobile IMSI returned as-is (real value)</span></span></code></pre>
 <p><strong>Determination</strong>: for China Mobile SIMs (MCC/MNC 46000/46002/46007/46008) the real IMSI is returned; for Unicom/Telecom a fixed placeholder is returned. This is not "not collecting IMSI" — the real IMSI is retained only for its own carrier's network, used by <code>DmykAbsTelephonyManager.getMobileTotalBytes</code> to query per-SIM traffic for that IMSI via <code>NetworkTemplateEx.buildTemplateMobileAll(subscriberId)</code>.</p>
 <p>(2) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:1381-1505</code> — <code>getIccId(I)</code>:</p>
-<pre><code class="language-smali">1449: invoke-static {v3, v0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
-1454: invoke-static {v0}, ...-&gt;getSimType(Ljava/lang/String;)I
-1461: invoke-static {p0}, ...MSimTelephonyManager;-&gt;from(Landroid/content/Context;)...
-1465: invoke-virtual {p0, p1}, ...MSimTelephonyManager;-&gt;getSimSerialNumber(I)Ljava/lang/String;
-1470: invoke-virtual {p0}, Ljava/lang/String;-&gt;length()I
-1474: const/16 v3, 0x14                      # length must be 20 digits
-1481: const/4 p1, 0x2
-1483: if-ne v0, p1, :cond_54
-1485:   return-object p0                      # China Mobile ICCID returned in full
-1488: const/4 p1, 0x0
-1490: if-ne v0, p1, :cond_6d                 # Unicom: first 11 digits + "XXXXXXXXX"
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1449: invoke-static {v3, v0}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;</span></span>
+<span class="line"><span>1454: invoke-static {v0}, ...-&gt;getSimType(Ljava/lang/String;)I</span></span>
+<span class="line"><span>1461: invoke-static {p0}, ...MSimTelephonyManager;-&gt;from(Landroid/content/Context;)...</span></span>
+<span class="line"><span>1465: invoke-virtual {p0, p1}, ...MSimTelephonyManager;-&gt;getSimSerialNumber(I)Ljava/lang/String;</span></span>
+<span class="line"><span>1470: invoke-virtual {p0}, Ljava/lang/String;-&gt;length()I</span></span>
+<span class="line"><span>1474: const/16 v3, 0x14                      # length must be 20 digits</span></span>
+<span class="line"><span>1481: const/4 p1, 0x2</span></span>
+<span class="line"><span>1483: if-ne v0, p1, :cond_54</span></span>
+<span class="line"><span>1485:   return-object p0                      # China Mobile ICCID returned in full</span></span>
+<span class="line"><span>1488: const/4 p1, 0x0</span></span>
+<span class="line"><span>1490: if-ne v0, p1, :cond_6d                 # Unicom: first 11 digits + "XXXXXXXXX"</span></span></code></pre>
 <p>(3) <code>smali_out/cn/richinfo/dm/util/VerifyUtil.smali:583-620</code> — <code>getSimSerialNumber()</code>:</p>
-<pre><code class="language-smali">605: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getSimSerialNumber()Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>605: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getSimSerialNumber()Ljava/lang/String;</span></span></code></pre>
 <p>When <code>Build.VERSION.SDK_INT &gt;= 29</code>, <code>VerifyUtil.getVerifyInfo</code> skips IMEI/IMSI/SIM serial (replacing them with <code>unKnown</code>), but neither <code>DmUtils.getSubscriberId</code> nor <code>DmykAbsTelephonyManager.getIccId</code> has any SDK-version gate; on Android 10+, holding <code>READ_PRIVILEGED_PHONE_STATE</code> (system UID) suffices to read the real IMSI/ICCID.</p>
 <h3 id="43-phone-number-msisdn-f-07">4.3 Phone number MSISDN (F-07)</h3>
 <p><code>smali_out/com/hihonor/regservice/DmUtils.smali:2473-2579</code> — <code>getPhoneNumber(ILandroid/content/Context;)</code>:</p>
-<pre><code class="language-smali">2473: .method public static getPhoneNumber(ILandroid/content/Context;)Ljava/lang/String;
-2499:   invoke-static {p0, p1}, ...-&gt;getSubscriberId(...)Z   # only China Mobile cards continue
-2503:   invoke-static {p1}, ...-&gt;getSimType(...)I
-2507:   const/4 v2, 0x2
-2508:   if-eq p1, v2, :cond_1a
-2515:   invoke-static {}, ...HwTelephonyManager;-&gt;getDefault()...
-2519:   invoke-virtual {p1, p0}, ...HwTelephonyManager;-&gt;getLine1NumberFromImpu(I)Ljava/lang/String;
-2531:   invoke-static {v1}, ...TextUtils;-&gt;isEmpty(...)Z
-2540:   invoke-static {v1}, Landroid/telephony/PhoneNumberUtils;-&gt;stripSeparators(Ljava/lang/CharSequence;)Ljava/lang/String;
-2545:   const/16 v0, 0xb                        # keep the last 11 digits
-2552:   invoke-virtual {p0, p1, v0}, Ljava/lang/String;-&gt;substring(II)Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>2473: .method public static getPhoneNumber(ILandroid/content/Context;)Ljava/lang/String;</span></span>
+<span class="line"><span>2499:   invoke-static {p0, p1}, ...-&gt;getSubscriberId(...)Z   # only China Mobile cards continue</span></span>
+<span class="line"><span>2503:   invoke-static {p1}, ...-&gt;getSimType(...)I</span></span>
+<span class="line"><span>2507:   const/4 v2, 0x2</span></span>
+<span class="line"><span>2508:   if-eq p1, v2, :cond_1a</span></span>
+<span class="line"><span>2515:   invoke-static {}, ...HwTelephonyManager;-&gt;getDefault()...</span></span>
+<span class="line"><span>2519:   invoke-virtual {p1, p0}, ...HwTelephonyManager;-&gt;getLine1NumberFromImpu(I)Ljava/lang/String;</span></span>
+<span class="line"><span>2531:   invoke-static {v1}, ...TextUtils;-&gt;isEmpty(...)Z</span></span>
+<span class="line"><span>2540:   invoke-static {v1}, Landroid/telephony/PhoneNumberUtils;-&gt;stripSeparators(Ljava/lang/CharSequence;)Ljava/lang/String;</span></span>
+<span class="line"><span>2545:   const/16 v0, 0xb                        # keep the last 11 digits</span></span>
+<span class="line"><span>2552:   invoke-virtual {p0, p1, v0}, Ljava/lang/String;-&gt;substring(II)Ljava/lang/String;</span></span></code></pre>
 <p>The phone number enters <code>phoneNumber1</code>/<code>phoneNumber2</code> in <code>bean/e.java</code> (heartbeat), <code>bean/RegisterInfo.java</code> (self-registration), <code>bean/l.java</code> (snapshot), and <code>MtUtils.getPhoneNumber()</code> (IDeviceForMt upload). In the Manifest, <code>permission_reason_phone</code> declares only "used to obtain SIM-card information and network connection status"; it does not declare phone-number collection.</p>
 <h3 id="44-app-usage-behavior-and-the-full-installed-app-list-f-03--core-over-collection-evidence">4.4 App-usage behavior and the full installed-app list (F-03 / core over-collection evidence)</h3>
 <p>(1) <code>smali_out/cn/richinfo/dm/a/b.1.smali:217-737</code> — updating app-usage information:</p>
-<pre><code class="language-smali">276: invoke-virtual {v0, v7}, Landroid/content/Context;-&gt;getSystemService(Ljava/lang/String;)Ljava/lang/Object;  # "usagestats"
-284: invoke-virtual {v0, v7, v8, v2, v3}, Landroid/app/usage/UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;
-288: move-result-object v0                  # all app-usage statistics from 0L to the current time
-368: const-string v15, "mLaunchCount"
-371: invoke-virtual {v14, v15}, Ljava/lang/Class;-&gt;getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;  # reflectively read the hidden field
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>276: invoke-virtual {v0, v7}, Landroid/content/Context;-&gt;getSystemService(Ljava/lang/String;)Ljava/lang/Object;  # "usagestats"</span></span>
+<span class="line"><span>284: invoke-virtual {v0, v7, v8, v2, v3}, Landroid/app/usage/UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;</span></span>
+<span class="line"><span>288: move-result-object v0                  # all app-usage statistics from 0L to the current time</span></span>
+<span class="line"><span>368: const-string v15, "mLaunchCount"</span></span>
+<span class="line"><span>371: invoke-virtual {v14, v15}, Ljava/lang/Class;-&gt;getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;  # reflectively read the hidden field</span></span></code></pre>
 <p>(2) <code>smali_out/cn/richinfo/dm/a/b.1.smali:1377-1481</code> — <code>l()</code> reads all installed apps:</p>
-<pre><code class="language-smali">1397: invoke-virtual {p0, v0}, Landroid/content/pm/PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;
-       # v0 = 0x2005 = GET_ACTIVITIES(1)|GET_GIDS(4)|GET_LIBRARIES(1024)|GET_DISABLED_COMPONENTS(8192)
-1446: iget v5, v4, Landroid/content/pm/ApplicationInfo;-&gt;uid:I
-1450: iget-object v5, v2, Landroid/content/pm/PackageInfo;-&gt;packageName:Ljava/lang/String;
-1455: invoke-virtual {v4, p0}, Landroid/content/pm/ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;  # app name
-1462: iget v2, v2, Landroid/content/pm/ApplicationInfo;-&gt;flags:I
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1397: invoke-virtual {p0, v0}, Landroid/content/pm/PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;</span></span>
+<span class="line"><span>       # v0 = 0x2005 = GET_ACTIVITIES(1)|GET_GIDS(4)|GET_LIBRARIES(1024)|GET_DISABLED_COMPONENTS(8192)</span></span>
+<span class="line"><span>1446: iget v5, v4, Landroid/content/pm/ApplicationInfo;-&gt;uid:I</span></span>
+<span class="line"><span>1450: iget-object v5, v2, Landroid/content/pm/PackageInfo;-&gt;packageName:Ljava/lang/String;</span></span>
+<span class="line"><span>1455: invoke-virtual {v4, p0}, Landroid/content/pm/ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;  # app name</span></span>
+<span class="line"><span>1462: iget v2, v2, Landroid/content/pm/ApplicationInfo;-&gt;flags:I</span></span></code></pre>
 <p>(3) <code>smali_out/cn/richinfo/dm/a/b.1.smali:737-1100</code> — per-UID Wi-Fi (1) and mobile (0) traffic queries:</p>
-<pre><code class="language-smali">757:  invoke-virtual {v0, v1}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # 0x2005
-804:  invoke-virtual {v1, v3}, Context;-&gt;getSystemService("netstats")...
-892:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=1 (WIFI)
-920:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=0 (MOBILE)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>757:  invoke-virtual {v0, v1}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # 0x2005</span></span>
+<span class="line"><span>804:  invoke-virtual {v1, v3}, Context;-&gt;getSystemService("netstats")...</span></span>
+<span class="line"><span>892:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=1 (WIFI)</span></span>
+<span class="line"><span>920:  invoke-virtual/range {v3 .. v10}, NetworkStatsManager;-&gt;queryDetailsForUid(ILjava/lang/String;JJI)Landroid/app/usage/NetworkStats;  # networkType=0 (MOBILE)</span></span></code></pre>
 <p>(4) <code>smali_out/cn/richinfo/mt/util/DataCollectBusiness.smali:527,818</code> — a second app-usage collection in the MT channel:</p>
-<pre><code class="language-smali">527: invoke-virtual {v0, v1, v2, v3, v4}, UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;
-818: invoke-virtual {v0, v6}, Ljava/lang/Class;-&gt;getDeclaredField("mLaunchCount")...
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>527: invoke-virtual {v0, v1, v2, v3, v4}, UsageStatsManager;-&gt;queryAndAggregateUsageStats(JJ)Ljava/util/Map;</span></span>
+<span class="line"><span>818: invoke-virtual {v0, v6}, Ljava/lang/Class;-&gt;getDeclaredField("mLaunchCount")...</span></span></code></pre>
 <p>(5) <code>smali_out/cn/richinfo/dm/a/r.smali:130-330</code> — full preinstalled-app collection:</p>
-<pre><code class="language-smali">143: invoke-virtual {v2, v3}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # flags=0
-222: invoke-virtual {v9, v2}, ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;
-261: iget-wide v10, v7, PackageInfo;-&gt;firstInstallTime:J
-303: invoke-static {v2, v9}, Lcn/richinfo/dm/util/SignUtil;-&gt;getSignMD5(...)Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>143: invoke-virtual {v2, v3}, PackageManager;-&gt;getInstalledPackages(I)Ljava/util/List;  # flags=0</span></span>
+<span class="line"><span>222: invoke-virtual {v9, v2}, ApplicationInfo;-&gt;loadLabel(...)Ljava/lang/CharSequence;</span></span>
+<span class="line"><span>261: iget-wide v10, v7, PackageInfo;-&gt;firstInstallTime:J</span></span>
+<span class="line"><span>303: invoke-static {v2, v9}, Lcn/richinfo/dm/util/SignUtil;-&gt;getSignMD5(...)Ljava/lang/String;</span></span></code></pre>
 <p><code>smali_out/cn/richinfo/dm/util/SignUtil.smali:159</code>:</p>
-<pre><code class="language-smali">159: invoke-virtual {p0, p1, v0}, PackageManager;-&gt;getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;  # flags=64 = GET_SIGNATURES
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>159: invoke-virtual {p0, p1, v0}, PackageManager;-&gt;getPackageInfo(Ljava/lang/String;I)Landroid/content/pm/PackageInfo;  # flags=64 = GET_SIGNATURES</span></span></code></pre>
 <p><strong>Over-collection determination</strong>: although <code>DMApplication.initSDK</code> calls <code>DMSDK.setReportApp(false)</code>, the preinstalled-app collection in <code>cn/richinfo/dm/a/r.java</code> is controlled by <code>DMSDK.isCollectPreinstall()</code> (default <code>true</code>) and <code>SPUtils.getPreInstallReportSwitch()</code>, and is <strong>not affected by setReportApp</strong>. The code collects the name, package name, version name, first-install time, signature MD5, and flags of <strong>every installed app</strong> on the device and uploads them with <code>imei1</code>/<code>imei2</code> to <code>/preInstalledApp?</code>. Neither the Manifest permission explanations nor the built-in carrier-service declaration mentions collection of "app list, app-usage duration, per-app traffic".</p>
 <p>(6) Default-allow logic, <code>cn/richinfo/dm/util/BusinessUtils.java:148-150</code>:</p>
-<pre><code class="language-java">public static boolean ifCollect(JSONObject jSONObject, String str) {
-    return "Y".equalsIgnoreCase((jSONObject == null || !jSONObject.has(str)) ? "Y" : jSONObject.getString(str));
-}
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">public</span><span style="color:var(--astro-code-token-keyword)"> static</span><span style="color:var(--astro-code-token-keyword)"> boolean</span><span style="color:var(--astro-code-token-function)"> ifCollect(</span><span style="color:var(--astro-code-token-keyword)">JSONObject</span><span style="color:var(--astro-code-token-function)"> jSONObject</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)"> String</span><span style="color:var(--astro-code-token-function)"> str)</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    return</span><span style="color:var(--astro-code-token-string-expression)"> "Y"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">equalsIgnoreCase</span><span style="color:var(--astro-code-foreground)">((jSONObject </span><span style="color:var(--astro-code-token-keyword)">==</span><span style="color:var(--astro-code-token-constant)"> null</span><span style="color:var(--astro-code-token-keyword)"> ||</span><span style="color:var(--astro-code-token-keyword)"> !</span><span style="color:var(--astro-code-token-constant)">jSONObject</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">has</span><span style="color:var(--astro-code-foreground)">(str)) </span><span style="color:var(--astro-code-token-keyword)">?</span><span style="color:var(--astro-code-token-string-expression)"> "Y"</span><span style="color:var(--astro-code-token-keyword)"> :</span><span style="color:var(--astro-code-token-constant)"> jSONObject</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getString</span><span style="color:var(--astro-code-foreground)">(str));</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre>
 <p><strong>Key finding</strong>: when the server has not yet pushed a config, or the config lacks a given field, the default return is <code>true</code> (collect). That is, "no config = collect everything", not "no config = collect nothing". <code>configCheck</code> returns <code>null</code> only when <code>isOpen</code> is explicitly off (<code>BusinessUtils.smali:491-555</code>).</p>
 <h3 id="45-mac-address-router-bssid-bluetooth-and-wi-fi-lists-f-05">4.5 MAC address, router BSSID, Bluetooth and Wi-Fi lists (F-05)</h3>
 <p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:2007-2147</code> — <code>getMacAddress()</code> reflectively calls a hidden API:</p>
-<pre><code class="language-smali">2049: invoke-static {v3}, Ljava/lang/Class;-&gt;forName("android.net.wifi.WifiManager")...
-2053: const-string v4, "getFactoryMacAddresses"
-2058: invoke-virtual {v3, v4, v6}, Ljava/lang/Class;-&gt;getDeclaredMethod(...)Ljava/lang/reflect/Method;
-2062: invoke-virtual {v3, v4}, Ljava/lang/reflect/Method;-&gt;setAccessible(Z)V
-2068: invoke-virtual {v3, p0, v4}, Ljava/lang/reflect/Method;-&gt;invoke(...)Ljava/lang/Object;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>2049: invoke-static {v3}, Ljava/lang/Class;-&gt;forName("android.net.wifi.WifiManager")...</span></span>
+<span class="line"><span>2053: const-string v4, "getFactoryMacAddresses"</span></span>
+<span class="line"><span>2058: invoke-virtual {v3, v4, v6}, Ljava/lang/Class;-&gt;getDeclaredMethod(...)Ljava/lang/reflect/Method;</span></span>
+<span class="line"><span>2062: invoke-virtual {v3, v4}, Ljava/lang/reflect/Method;-&gt;setAccessible(Z)V</span></span>
+<span class="line"><span>2068: invoke-virtual {v3, p0, v4}, Ljava/lang/reflect/Method;-&gt;invoke(...)Ljava/lang/Object;</span></span></code></pre>
 <p>The precondition <code>hasMobileSim()</code> lets only China Mobile SIMs through (<code>DmUtils.smali:3561-3603</code>). This bypasses Android 10+ MAC randomization/permission restrictions and reads the <strong>factory globally-unique MAC</strong> directly.</p>
 <p>(2) <code>smali_out/cn/richinfo/dm/util/MobileUtil.smali:819</code> — fallback MAC read path:</p>
-<pre><code class="language-smali">819: invoke-virtual {v0, v1}, Ljava/lang/Runtime;-&gt;exec(Ljava/lang/String;)Ljava/lang/Process;
-     # v1 = "cat /sys/class/net/wlan0/address "
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>819: invoke-virtual {v0, v1}, Ljava/lang/Runtime;-&gt;exec(Ljava/lang/String;)Ljava/lang/Process;</span></span>
+<span class="line"><span>     # v1 = "cat /sys/class/net/wlan0/address "</span></span></code></pre>
 <p>(3) <code>smali_out/com/hihonor/regservice/DmUtils.smali:2810-2854</code> — <code>getRouteMac()</code> reads the router BSSID:</p>
-<pre><code class="language-smali">2830: invoke-virtual {p0}, Landroid/net/wifi/WifiManager;-&gt;getConnectionInfo()Landroid/net/wifi/WifiInfo;
-2839: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;
-2846: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>2830: invoke-virtual {p0}, Landroid/net/wifi/WifiManager;-&gt;getConnectionInfo()Landroid/net/wifi/WifiInfo;</span></span>
+<span class="line"><span>2839: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;</span></span>
+<span class="line"><span>2846: invoke-virtual {p0}, Landroid/net/wifi/WifiInfo;-&gt;getBSSID()Ljava/lang/String;</span></span></code></pre>
 <p>The BSSID is used by <code>cn/richinfo/dm/a/K.java:511-683</code> <code>f()</code> to query/cache the router's public IP (<code>https://a.fxltsbl.com/getIpAddr</code>), and is AES-encrypted into the <code>cn/richinfo/dm/bean/n</code> time-sliced traffic table for upload.</p>
 <p>(4) <code>smali_out/cn/richinfo/dm/a/Q.smali:102-288</code> — <code>f()</code> assembles the surrounding Wi-Fi list:</p>
-<pre><code class="language-smali">118: invoke-static {v0}, ...DMDeviceInfoCollection;-&gt;getWifiList(...)Ljava/util/ArrayList;
-160: const-string v5, "bssid"    /  "ssid"  /  "rssi"
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>118: invoke-static {v0}, ...DMDeviceInfoCollection;-&gt;getWifiList(...)Ljava/util/ArrayList;</span></span>
+<span class="line"><span>160: const-string v5, "bssid"    /  "ssid"  /  "rssi"</span></span></code></pre>
 <p>The upload payload (<code>Q.java:422-465</code>) contains <code>imei1</code>/<code>imei2</code> + <code>wifiListArray</code> (BSSID/SSID/RSSI of all nearby APs) sent to <code>/wifiInfo?</code>. Such data enables Wi-Fi positioning trilateration, far beyond what "carrier registration" requires.</p>
 <p>(5) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:198-203</code>:</p>
-<pre><code class="language-smali">198: invoke-static {}, Landroid/bluetooth/BluetoothAdapter;-&gt;getDefaultAdapter()...
-203: invoke-virtual {p0}, Landroid/bluetooth/BluetoothAdapter;-&gt;isEnabled()Z
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>198: invoke-static {}, Landroid/bluetooth/BluetoothAdapter;-&gt;getDefaultAdapter()...</span></span>
+<span class="line"><span>203: invoke-virtual {p0}, Landroid/bluetooth/BluetoothAdapter;-&gt;isEnabled()Z</span></span></code></pre>
 <p><code>getBluetoothInfo()</code> (a Java-layer stub returning null) and <code>getBluetoothMac()</code> (returns null) produce no data in the current version; but the <code>C0024f</code> Bluetooth collection framework and the <code>/bluetooth?func=tsdk:postBluetoothInfo</code> upload channel exist in full and can be activated by the dynamic package <code>patch.jar</code>.</p>
 <h3 id="46-location-and-base-station-information-f-06">4.6 Location and base-station information (F-06)</h3>
 <p>(1) <code>smali_out/com/hihonor/regservice/DmUtils.smali:1354-1658</code> — <code>getCellInfo(Context, int)</code>:</p>
-<pre><code class="language-smali">1354: .method public static getCellInfo(...)
-1360: const-string v1, "android.permission.ACCESS_FINE_LOCATION"
-1362: invoke-virtual {p0, v1}, Landroid/content/Context;-&gt;checkSelfPermission(Ljava/lang/String;)I
-1366: if-eqz v1, :cond_14
-1368:   const-string p0, "DmUtils"
-1370:   const-string p1, "getCellInfo no Permission"
-1372:   invoke-static {p0, p1}, ...Log;-&gt;e(...)V
-1374:   return-object v0
-1398: invoke-static {p0, p1}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;
-1413: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getAllCellInfo()Ljava/util/List;
-1426: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getNetworkOperator()Ljava/lang/String;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>1354: .method public static getCellInfo(...)</span></span>
+<span class="line"><span>1360: const-string v1, "android.permission.ACCESS_FINE_LOCATION"</span></span>
+<span class="line"><span>1362: invoke-virtual {p0, v1}, Landroid/content/Context;-&gt;checkSelfPermission(Ljava/lang/String;)I</span></span>
+<span class="line"><span>1366: if-eqz v1, :cond_14</span></span>
+<span class="line"><span>1368:   const-string p0, "DmUtils"</span></span>
+<span class="line"><span>1370:   const-string p1, "getCellInfo no Permission"</span></span>
+<span class="line"><span>1372:   invoke-static {p0, p1}, ...Log;-&gt;e(...)V</span></span>
+<span class="line"><span>1374:   return-object v0</span></span>
+<span class="line"><span>1398: invoke-static {p0, p1}, ...TelephonyManagerEx;-&gt;getSubscriberId(...)Ljava/lang/String;</span></span>
+<span class="line"><span>1413: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getAllCellInfo()Ljava/util/List;</span></span>
+<span class="line"><span>1426: invoke-virtual {p0}, Landroid/telephony/TelephonyManager;-&gt;getNetworkOperator()Ljava/lang/String;</span></span></code></pre>
 <p>It then loops over <code>CellIdentityLte</code> (<code>getEarfcn</code>, <code>getBandwidth</code>, <code>getRsrp</code>, <code>getRssnr</code>, <code>getRsrq</code>) and <code>CellIdentityNr</code> (<code>getNrarfcn</code>, <code>getBands</code>, <code>getSsRsrp</code>, <code>getSsSinr</code>, <code>getSsRsrq</code>), assembling them into <code>DmykAbsTelephonyManager.CellInfo</code>, uploaded via <code>cn/richinfo/dm/bean/g.java</code> (network collection) and <code>bean/n</code>.</p>
 <p>(2) <code>smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali:317-328</code> — GPS switch-state query:</p>
-<pre><code class="language-smali">317: const-class v0, Landroid/location/LocationManager;
-323: check-cast p0, Landroid/location/LocationManager;
-328: invoke-virtual {p0, v0}, ...LocationManager;-&gt;isProviderEnabled("gps")Z
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>317: const-class v0, Landroid/location/LocationManager;</span></span>
+<span class="line"><span>323: check-cast p0, Landroid/location/LocationManager;</span></span>
+<span class="line"><span>328: invoke-virtual {p0, v0}, ...LocationManager;-&gt;isProviderEnabled("gps")Z</span></span></code></pre>
 <p>Used for the <code>getSwitchState(SWITCH_GPS=3)</code> remote-control switch upload, not for reading location coordinates.</p>
 <p>(3) Real GPS coordinates: <strong>no</strong> <code>getLastKnownLocation</code> / <code>requestLocationUpdates</code> call was found. <code>DmykAbsTelephonyManager.getLocationMsg()</code> (<code>smali:1788-1832</code>) and <code>DeviceInfoManager.getLocation()</code> both return hardcoded <code>(0.0, 0.0, -1/0)</code>, only logging, never uploading real coordinates. Base-station CellID/LAC/signal strength falls under the carrier-service declaration's explicit "approximate location information (including base-station ID)".</p>
 <h3 id="47-sensors-storage-system-property-fingerprint-f-07">4.7 Sensors, storage, system-property fingerprint (F-07)</h3>
@@ -711,27 +685,25 @@ new-instance p1, Landroid/content/Intent;  # startService(MTService)
 <p><code>MtUtils.MT_HTTP_URL = "https://a.fxltsbl.com/"</code> (tablet/watch HTTP channel); Californium/LwM2M assets remain in the package but the current DEX does not enable CoAP upload.</p>
 <h3 id="52-encryption-and-url-signing-e-05--e-06--f-08">5.2 Encryption and URL signing (E-05 / E-06 / F-08)</h3>
 <p><code>smali_out/cn/richinfo/dm/util/AesUtil.java</code>:</p>
-<pre><code class="language-java">static { System.loadLibrary("aes-jni"); }
-public String aesEncrypt(String str) {
-    String strKeyFromJNI = keyFromJNI();
-    return encodeAES(str, strKeyFromJNI);   // AES/ECB/PKCS5Padding, key=MD5(keyFromJNI)
-}
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">static</span><span style="color:var(--astro-code-foreground)"> { </span><span style="color:var(--astro-code-token-constant)">System</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">loadLibrary</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">"aes-jni"</span><span style="color:var(--astro-code-foreground)">); }</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">public</span><span style="color:var(--astro-code-token-keyword)"> String</span><span style="color:var(--astro-code-token-function)"> aesEncrypt(</span><span style="color:var(--astro-code-token-keyword)">String</span><span style="color:var(--astro-code-token-function)"> str)</span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    String</span><span style="color:var(--astro-code-foreground)"> strKeyFromJNI </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> keyFromJNI()</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    return</span><span style="color:var(--astro-code-token-function)"> encodeAES(str</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> strKeyFromJNI)</span><span style="color:var(--astro-code-foreground)">;   </span><span style="color:var(--astro-code-token-comment)">// AES/ECB/PKCS5Padding, key=MD5(keyFromJNI)</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre>
 <p>ARM64 disassembly of <code>lib/arm64-v8a/libaes-jni.so</code> (<code>objdump -d</code>):</p>
-<pre><code class="language-asm">000000000000053c &lt;Java_cn_richinfo_dm_util_AesUtil_keyFromJNI&gt;:
- 53c: stp x29, x30, [sp, #-16]!
- 540: mov x29, sp
- 544: sub sp, sp, #0x20
- 548: adrp x8, 0
- 54c: add x8, x8, #0x588           ; .rodata hardcoded-key offset
- 550: stur x0, [x29, #-8]
- 558: ldur x0, [x29, #-8]
- 560: ldr x0, [x0]                 ; JNIEnv*
- 564: ldr x0, [x0, #1336]          ; (*JNIEnv)-&gt;NewStringUTF
- 574: ldr x8, [sp, #8]
- 578: blr x8                       ; return NewStringUTF("134e3265829ff82daf16e7b740a600b5")
- 584: ret
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="asm"><code><span class="line"><span style="color:var(--astro-code-foreground)">000000000000053c &lt;Java_cn_richinfo_dm_util_AesUtil_keyFromJNI&gt;:</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)"> 53c</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)"> stp x29, x30, [</span><span style="color:var(--astro-code-token-constant)">sp</span><span style="color:var(--astro-code-foreground)">, #-</span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-foreground)">]!</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 540</span><span style="color:var(--astro-code-foreground)">: </span><span style="color:var(--astro-code-token-keyword)">mov</span><span style="color:var(--astro-code-foreground)"> x29, </span><span style="color:var(--astro-code-token-constant)">sp</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 544</span><span style="color:var(--astro-code-foreground)">: </span><span style="color:var(--astro-code-token-keyword)">sub</span><span style="color:var(--astro-code-token-constant)"> sp</span><span style="color:var(--astro-code-foreground)">, </span><span style="color:var(--astro-code-token-constant)">sp</span><span style="color:var(--astro-code-foreground)">, #</span><span style="color:var(--astro-code-token-constant)">0x20</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 548</span><span style="color:var(--astro-code-foreground)">: adrp x8, </span><span style="color:var(--astro-code-token-constant)">0</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)"> 54c</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-keyword)"> add</span><span style="color:var(--astro-code-foreground)"> x8, x8, #</span><span style="color:var(--astro-code-token-constant)">0x588</span><span style="color:var(--astro-code-token-comment)">           ; .rodata hardcoded-key offset</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 550</span><span style="color:var(--astro-code-foreground)">: stur x0, [x29, #-</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-foreground)">]</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 558</span><span style="color:var(--astro-code-foreground)">: ldur x0, [x29, #-</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-foreground)">]</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 560</span><span style="color:var(--astro-code-foreground)">: ldr x0, [x0]                 </span><span style="color:var(--astro-code-token-comment)">; JNIEnv*</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 564</span><span style="color:var(--astro-code-foreground)">: ldr x0, [x0, #</span><span style="color:var(--astro-code-token-constant)">1336</span><span style="color:var(--astro-code-foreground)">]          </span><span style="color:var(--astro-code-token-comment)">; (*JNIEnv)-&gt;NewStringUTF</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 574</span><span style="color:var(--astro-code-foreground)">: ldr x8, [</span><span style="color:var(--astro-code-token-constant)">sp</span><span style="color:var(--astro-code-foreground)">, #</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-foreground)">]</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 578</span><span style="color:var(--astro-code-foreground)">: blr x8                       </span><span style="color:var(--astro-code-token-comment)">; return NewStringUTF("134e3265829ff82daf16e7b740a600b5")</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)"> 584</span><span style="color:var(--astro-code-foreground)">: </span><span style="color:var(--astro-code-token-keyword)">ret</span></span></code></pre>
 <p>Corresponding <code>.rodata@0x588</code>: <code>134e3265829ff82daf16e7b740a600b5</code> (32-byte ASCII); <code>libmt-jni.so</code> ARM64 <code>.rodata@0x550</code>: <code>564e3459679cc85fgh13e7b889o125u7</code>. The actual AES key is the 16 bytes of <code>MD5(the above string)</code>.</p>
 <p><code>EncryptJsonRequest.getEncryptJsonRequest()</code> runs <code>AesUtil.getInstance().aesEncrypt(str2)</code> on a non-empty JSON body; <code>BusinessUtils.getUrlParamsV1/V2</code> appends <code>&amp;imei=&lt;IMEI1&gt;&amp;appkey=A100008208&amp;timestr=&lt;ts&gt;&amp;token=MD5(IMEI1 + last8(ts))</code> to the URL. Encryption covers only the payload body; the IMEI and time signature in the URL are visible in plaintext; and the key is hardcoded in the .so's <code>.rodata</code>, extractable statically.</p>
 <h3 id="53-dynamic-push-and-hot-loading-risk-of-an-expanding-privacy-boundary">5.3 Dynamic push and hot loading (risk of an expanding privacy boundary)</h3>
@@ -854,37 +826,36 @@ public String aesEncrypt(String str) {
 </code></pre>
 <hr>
 <h2 id="8-reproduction-steps">8. Reproduction steps</h2>
-<pre><code class="language-bash">APK=/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/RegService_17.0.0.100.apk
-WORK=/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/work/regservice-privacy-audit
-cd "$WORK"
-
-# 1. Sample hash and structure
-sha256sum "$APK"
-unzip -l "$APK" | grep -E "classes.dex|AndroidManifest.xml|resources.arsc|lib/"
-
-# 2. Manifest permissions and components
-aapt dump xmltree "$APK" AndroidManifest.xml
-
-# 3. DEX disassembly (apktool fails on the non-standard resources.arsc; use baksmali instead)
-mkdir -p dex_out smali_out libs
-unzip -o -q "$APK" classes.dex resources.arsc -d dex_out
-baksmali d dex_out/classes.dex -o smali_out
-jadx -q -d jadx_out "$APK"
-
-# 4. Key assembly localization
-grep -n "getImei(I)\|getSubscriberId(" smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali
-grep -n "TelephonyManagerEx;-&gt;getSubscriberId" smali_out/com/hihonor/regservice/DmUtils.smali
-grep -n "getInstalledPackages\|queryAndAggregateUsageStats\|queryDetailsForUid" smali_out/cn/richinfo/dm/a/b.1.smali
-grep -n "getInstalledPackages\|getSignMD5" smali_out/cn/richinfo/dm/a/r.smali
-grep -n "getFactoryMacAddresses\|getBSSID\|getLine1NumberFromImpu" smali_out/com/hihonor/regservice/DmUtils.smali
-
-# 5. Native-library key extraction
-unzip -o -q "$APK" "lib/*" -d libs
-aarch64-linux-gnu-objdump -d --no-show-raw-insn libs/lib/arm64-v8a/libaes-jni.so \
-  | grep -A 20 "Java_cn_richinfo_dm_util_AesUtil_keyFromJNI"
-aarch64-linux-gnu-objdump -s -j .rodata libs/lib/arm64-v8a/libaes-jni.so
-aarch64-linux-gnu-objdump -s -j .rodata libs/lib/arm64-v8a/libmt-jni.so
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-foreground)">APK</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string)">/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/RegService_17.0.0.100.apk</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">WORK</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string)">/storage/emulated/0/KB/03_Android_APK/com.huaqi.youshu/work/regservice-privacy-audit</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">cd</span><span style="color:var(--astro-code-token-string-expression)"> "$WORK"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># 1. Sample hash and structure</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">sha256sum</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">unzip</span><span style="color:var(--astro-code-token-string)"> -l</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span><span style="color:var(--astro-code-token-keyword)"> |</span><span style="color:var(--astro-code-token-function)"> grep</span><span style="color:var(--astro-code-token-string)"> -E</span><span style="color:var(--astro-code-token-string-expression)"> "classes.dex|AndroidManifest.xml|resources.arsc|lib/"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># 2. Manifest permissions and components</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">aapt</span><span style="color:var(--astro-code-token-string)"> dump</span><span style="color:var(--astro-code-token-string)"> xmltree</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span><span style="color:var(--astro-code-token-string)"> AndroidManifest.xml</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># 3. DEX disassembly (apktool fails on the non-standard resources.arsc; use baksmali instead)</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">mkdir</span><span style="color:var(--astro-code-token-string)"> -p</span><span style="color:var(--astro-code-token-string)"> dex_out</span><span style="color:var(--astro-code-token-string)"> smali_out</span><span style="color:var(--astro-code-token-string)"> libs</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">unzip</span><span style="color:var(--astro-code-token-string)"> -o</span><span style="color:var(--astro-code-token-string)"> -q</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span><span style="color:var(--astro-code-token-string)"> classes.dex</span><span style="color:var(--astro-code-token-string)"> resources.arsc</span><span style="color:var(--astro-code-token-string)"> -d</span><span style="color:var(--astro-code-token-string)"> dex_out</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">baksmali</span><span style="color:var(--astro-code-token-string)"> d</span><span style="color:var(--astro-code-token-string)"> dex_out/classes.dex</span><span style="color:var(--astro-code-token-string)"> -o</span><span style="color:var(--astro-code-token-string)"> smali_out</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">jadx</span><span style="color:var(--astro-code-token-string)"> -q</span><span style="color:var(--astro-code-token-string)"> -d</span><span style="color:var(--astro-code-token-string)"> jadx_out</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># 4. Key assembly localization</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string)"> -n</span><span style="color:var(--astro-code-token-string-expression)"> "getImei(I)\|getSubscriberId("</span><span style="color:var(--astro-code-token-string)"> smali_out/com/dmyk/android/telephony/DmykAbsTelephonyManager.smali</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string)"> -n</span><span style="color:var(--astro-code-token-string-expression)"> "TelephonyManagerEx;-&gt;getSubscriberId"</span><span style="color:var(--astro-code-token-string)"> smali_out/com/hihonor/regservice/DmUtils.smali</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string)"> -n</span><span style="color:var(--astro-code-token-string-expression)"> "getInstalledPackages\|queryAndAggregateUsageStats\|queryDetailsForUid"</span><span style="color:var(--astro-code-token-string)"> smali_out/cn/richinfo/dm/a/b.1.smali</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string)"> -n</span><span style="color:var(--astro-code-token-string-expression)"> "getInstalledPackages\|getSignMD5"</span><span style="color:var(--astro-code-token-string)"> smali_out/cn/richinfo/dm/a/r.smali</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string)"> -n</span><span style="color:var(--astro-code-token-string-expression)"> "getFactoryMacAddresses\|getBSSID\|getLine1NumberFromImpu"</span><span style="color:var(--astro-code-token-string)"> smali_out/com/hihonor/regservice/DmUtils.smali</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># 5. Native-library key extraction</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">unzip</span><span style="color:var(--astro-code-token-string)"> -o</span><span style="color:var(--astro-code-token-string)"> -q</span><span style="color:var(--astro-code-token-string-expression)"> "$APK"</span><span style="color:var(--astro-code-token-string-expression)"> "lib/*"</span><span style="color:var(--astro-code-token-string)"> -d</span><span style="color:var(--astro-code-token-string)"> libs</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">aarch64-linux-gnu-objdump</span><span style="color:var(--astro-code-token-string)"> -d</span><span style="color:var(--astro-code-token-string)"> --no-show-raw-insn</span><span style="color:var(--astro-code-token-string)"> libs/lib/arm64-v8a/libaes-jni.so</span><span style="color:var(--astro-code-foreground)"> \</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  |</span><span style="color:var(--astro-code-token-function)"> grep</span><span style="color:var(--astro-code-token-string)"> -A</span><span style="color:var(--astro-code-token-constant)"> 20</span><span style="color:var(--astro-code-token-string-expression)"> "Java_cn_richinfo_dm_util_AesUtil_keyFromJNI"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">aarch64-linux-gnu-objdump</span><span style="color:var(--astro-code-token-string)"> -s</span><span style="color:var(--astro-code-token-string)"> -j</span><span style="color:var(--astro-code-token-string)"> .rodata</span><span style="color:var(--astro-code-token-string)"> libs/lib/arm64-v8a/libaes-jni.so</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">aarch64-linux-gnu-objdump</span><span style="color:var(--astro-code-token-string)"> -s</span><span style="color:var(--astro-code-token-string)"> -j</span><span style="color:var(--astro-code-token-string)"> .rodata</span><span style="color:var(--astro-code-token-string)"> libs/lib/arm64-v8a/libmt-jni.so</span></span></code></pre>
 <hr>
 <h2 id="9-open-issues-and-dynamic-verification-boundaries">9. Open issues and dynamic-verification boundaries</h2>
 <ul>
@@ -1248,17 +1219,15 @@ This pass was static audit and classification only; <strong>no package state was
 <hr>
 <h2 id="d-recommended-execution-order-your-decision">D. Recommended execution order (your decision)</h2>
 <p>To keep trimming while guaranteeing stability, run only the first 10 in A1, reboot and observe for 1 day; if nothing is abnormal, then run the 18 in A2+A3+A4 and reboot and observe again. Command template:</p>
-<pre><code class="language-bash">D=192.168.0.102:44519
-for p in \
-  com.hihonor.aipluginengine com.hihonor.assistant com.hihonor.magicvoice \
-  com.hihonor.voiceengine com.hihonor.health com.hihonor.fitness.healthservice \
-  com.hihonor.hncloud com.hihonor.searchservice com.hihonor.search com.hihonor.quickengine; do
-  adb -s $D shell pm disable-user --user 0 "$p"
-done
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-foreground)">D</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string)">192.168.0.102:44519</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">for</span><span style="color:var(--astro-code-foreground)"> p </span><span style="color:var(--astro-code-token-keyword)">in</span><span style="color:var(--astro-code-foreground)"> \</span></span>
+<span class="line"><span style="color:var(--astro-code-token-string)">  com.hihonor.aipluginengine</span><span style="color:var(--astro-code-token-string)"> com.hihonor.assistant</span><span style="color:var(--astro-code-token-string)"> com.hihonor.magicvoice</span><span style="color:var(--astro-code-foreground)"> \</span></span>
+<span class="line"><span style="color:var(--astro-code-token-string)">  com.hihonor.voiceengine</span><span style="color:var(--astro-code-token-string)"> com.hihonor.health</span><span style="color:var(--astro-code-token-string)"> com.hihonor.fitness.healthservice</span><span style="color:var(--astro-code-foreground)"> \</span></span>
+<span class="line"><span style="color:var(--astro-code-token-string)">  com.hihonor.hncloud</span><span style="color:var(--astro-code-token-string)"> com.hihonor.searchservice</span><span style="color:var(--astro-code-token-string)"> com.hihonor.search</span><span style="color:var(--astro-code-token-string)"> com.hihonor.quickengine</span><span style="color:var(--astro-code-foreground)">; </span><span style="color:var(--astro-code-token-keyword)">do</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  adb</span><span style="color:var(--astro-code-token-string)"> -s</span><span style="color:var(--astro-code-foreground)"> $D </span><span style="color:var(--astro-code-token-string)">shell</span><span style="color:var(--astro-code-token-string)"> pm</span><span style="color:var(--astro-code-token-string)"> disable-user</span><span style="color:var(--astro-code-token-string)"> --user</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-string-expression)"> "$p"</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">done</span></span></code></pre>
 <p>Restore template:</p>
-<pre><code class="language-bash">adb -s $D shell pm enable --user 0 &lt;package&gt;
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">adb</span><span style="color:var(--astro-code-token-string)"> -s</span><span style="color:var(--astro-code-foreground)"> $D </span><span style="color:var(--astro-code-token-string)">shell</span><span style="color:var(--astro-code-token-string)"> pm</span><span style="color:var(--astro-code-token-string)"> enable</span><span style="color:var(--astro-code-token-string)"> --user</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-keyword)"> &lt;</span><span style="color:var(--astro-code-token-string)">packag</span><span style="color:var(--astro-code-foreground)">e</span><span style="color:var(--astro-code-token-keyword)">&gt;</span></span></code></pre>
 <hr>
 <h1 id="anti-fraud--anti-spam-residue-component-checklist-ptp-an70--android-17">Anti-Fraud / Anti-Spam Residue Component Checklist (PTP-AN70 / Android 17)</h1>
 <blockquote>
@@ -1386,4 +1355,4 @@ System health: <code>sys.boot_completed=1</code>, network <code>101</code>, Chin
 <li>No new disable was executed on any package above; this list is for your decision.</li>
 </ul>
 </div></article><nav class="prevnext"><a href="/posts/p-16-xuanao-zhouyi-algorithms.html"><span class="lbl">← PREV</span>Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps</a><a href="/posts/p-18-zhouyi-encryption.html" style="text-align:right"><span class="lbl">NEXT →</span>The Zhouyi Hexagram Encryption System: Implementation and User Guide</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-17-regservice-privacy-audit.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
-window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=6" defer></script></body></html>
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=7" defer></script></body></html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Zhouyi Hexagram Encryption System: Implementation and User Guide · Nothing</title><meta name="description" content="A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=6"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-18-zhouyi-encryption.html</p><span class="cat">Tech Notes</span><h1>The Zhouyi Hexagram Encryption System: Implementation and User Guide</h1><p class="meta">nothing · 2026-12-31 · 7,300 words · 36 min read · #Android #cryptography #licensing #AES-GCM #HKDF #Zhouyi #obfuscation</p><div class="prose"><h1 id="zhouyi-hexagram-encryption-system--implementation-document">Zhouyi Hexagram Encryption System · Implementation Document</h1>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Zhouyi Hexagram Encryption System: Implementation and User Guide · Nothing</title><meta name="description" content="A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions."><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/crt.css?v=7"><link rel="alternate" type="application/rss+xml" title="Nothing RSS" href="/rss.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E"></head><body data-theme="phosphor"><script>try{var t=localStorage.getItem('crt-theme');if(['phosphor','lime','amber','mono'].indexOf(t)>-1)document.body.dataset.theme=t;if(sessionStorage.getItem('nothing-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');}catch(e){}</script><div class="intro" id="intro" role="button" aria-label="Skip intro" tabindex="0"><div class="intro-box"><div class="intro-logo">NOTHING<span class="intro-cursor"></span></div><div class="intro-lines"><div><span class="ok">[ OK ]</span> mounting /dev/notes</div><div><span class="ok">[ OK ]</span> loading toolchain</div><div><span class="ok">[ OK ]</span> nothing@felixdsh2 login</div></div><div class="intro-bar"><span></span></div><div class="intro-skip">click / tap to enter</div></div></div><div class="term-window"><header class="titlebar"><span class="win-dots">● ● ●</span><span class="win-name">nothing@felixdsh2<span class="path">: ~/blog</span></span><nav class="tabs" aria-label="Main"><a href="/" class>[HOME]</a><a href="/#posts" class="on">[POSTS]</a><a href="/archive.html" class>[ARCHIVE]</a><a href="/tags.html" class>[TAGS]</a><a href="/about.html" class>[ABOUT]</a><a href="/contact.html" class>[CONTACT]</a></nav><span class="sp"></span><span class="theme-pick"><span class="lbl">theme:</span><button data-theme-btn="phosphor" class="on">phosphor</button><button data-theme-btn="lime" class>lime</button><button data-theme-btn="amber" class>amber</button><button data-theme-btn="mono" class>mono</button></span><span class="online"><span class="dot">●</span> ONLINE</span><span class="clock" id="clock">--:--:--</span></header><main class="term-body" id="termBody"><article class="post"><p class="promptline"><span class="p">nothing@felixdsh2:~/posts$</span> cat p-18-zhouyi-encryption.html</p><span class="cat">Tech Notes</span><h1>The Zhouyi Hexagram Encryption System: Implementation and User Guide</h1><p class="meta">nothing · 2026-12-31 · 7,300 words · 36 min read · #Android #cryptography #licensing #AES-GCM #HKDF #Zhouyi #obfuscation</p><div class="prose"><h1 id="zhouyi-hexagram-encryption-system--implementation-document">Zhouyi Hexagram Encryption System · Implementation Document</h1>
 <blockquote>
 <p>This document corresponds to runnable deliverables: a test encryption app, a decryption key generator (Android APK), a command-line key generator (JAR),
 two AIDE Pro project source trees, and local build scripts. All code has zero third-party dependencies and has compiled on desktop JDK and Android.</p>
@@ -129,14 +129,13 @@ It is still engineering-grade hardening, not "unbreakable": runtime unpacking (h
 <hr>
 <h2 id="3-algorithm-specification-byte-for-byte-reproducible">3. Algorithm specification (byte-for-byte reproducible)</h2>
 <h3 id="31-key-orchestration-key-layer">3.1 Key orchestration (key layer)</h3>
-<pre><code>Hexagram shards SHARDS[8][4]            // 8 shards × 4 bytes, each shard corresponds to one trigram
-SHARD_ORDER = {4,0,6,2,7,1,5,3}  // five-elements generating/controlling order of use (outer garment)
-ikm         = concat(SHARDS[SHARD_ORDER[i]])          // 32 bytes
-ikm'        = ikm XOR Dayan keystream (seed="乾坤震巽坎离艮兑")  // outer-garment XOR, length-safe
-master      = HKDF-SHA256(ikm', salt="ZYG-GUA-SHARD-v1", info="ZYG-MASTER-KEK-v1", 32)
-regKek(gz)  = HKDF-SHA256(master, salt="周易·系辞上·大衍之数五十·其用四十有九",
-                          info="ZYG-REGKEY-v1/" + gz, 32)     // gz = sexagenary-cycle index 0..59
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Hexagram shards SHARDS[8][4]            // 8 shards × 4 bytes, each shard corresponds to one trigram</span></span>
+<span class="line"><span>SHARD_ORDER = {4,0,6,2,7,1,5,3}  // five-elements generating/controlling order of use (outer garment)</span></span>
+<span class="line"><span>ikm         = concat(SHARDS[SHARD_ORDER[i]])          // 32 bytes</span></span>
+<span class="line"><span>ikm'        = ikm XOR Dayan keystream (seed="乾坤震巽坎离艮兑")  // outer-garment XOR, length-safe</span></span>
+<span class="line"><span>master      = HKDF-SHA256(ikm', salt="ZYG-GUA-SHARD-v1", info="ZYG-MASTER-KEK-v1", 32)</span></span>
+<span class="line"><span>regKek(gz)  = HKDF-SHA256(master, salt="周易·系辞上·大衍之数五十·其用四十有九",</span></span>
+<span class="line"><span>                          info="ZYG-REGKEY-v1/" + gz, 32)     // gz = sexagenary-cycle index 0..59</span></span></code></pre>
 <p>Key points:</p>
 <ul>
 <li><strong>The complete 32-byte master key plaintext appears nowhere</strong>; shard order is decided by the five-elements table, so a static reader must reconstruct both tables.</li>
@@ -282,27 +281,25 @@ Even if that jump is patched, the timestamp inside the ciphertext is still the o
 <p>Encoding: <code>50 bytes → 400 bits → 67 code-table characters → groups of 7</code>
 <code>ZYG1-xxxxxxx-xxxxxxx-...</code> (10 groups total).</p>
 <h3 id="35-verification-flow-app-side">3.5 Verification flow (app side)</h3>
-<pre><code>Input code
- ├─ Honeypot prefix ZYG0/HNY?                → record fingerprint + enter "fake authorization" (UI shows activated, business returns forged data)
- ├─ Zhouyi code-table decode → 50 bytes?     No → silently downgrade to trial (internal code 1)
- ├─ Line-position check HMAC 3 bytes?        No → reject (internal code 3)
- ├─ KEK = regKek(blob[0])
- ├─ AES-256-GCM decrypt ─ auth failure?      → reject (internal code 4)
- ├─ Five-elements wheel inverse → RegPayload.parse    failure → reject (internal code 5)
- ├─ Version bit?                             No → reject (internal code 6)
- ├─ Device binding (universal code exempt)?  No → reject (internal code 7)
- ├─ expirySec != 0 &amp;&amp; expirySec &lt; now?       Yes → reject (internal code 8) → silently downgrade to trial
- └─ Pass → Keystore seals credential into the "vault" → state = authorized
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Input code</span></span>
+<span class="line"><span> ├─ Honeypot prefix ZYG0/HNY?                → record fingerprint + enter "fake authorization" (UI shows activated, business returns forged data)</span></span>
+<span class="line"><span> ├─ Zhouyi code-table decode → 50 bytes?     No → silently downgrade to trial (internal code 1)</span></span>
+<span class="line"><span> ├─ Line-position check HMAC 3 bytes?        No → reject (internal code 3)</span></span>
+<span class="line"><span> ├─ KEK = regKek(blob[0])</span></span>
+<span class="line"><span> ├─ AES-256-GCM decrypt ─ auth failure?      → reject (internal code 4)</span></span>
+<span class="line"><span> ├─ Five-elements wheel inverse → RegPayload.parse    failure → reject (internal code 5)</span></span>
+<span class="line"><span> ├─ Version bit?                             No → reject (internal code 6)</span></span>
+<span class="line"><span> ├─ Device binding (universal code exempt)?  No → reject (internal code 7)</span></span>
+<span class="line"><span> ├─ expirySec != 0 &amp;&amp; expirySec &lt; now?       Yes → reject (internal code 8) → silently downgrade to trial</span></span>
+<span class="line"><span> └─ Pass → Keystore seals credential into the "vault" → state = authorized</span></span></code></pre>
 <p><strong>Silent downgrade</strong>: when the environment is suspicious (debugger/Root/injection/time rollback) there is no error and no prompt; the state is simply lowered to
 <code>restricted</code> or <code>fake authorization</code>; what the attacker sees is "fewer features / wrong data", not "we detected you".
 Internal codes are shown only in the test app's log area (to help you debug the key generator); the production build should remove that output.</p>
 <h3 id="36-hardware-vault-key-layer-hardware-side">3.6 Hardware vault (key layer, hardware side)</h3>
-<pre><code>AndroidKeyStore, alias = "zyg_gua_vault_v1"
-├─ KeyGenParameterSpec: AES-256, GCM, no padding, randomizedEncryptionRequired
-├─ API 28+ reflectively calls setIsStrongBoxBacked(true) → silently falls back to TEE on failure
-└─ seal(): Cipher's own IV → iv(12)||ct||tag; unseal() returns null on failure
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>AndroidKeyStore, alias = "zyg_gua_vault_v1"</span></span>
+<span class="line"><span>├─ KeyGenParameterSpec: AES-256, GCM, no padding, randomizedEncryptionRequired</span></span>
+<span class="line"><span>├─ API 28+ reflectively calls setIsStrongBoxBacked(true) → silently falls back to TEE on failure</span></span>
+<span class="line"><span>└─ seal(): Cipher's own IV → iv(12)||ct||tag; unseal() returns null on failure</span></span></code></pre>
 <p>Authorization credentials are stored "sealed" (<code>SharedPreferences</code> + Base64); <strong>the plaintext registration code is not stored</strong>:</p>
 <ul>
 <li>Copying to another device cannot unseal it (changing device invalidates it);</li>
@@ -389,36 +386,32 @@ Mode B switches to "server private-key signing + client public-key verification"
 The signature covers all 22 header bytes (including algorithm and version), so <strong>changing the algorithm, the version, or any payload byte fails verification</strong>.
 Code length: ECDSA 136 characters, RSA 428 characters.</p>
 <p><strong>Client verification flow</strong> (<code>AsymVerify.check</code>, fail-closed)</p>
-<pre><code>Honeypot prefix?                                   -&gt; E_HONEY
-Code-table decode + magic/version/algorithm/length -&gt; mismatch E_FORMAT
-Public-key verify SHA256withECDSA / SHA256withRSA  -&gt; failure E_SIG   ← forgery is stopped here
-Remove outer garment -&gt; RegPayload parse            -&gt; E_PAYLOAD
-Version / revoked-serial list / device binding / absolute expiry timestamp
-All pass -&gt; OK -&gt; Keystore seals credential into the vault
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Honeypot prefix?                                   -&gt; E_HONEY</span></span>
+<span class="line"><span>Code-table decode + magic/version/algorithm/length -&gt; mismatch E_FORMAT</span></span>
+<span class="line"><span>Public-key verify SHA256withECDSA / SHA256withRSA  -&gt; failure E_SIG   ← forgery is stopped here</span></span>
+<span class="line"><span>Remove outer garment -&gt; RegPayload parse            -&gt; E_PAYLOAD</span></span>
+<span class="line"><span>Version / revoked-serial list / device binding / absolute expiry timestamp</span></span>
+<span class="line"><span>All pass -&gt; OK -&gt; Keystore seals credential into the vault</span></span></code></pre>
 <p><strong>APK isolation audit (measured conclusion)</strong></p>
-<pre><code>Client ZhouYiLock_ModeB: EC private key absent · RSA private key absent · EC public key present
-                        PrivateKeys class absent · Signer class absent
-Key generator ZhouYiSign_ModeB: EC private key present · RSA private key present · PrivateKeys/Signer present
-=&gt; Mode B isolation holds: the client contains no issuable secret
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Client ZhouYiLock_ModeB: EC private key absent · RSA private key absent · EC public key present</span></span>
+<span class="line"><span>                        PrivateKeys class absent · Signer class absent</span></span>
+<span class="line"><span>Key generator ZhouYiSign_ModeB: EC private key present · RSA private key present · PrivateKeys/Signer present</span></span>
+<span class="line"><span>=&gt; Mode B isolation holds: the client contains no issuable secret</span></span></code></pre>
 <p>The audit method was to unpack the APK directly and string-compare the <code>classes.dex</code> bytes; the client has even had Mode A's <code>Vault</code> (symmetric master key) and
 <code>RegGen</code> (issuer) removed, keeping only the five classes <code>GuaTable / ZhouYi / Hkdf / HexCrypto / RegPayload</code> and <code>asym</code>.</p>
 <p><strong>Key negative tests</strong> (<code>tools/selftest/SelfTestB.java</code>)</p>
-<pre><code>[PASS] ECDSA issue -&gt; public-key verify passes      [PASS] RSA-2048 issue -&gt; public-key verify passes
-[PASS] One bit tampered =&gt; rejected                 [PASS] Attacker self-made keypair forgery =&gt; rejected (E_SIG)
-[PASS] Forged code length matches genuine code (length cannot be a criterion)
-[PASS] Different device =&gt; E_DEVICE                 [PASS] Expired =&gt; E_EXPIRED
-[PASS] Permanent code still valid after 10 years    [PASS] Revoked serial =&gt; E_REVOKED
-[PASS] Universal code on another device =&gt; OK (test switch)   [PASS] Honeypot code =&gt; E_HONEY
-[PASS] Mode A ZYG1 code =&gt; E_FORMAT (the two modes are not interchangeable)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>[PASS] ECDSA issue -&gt; public-key verify passes      [PASS] RSA-2048 issue -&gt; public-key verify passes</span></span>
+<span class="line"><span>[PASS] One bit tampered =&gt; rejected                 [PASS] Attacker self-made keypair forgery =&gt; rejected (E_SIG)</span></span>
+<span class="line"><span>[PASS] Forged code length matches genuine code (length cannot be a criterion)</span></span>
+<span class="line"><span>[PASS] Different device =&gt; E_DEVICE                 [PASS] Expired =&gt; E_EXPIRED</span></span>
+<span class="line"><span>[PASS] Permanent code still valid after 10 years    [PASS] Revoked serial =&gt; E_REVOKED</span></span>
+<span class="line"><span>[PASS] Universal code on another device =&gt; OK (test switch)   [PASS] Honeypot code =&gt; E_HONEY</span></span>
+<span class="line"><span>[PASS] Mode A ZYG1 code =&gt; E_FORMAT (the two modes are not interchangeable)</span></span></code></pre>
 <p><strong>Key rotation (changing keys = old codes invalid immediately)</strong></p>
-<pre><code class="language-bash">java -jar dist/ZhouYiSignCLI_ModeB.jar genkeys keys        # generate a new keypair
-# Put the body of keys/ec_public.pem into EC_PUBLIC_B64 in the client's asym/PubKeys.java
-java -jar dist/ZhouYiSignCLI_ModeB.jar keysinfo            # verify both ends' fingerprints match
-bash build_apk.sh ZhouYiLockApp dist/ZhouYiLock_ModeB.apk  # rebuild the client
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> genkeys</span><span style="color:var(--astro-code-token-string)"> keys</span><span style="color:var(--astro-code-token-comment)">        # generate a new keypair</span></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># Put the body of keys/ec_public.pem into EC_PUBLIC_B64 in the client's asym/PubKeys.java</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> keysinfo</span><span style="color:var(--astro-code-token-comment)">            # verify both ends' fingerprints match</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_apk.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiLockApp</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiLock_ModeB.apk</span><span style="color:var(--astro-code-token-comment)">  # rebuild the client</span></span></code></pre>
 <p><strong>Mode A / Mode B comparison</strong></p>
 <table>
 <thead>
@@ -493,9 +486,8 @@ So OLLVM's <strong>three passes were implemented by hand at the LLVM textual IR 
 </tbody>
 </table>
 <p><strong>Pipeline</strong> (<code>tools/ollvm/build_native.sh</code>, produces 3 ABIs at once)</p>
-<pre><code>zygcore.c ──clang -O0 -S -emit-llvm──▶ .ll ──irpass.py(fla/bcf/sub)──▶ obfuscated .ll
-          ──clang -c──▶ .o ──ld(lld, shared library)──▶ lib/&lt;abi&gt;/libzygcore.so ──▶ packed into APK
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>zygcore.c ──clang -O0 -S -emit-llvm──▶ .ll ──irpass.py(fla/bcf/sub)──▶ obfuscated .ll</span></span>
+<span class="line"><span>          ──clang -c──▶ .o ──ld(lld, shared library)──▶ lib/&lt;abi&gt;/libzygcore.so ──▶ packed into APK</span></span></code></pre>
 <p><strong>Key responsibilities of the native module</strong> (these secrets no longer exist on the Java side)</p>
 <ul>
 <li><strong>Key orchestration</strong>: hexagram shards + five-elements wheel + HKDF-SHA256 → KEK, appearing only in the .so; Java uses the KEK returned by native code to decrypt the AES-256-GCM payload</li>
@@ -504,33 +496,32 @@ So OLLVM's <strong>three passes were implemented by hand at the LLVM textual IR 
 <li><strong>String XOR</strong>: all 9 strings — salt, <code>/proc/self/status</code>, <code>/proc/maps</code>, <code>frida/xposed</code>, etc. — are encoded (<code>genstr.py</code> generates <code>strtab.h</code>)</li>
 </ul>
 <p><strong>Verification evidence</strong></p>
-<pre><code>Semantic invariance (self-test executable run on a real device, byte-identical before/after obfuscation)
-  SHA256(abc)=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
-  HMAC(key16,msg)=f2bbe1d4c988a41247ae09caf82bb8be32aabae057fc4323070a31e72a94b4dd
-  KEK=8278c9c78c2762be3116a9e13ba008352608535214b5b344b8f1f5e1864b63fa   ← same value as Java/Python
-
-.ll processing statistics: 13 functions flattened · 13 bogus control flow · 5 instruction substitution · 1 skipped (sha256_final, containing phi, conservatively skipped)
-
-Disassembly (llvm-objdump; zyg_kek starts with the state-machine dispatch)
-  ldur w8, [x29,#-4]            ; fetch state
-  ldrsw x9, [x10, x11, lsl #2]  ; look up jump table
-  br x8                         ; dispatch to the corresponding basic block
-
-.so plaintext-string check: ZYG-SHELL-SALT / ZYG-SHELL-KEK / /proc/self/status / /proc/self/maps / TracerPid / frida / xposed all 0 hits
-Dynamic symbol table: only JNI_OnLoad (everything else hidden/static)
-Shell dex audit: Keybox class and both salt plaintexts absent —— key material has fully moved into the .so
-
-APK composition (Mode A client hardened build, 78 KB)
-  classes.dex        8292 B   (only proxy Activity + Shell + Dec)
-  assets/payload.bin 32760 B  (AES-256-GCM-encrypted real dex)
-  lib/arm64-v8a/libzygcore.so 26616 B
-  lib/armeabi-v7a/libzygcore.so 23256 B
-  lib/x86_64/libzygcore.so 21784 B
-
-Real-device run (HONOR / Android 17)
-  Mode A client: COLD start TotalTime 581ms, stable in foreground, normal UI, authorization restored, no anomalous files
-  Mode B client: likewise starts normally
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Semantic invariance (self-test executable run on a real device, byte-identical before/after obfuscation)</span></span>
+<span class="line"><span>  SHA256(abc)=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad</span></span>
+<span class="line"><span>  HMAC(key16,msg)=f2bbe1d4c988a41247ae09caf82bb8be32aabae057fc4323070a31e72a94b4dd</span></span>
+<span class="line"><span>  KEK=8278c9c78c2762be3116a9e13ba008352608535214b5b344b8f1f5e1864b63fa   ← same value as Java/Python</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>.ll processing statistics: 13 functions flattened · 13 bogus control flow · 5 instruction substitution · 1 skipped (sha256_final, containing phi, conservatively skipped)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Disassembly (llvm-objdump; zyg_kek starts with the state-machine dispatch)</span></span>
+<span class="line"><span>  ldur w8, [x29,#-4]            ; fetch state</span></span>
+<span class="line"><span>  ldrsw x9, [x10, x11, lsl #2]  ; look up jump table</span></span>
+<span class="line"><span>  br x8                         ; dispatch to the corresponding basic block</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>.so plaintext-string check: ZYG-SHELL-SALT / ZYG-SHELL-KEK / /proc/self/status / /proc/self/maps / TracerPid / frida / xposed all 0 hits</span></span>
+<span class="line"><span>Dynamic symbol table: only JNI_OnLoad (everything else hidden/static)</span></span>
+<span class="line"><span>Shell dex audit: Keybox class and both salt plaintexts absent —— key material has fully moved into the .so</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>APK composition (Mode A client hardened build, 78 KB)</span></span>
+<span class="line"><span>  classes.dex        8292 B   (only proxy Activity + Shell + Dec)</span></span>
+<span class="line"><span>  assets/payload.bin 32760 B  (AES-256-GCM-encrypted real dex)</span></span>
+<span class="line"><span>  lib/arm64-v8a/libzygcore.so 26616 B</span></span>
+<span class="line"><span>  lib/armeabi-v7a/libzygcore.so 23256 B</span></span>
+<span class="line"><span>  lib/x86_64/libzygcore.so 21784 B</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Real-device run (HONOR / Android 17)</span></span>
+<span class="line"><span>  Mode A client: COLD start TotalTime 581ms, stable in foreground, normal UI, authorization restored, no anomalous files</span></span>
+<span class="line"><span>  Mode B client: likewise starts normally</span></span></code></pre>
 <p><strong>Pitfalls encountered (all worked around in the scripts)</strong></p>
 <ol>
 <li><strong>clang's implicit numbering</strong>: temporaries and basic blocks share a counter; inserting new blocks breaks the syntax → first give everything names (<code>%1</code>/<code>1:</code> all named) before touching anything.</li>
@@ -551,11 +542,10 @@ Replaces every string literal in the source with <code>com.ziwei.zhouyi.obf.Dec.
 decoded at runtime with a <code>SHA-256(SEED‖counter)</code> keystream (<code>tools/harden/Dec.java</code>).
 It blocks "full-text keyword search after decompilation", not cryptographic strength.</p>
 <p><strong>③ DEX shelling</strong> (clients only, <code>shell</code> mode)</p>
-<pre><code>Real business classes ──R8──&gt; payload.dex ──AES-256-GCM──&gt; assets/payload.bin
-                                    ↑ KEK = HKDF-SHA256(hexagram shards + five-elements wheel, salt/info in Keybox.java)
-Outer classes.dex = proxy MainActivity + Shell(DexClassLoader) + Keybox + Dec
-Runtime: proxy onCreate -&gt; Shell.load() decrypts to app private dir -&gt; DexClassLoader -&gt; reflectively instantiate Real -&gt; hand over lifecycle
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Real business classes ──R8──&gt; payload.dex ──AES-256-GCM──&gt; assets/payload.bin</span></span>
+<span class="line"><span>                                    ↑ KEK = HKDF-SHA256(hexagram shards + five-elements wheel, salt/info in Keybox.java)</span></span>
+<span class="line"><span>Outer classes.dex = proxy MainActivity + Shell(DexClassLoader) + Keybox + Dec</span></span>
+<span class="line"><span>Runtime: proxy onCreate -&gt; Shell.load() decrypts to app private dir -&gt; DexClassLoader -&gt; reflectively instantiate Real -&gt; hand over lifecycle</span></span></code></pre>
 <p><strong>Measured comparison (same device, same tool <code>dexdump</code>)</strong></p>
 <table>
 <thead>
@@ -584,17 +574,15 @@ Runtime: proxy onCreate -&gt; Shell.load() decrypts to app private dir -&gt; Dex
 </tbody>
 </table>
 <p><strong>Rebuild commands</strong></p>
-<pre><code class="language-bash">bash build_hardened.sh ZhouYiGuardApp  dist/h/ZhouYiGuardTest_hard.apk shell   # client: shelling
-bash build_hardened.sh ZhouYiLockApp   dist/h/ZhouYiLock_ModeB_hard.apk shell  # Mode B client: shelling
-bash build_hardened.sh ZhouYiRegKeygen dist/h/ZhouYiRegKeygen_hard.apk plain   # key generator: R8+string encryption
-bash build_hardened.sh ZhouYiSignTool  dist/h/ZhouYiSign_ModeB_hard.apk plain
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_hardened.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiGuardApp</span><span style="color:var(--astro-code-token-string)">  dist/h/ZhouYiGuardTest_hard.apk</span><span style="color:var(--astro-code-token-string)"> shell</span><span style="color:var(--astro-code-token-comment)">   # client: shelling</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_hardened.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiLockApp</span><span style="color:var(--astro-code-token-string)">   dist/h/ZhouYiLock_ModeB_hard.apk</span><span style="color:var(--astro-code-token-string)"> shell</span><span style="color:var(--astro-code-token-comment)">  # Mode B client: shelling</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_hardened.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiRegKeygen</span><span style="color:var(--astro-code-token-string)"> dist/h/ZhouYiRegKeygen_hard.apk</span><span style="color:var(--astro-code-token-string)"> plain</span><span style="color:var(--astro-code-token-comment)">   # key generator: R8+string encryption</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_hardened.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiSignTool</span><span style="color:var(--astro-code-token-string)">  dist/h/ZhouYiSign_ModeB_hard.apk</span><span style="color:var(--astro-code-token-string)"> plain</span></span></code></pre>
 <p><strong>Real-device run verification (HONOR PTP-AN70 / Android 17)</strong></p>
-<pre><code>Mode A client (hardened): am start -W =&gt; Status: ok, LaunchState: COLD, TotalTime 619ms
-                 Foreground window stable (no instant exit), diagnostic hook file empty = shell decrypt+load succeeded
-                 UI renders normally, and the historical authorization was restored (serial 4457), encrypt/decrypt demo loop consistent
-Mode B client (hardened): likewise COLD-started successfully, normal UI, authorization restored (serial 8693)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Mode A client (hardened): am start -W =&gt; Status: ok, LaunchState: COLD, TotalTime 619ms</span></span>
+<span class="line"><span>                 Foreground window stable (no instant exit), diagnostic hook file empty = shell decrypt+load succeeded</span></span>
+<span class="line"><span>                 UI renders normally, and the historical authorization was restored (serial 4457), encrypt/decrypt demo loop consistent</span></span>
+<span class="line"><span>Mode B client (hardened): likewise COLD-started successfully, normal UI, authorization restored (serial 8693)</span></span></code></pre>
 <p><strong>Two pitfalls encountered (both written into the scripts)</strong></p>
 <ol>
 <li><strong>Payload and shell class namespaces must be isolated</strong>: if both use <code>-repackageclasses ''</code>, each generates <code>a</code>, <code>b</code>… in the default package.
@@ -679,50 +667,48 @@ and the <code>KDF_INFO</code> version number to the build script for randomizati
 </ol>
 <hr>
 <h2 id="6-project-structure-and-build">6. Project structure and build</h2>
-<pre><code>ZhouYiGuardApp/                     Test encryption app (AIDE Pro project)
-├── AndroidManifest.xml             minSdk 19 / targetSdk 28 / exported=true
-├── project.properties              target=android-28
-├── res/layout/activity_main.xml    Main UI
-├── res/layout/dialog_input.xml     Dialog: enter decryption registration code (incl. clipboard paste)
-└── src/com/ziwei/
-    ├── zhouyi/core/                 Kernel (byte-identical to the key generator's, pure Java, runs on desktop)
-    │   ├── GuaTable.java            Sixty-four hexagrams + Hetu-Luoshu 64-element permutation + code-table codec
-    │   ├── ZhouYi.java              Dayan divination + five-elements wheel + stem-branch salt
-    │   ├── Hkdf.java                HKDF-SHA256 / HMAC-SHA256 / SHA-256
-    │   ├── HexCrypto.java           AES-256-GCM / ChaCha20-Poly1305 / codec
-    │   ├── Vault.java               Hexagram shards + five-elements orchestration + regKek
-    │   ├── RegPayload.java          18-byte payload structure
-    │   ├── ZhCodec.java             50-byte blob ↔ transcribable registration code
-    │   ├── RegGen.java              Issuance (shared with key generator)
-    │   └── RegVerify.java           Verification state machine
-    └── zhouyiguard/
-        ├── MainActivity.java        Dialog, verification, encryption demo, state machine
-        ├── DevicePrint.java         6-byte device fingerprint + lunar-mansion/solar-term garment
-        ├── KeystoreVault.java       Keystore/StrongBox seal/unseal
-        ├── Sentinel.java            Anti-debug/anti-injection/Root/emulator detection
-        ├── TimeGuard.java           Time-anchor anti-rollback
-        ├── LicenseStore.java        Sealed credential storage
-        └── Honey.java               Honeypot codes and trap recording
-
-ZhouYiRegKeygen/                     Decryption key generator (AIDE Pro project, contains the same core directory)
-ZhouYiLockApp/                       Mode B client (**public key only**)
-├── src/com/ziwei/zhouyi/core/        GuaTable / ZhouYi / Hkdf / HexCrypto / RegPayload
-├── src/com/ziwei/zhouyi/asym/        B64 / Der / PubKeys (public key only) / Blob2 / AsymVerify
-└── src/com/ziwei/zhouyiguard/        MainActivity + DevicePrint + KeystoreVault + Sentinel ...
-
-ZhouYiSignTool/                      Mode B key generator (**contains private key**)
-├── src/com/ziwei/zhouyi/asym/        The above + PrivateKeys / Pem / Signer
-└── src/com/ziwei/regkeygen/          MainActivity (device code / term / permissions / RSA toggle / decryption verification)
-
-keys/                                ECDSA P-256 and RSA-2048 private+public keys (PEM, signing side only)
-tools/cli/RegKeygenCLI.java          Command-line key generator
-tools/selftest/SelfTest.java         Kernel self-test (12 assertions)
-build_apk.sh                         Local build + signing script
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZhouYiGuardApp/                     Test encryption app (AIDE Pro project)</span></span>
+<span class="line"><span>├── AndroidManifest.xml             minSdk 19 / targetSdk 28 / exported=true</span></span>
+<span class="line"><span>├── project.properties              target=android-28</span></span>
+<span class="line"><span>├── res/layout/activity_main.xml    Main UI</span></span>
+<span class="line"><span>├── res/layout/dialog_input.xml     Dialog: enter decryption registration code (incl. clipboard paste)</span></span>
+<span class="line"><span>└── src/com/ziwei/</span></span>
+<span class="line"><span>    ├── zhouyi/core/                 Kernel (byte-identical to the key generator's, pure Java, runs on desktop)</span></span>
+<span class="line"><span>    │   ├── GuaTable.java            Sixty-four hexagrams + Hetu-Luoshu 64-element permutation + code-table codec</span></span>
+<span class="line"><span>    │   ├── ZhouYi.java              Dayan divination + five-elements wheel + stem-branch salt</span></span>
+<span class="line"><span>    │   ├── Hkdf.java                HKDF-SHA256 / HMAC-SHA256 / SHA-256</span></span>
+<span class="line"><span>    │   ├── HexCrypto.java           AES-256-GCM / ChaCha20-Poly1305 / codec</span></span>
+<span class="line"><span>    │   ├── Vault.java               Hexagram shards + five-elements orchestration + regKek</span></span>
+<span class="line"><span>    │   ├── RegPayload.java          18-byte payload structure</span></span>
+<span class="line"><span>    │   ├── ZhCodec.java             50-byte blob ↔ transcribable registration code</span></span>
+<span class="line"><span>    │   ├── RegGen.java              Issuance (shared with key generator)</span></span>
+<span class="line"><span>    │   └── RegVerify.java           Verification state machine</span></span>
+<span class="line"><span>    └── zhouyiguard/</span></span>
+<span class="line"><span>        ├── MainActivity.java        Dialog, verification, encryption demo, state machine</span></span>
+<span class="line"><span>        ├── DevicePrint.java         6-byte device fingerprint + lunar-mansion/solar-term garment</span></span>
+<span class="line"><span>        ├── KeystoreVault.java       Keystore/StrongBox seal/unseal</span></span>
+<span class="line"><span>        ├── Sentinel.java            Anti-debug/anti-injection/Root/emulator detection</span></span>
+<span class="line"><span>        ├── TimeGuard.java           Time-anchor anti-rollback</span></span>
+<span class="line"><span>        ├── LicenseStore.java        Sealed credential storage</span></span>
+<span class="line"><span>        └── Honey.java               Honeypot codes and trap recording</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>ZhouYiRegKeygen/                     Decryption key generator (AIDE Pro project, contains the same core directory)</span></span>
+<span class="line"><span>ZhouYiLockApp/                       Mode B client (**public key only**)</span></span>
+<span class="line"><span>├── src/com/ziwei/zhouyi/core/        GuaTable / ZhouYi / Hkdf / HexCrypto / RegPayload</span></span>
+<span class="line"><span>├── src/com/ziwei/zhouyi/asym/        B64 / Der / PubKeys (public key only) / Blob2 / AsymVerify</span></span>
+<span class="line"><span>└── src/com/ziwei/zhouyiguard/        MainActivity + DevicePrint + KeystoreVault + Sentinel ...</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>ZhouYiSignTool/                      Mode B key generator (**contains private key**)</span></span>
+<span class="line"><span>├── src/com/ziwei/zhouyi/asym/        The above + PrivateKeys / Pem / Signer</span></span>
+<span class="line"><span>└── src/com/ziwei/regkeygen/          MainActivity (device code / term / permissions / RSA toggle / decryption verification)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>keys/                                ECDSA P-256 and RSA-2048 private+public keys (PEM, signing side only)</span></span>
+<span class="line"><span>tools/cli/RegKeygenCLI.java          Command-line key generator</span></span>
+<span class="line"><span>tools/selftest/SelfTest.java         Kernel self-test (12 assertions)</span></span>
+<span class="line"><span>build_apk.sh                         Local build + signing script</span></span></code></pre>
 <h3 id="61-local-one-click-build-verified-working-on-this-machine">6.1 Local one-click build (verified working on this machine)</h3>
-<pre><code class="language-bash">bash build_apk.sh ZhouYiGuardApp   /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiGuardTest.apk
-bash build_apk.sh ZhouYiRegKeygen  /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiRegKeygen.apk
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_apk.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiGuardApp</span><span style="color:var(--astro-code-token-string)">   /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiGuardTest.apk</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_apk.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiRegKeygen</span><span style="color:var(--astro-code-token-string)">  /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiRegKeygen.apk</span></span></code></pre>
 <p>Script internal chain (no Gradle / Android Studio needed):
 <code>aapt2 compile → aapt2 link → javac(-source 8) → d8(--min-api 19) → package classes.dex → zipalign -f 4 → apksigner sign</code>.</p>
 <h3 id="62-aide-pro-operation">6.2 AIDE Pro operation</h3>
@@ -736,30 +722,25 @@ bash build_apk.sh ZhouYiRegKeygen  /storage/emulated/0/KB/08_加密测试套件/
 <hr>
 <h2 id="7-test-records">7. Test records</h2>
 <h3 id="71-kernel-self-test-toolsselftestselftestjava-run-on-desktop-jdk">7.1 Kernel self-test (<code>tools/selftest/SelfTest.java</code>, run on desktop JDK)</h3>
-<pre><code>[PASS] Zhouyi code table 6bit round-trip (len 1..80) all consistent
-[PASS] Hetu-Luoshu 64-element permutation is a bijection
-[PASS] Five-elements wheel mix/inverse round-trip (len 1..64 x 5 seeds) all consistent
-[PASS] This device + not expired =&gt; OK            [PASS] Different device =&gt; E_DEVICE
-[PASS] Expired =&gt; E_EXPIRED              [PASS] One bit tampered =&gt; rejected (state 3)
-[PASS] Universal code on another device =&gt; OK             [PASS] Permanent code still valid after 10 years
-[PASS] Honeypot code =&gt; E_HONEY              [PASS] Registration code issued on a different day, elsewhere, decrypts
-[PASS] Different issuance moments produce different code text       == All passed ==
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>[PASS] Zhouyi code table 6bit round-trip (len 1..80) all consistent</span></span>
+<span class="line"><span>[PASS] Hetu-Luoshu 64-element permutation is a bijection</span></span>
+<span class="line"><span>[PASS] Five-elements wheel mix/inverse round-trip (len 1..64 x 5 seeds) all consistent</span></span>
+<span class="line"><span>[PASS] This device + not expired =&gt; OK            [PASS] Different device =&gt; E_DEVICE</span></span>
+<span class="line"><span>[PASS] Expired =&gt; E_EXPIRED              [PASS] One bit tampered =&gt; rejected (state 3)</span></span>
+<span class="line"><span>[PASS] Universal code on another device =&gt; OK             [PASS] Permanent code still valid after 10 years</span></span>
+<span class="line"><span>[PASS] Honeypot code =&gt; E_HONEY              [PASS] Registration code issued on a different day, elsewhere, decrypts</span></span>
+<span class="line"><span>[PASS] Different issuance moments produce different code text       == All passed ==</span></span></code></pre>
 <h3 id="72-sample-registration-codes-try-them-directly-in-the-test-app">7.2 Sample registration codes (try them directly in the test app)</h3>
 <p><strong>Universal code · permanent</strong> (not device-bound, best for first verifying the flow):</p>
-<pre><code>ZYG1-cLe1Pzk-_8xINC0-_wVV4bJ-H4gGSHa-e4jghh9-~rAxhGn-AxMYutK-vHmYnlN-3enPCQv-882v
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG1-cLe1Pzk-_8xINC0-_wVV4bJ-H4gGSHa-e4jghh9-~rAxhGn-AxMYutK-vHmYnlN-3enPCQv-882v</span></span></code></pre>
 <p><strong>Universal code · 365 days</strong>:</p>
-<pre><code>ZYG1-c0AIKLr-7dKS4lJ-buKbfp2-~pzQ6by-LiYhnfs-fT0rMGQ-75rl4o9-oYdmIae-v~c492M-TfSg
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG1-c0AIKLr-7dKS4lJ-buKbfp2-~pzQ6by-LiYhnfs-fT0rMGQ-75rl4o9-oYdmIae-v~c492M-TfSg</span></span></code></pre>
 <p><strong>Bound to device <code>9F3A-2C14-B7D0</code> · 30 days</strong> (example device code; on your machine it will necessarily reach "does not match this device", for verifying device binding):</p>
-<pre><code>ZYG1-c2Xn7Kf-w_juQr9-~5JLcQ8-2eNkTfH-glsQMS8-~1d0iq1-g5Q3pfS-j7lGdWK-_i1BIh8-poCL
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG1-c2Xn7Kf-w_juQr9-~5JLcQ8-2eNkTfH-glsQMS8-~1d0iq1-g5Q3pfS-j7lGdWK-_i1BIh8-poCL</span></span></code></pre>
 <p><strong>Honeypot code</strong>: <code>ZYG0-HNY_demo_25</code> (when the app hits it: the UI shows "authorized", but all business data is forged, and the trap is recorded)</p>
 <p>Command-line verification echo (<code>RegKeygenCLI dec</code>):</p>
-<pre><code>Conclusion     : registration code valid  (internal code 0)   Payload : v1 · serial 1001 · device FF-FF-FF-FF-FF-FF (universal) · expiry permanent · permissions 0x7
-Conclusion     : registration code does not match this device (internal code 7)  ← verifying the above bound code against a different device code
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>Conclusion     : registration code valid  (internal code 0)   Payload : v1 · serial 1001 · device FF-FF-FF-FF-FF-FF (universal) · expiry permanent · permissions 0x7</span></span>
+<span class="line"><span>Conclusion     : registration code does not match this device (internal code 7)  ← verifying the above bound code against a different device code</span></span></code></pre>
 <h3 id="73-on-device-integration">7.3 On-device integration</h3>
 <p>The APK was pushed and installed via <code>adb push + pm install-create/write/commit</code>.
 This device (HONOR PTP-AN70 / Android 17) requires biometric fingerprint confirmation at the <strong>installation stage</strong> (system-level security policy);
@@ -769,19 +750,18 @@ you need to press your fingerprint once on the phone to complete installation; a
 <h3 id="81-mode-b-asymmetric-signing-implemented-see-38-production-default">8.1 Mode B: asymmetric signing (<strong>implemented, see §3.8</strong>; production default)</h3>
 <p>Mode A (this demo) uses a symmetric master key, so the client must hold decryption capability ⇒ a reverser who obtains the shards can build their own key generator.
 The production form should become <strong>client holds only the public key</strong>:</p>
-<pre><code class="language-java">// Server (private key only on the server)
-Signature s = Signature.getInstance("SHA256withRSA");
-s.initSign(privateKey);
-s.update(payloadBytes);                 // payload = device code|absolute expiry timestamp|permissions|serial
-byte[] sig = s.sign();
-String code = "ZYG2-" + b64(payload) + "-" + b64(sig);
-
-// Client (public key only; reversing out the public key still cannot sign new codes)
-Signature v = Signature.getInstance("SHA256withRSA");
-v.initVerify(publicKey);
-v.update(payloadBytes);
-if (!v.verify(sigBytes)) return DEGRADE;    // silently downgrade on failure
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="color:var(--astro-code-token-comment)">// Server (private key only on the server)</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">Signature</span><span style="color:var(--astro-code-foreground)"> s </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)"> Signature</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getInstance</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">"SHA256withRSA"</span><span style="color:var(--astro-code-foreground)">);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">s</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">initSign</span><span style="color:var(--astro-code-foreground)">(privateKey);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">s</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">update</span><span style="color:var(--astro-code-foreground)">(payloadBytes);                 </span><span style="color:var(--astro-code-token-comment)">// payload = device code|absolute expiry timestamp|permissions|serial</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">byte</span><span style="color:var(--astro-code-foreground)">[] sig </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)"> s</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sign</span><span style="color:var(--astro-code-foreground)">();</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">String</span><span style="color:var(--astro-code-foreground)"> code </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)"> "ZYG2-"</span><span style="color:var(--astro-code-token-keyword)"> +</span><span style="color:var(--astro-code-token-function)"> b64(payload)</span><span style="color:var(--astro-code-token-keyword)"> +</span><span style="color:var(--astro-code-token-string-expression)"> "-"</span><span style="color:var(--astro-code-token-keyword)"> +</span><span style="color:var(--astro-code-token-function)"> b64(sig)</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)">// Client (public key only; reversing out the public key still cannot sign new codes)</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">Signature</span><span style="color:var(--astro-code-foreground)"> v </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)"> Signature</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getInstance</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-string-expression)">"SHA256withRSA"</span><span style="color:var(--astro-code-foreground)">);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">v</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">initVerify</span><span style="color:var(--astro-code-foreground)">(publicKey);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">v</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">update</span><span style="color:var(--astro-code-foreground)">(payloadBytes);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">if</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-constant)">v</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">verify</span><span style="color:var(--astro-code-foreground)">(sigBytes)) </span><span style="color:var(--astro-code-token-keyword)">return</span><span style="color:var(--astro-code-foreground)"> DEGRADE;    </span><span style="color:var(--astro-code-token-comment)">// silently downgrade on failure</span></span></code></pre>
 <p>Key points: the payload contains <strong>both</strong> "plaintext readable fields" (for the UI to show remaining days) and the signature (anti-forgery);
 expiry judgment remains a single <code>expiry &lt; now</code>; revival/revocation rely on an online CRL or serial blacklist.
 An RSA-2048 signed code is about 400 characters; APK size grows by &lt; 2 KB (actually smaller than Mode A).</p>
@@ -842,23 +822,22 @@ anti-reversing capability verification in security exercises. Do not use it on a
 <hr>
 <h1 id="zhouyi-encryption-test-package--user-guide">Zhouyi Encryption Test Package · User Guide</h1>
 <h2 id="1-where-the-files-are">1. Where the files are</h2>
-<pre><code>/storage/emulated/0/KB/09_工具与脚本/
-├── dist/ZhouYiGuardTest.apk       ← Test encryption app (launch dialog asks for a decryption registration code)
-├── dist/ZhouYiRegKeygen.apk       ← Decryption key generator (generate / decrypt registration codes)
-├── dist/ZhouYiKeygenCLI.jar       ← Command-line key generator (runs in Termux/on a computer)
-├── dist/ZhouYiLock_ModeB.apk      ← [Mode B] Client: public key only, no issuance capability
-├── dist/ZhouYiSign_ModeB.apk      ← [Mode B] Key generator: contains private key, responsible for signing
-├── dist/ZhouYiSignCLI_ModeB.jar   ← [Mode B] Command-line key generator (genkeys/gen/dec/keysinfo)
-├── keys/                          ← [Mode B] Signing private keys (key-generator side only, do not distribute)
-├── ZhouYiLockApp/                 ← [Mode B] Client project (openable in AIDE Pro)
-├── ZhouYiSignTool/                ← [Mode B] Key-generator project (openable in AIDE Pro)
-├── ZhouYiGuardApp/                ← Test app's AIDE Pro project (open, compile, install directly)
-├── ZhouYiRegKeygen/               ← Key generator's AIDE Pro project
-├── build_apk.sh                   ← Local one-click build script (aapt2+javac+d8+zipalign+apksigner)
-├── tools/cli/RegKeygenCLI.java    ← Command-line key generator source
-├── tools/selftest/SelfTest.java   ← Kernel self-test
-└── 加密算法的实现.md               ← Algorithm and architecture document (read this first)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>/storage/emulated/0/KB/09_工具与脚本/</span></span>
+<span class="line"><span>├── dist/ZhouYiGuardTest.apk       ← Test encryption app (launch dialog asks for a decryption registration code)</span></span>
+<span class="line"><span>├── dist/ZhouYiRegKeygen.apk       ← Decryption key generator (generate / decrypt registration codes)</span></span>
+<span class="line"><span>├── dist/ZhouYiKeygenCLI.jar       ← Command-line key generator (runs in Termux/on a computer)</span></span>
+<span class="line"><span>├── dist/ZhouYiLock_ModeB.apk      ← [Mode B] Client: public key only, no issuance capability</span></span>
+<span class="line"><span>├── dist/ZhouYiSign_ModeB.apk      ← [Mode B] Key generator: contains private key, responsible for signing</span></span>
+<span class="line"><span>├── dist/ZhouYiSignCLI_ModeB.jar   ← [Mode B] Command-line key generator (genkeys/gen/dec/keysinfo)</span></span>
+<span class="line"><span>├── keys/                          ← [Mode B] Signing private keys (key-generator side only, do not distribute)</span></span>
+<span class="line"><span>├── ZhouYiLockApp/                 ← [Mode B] Client project (openable in AIDE Pro)</span></span>
+<span class="line"><span>├── ZhouYiSignTool/                ← [Mode B] Key-generator project (openable in AIDE Pro)</span></span>
+<span class="line"><span>├── ZhouYiGuardApp/                ← Test app's AIDE Pro project (open, compile, install directly)</span></span>
+<span class="line"><span>├── ZhouYiRegKeygen/               ← Key generator's AIDE Pro project</span></span>
+<span class="line"><span>├── build_apk.sh                   ← Local one-click build script (aapt2+javac+d8+zipalign+apksigner)</span></span>
+<span class="line"><span>├── tools/cli/RegKeygenCLI.java    ← Command-line key generator source</span></span>
+<span class="line"><span>├── tools/selftest/SelfTest.java   ← Kernel self-test</span></span>
+<span class="line"><span>└── 加密算法的实现.md               ← Algorithm and architecture document (read this first)</span></span></code></pre>
 <hr>
 <h2 id="2-installation-this-step-requires-you-to-press-your-fingerprint-once">2. Installation (<strong>this step requires you to press your fingerprint once</strong>)</h2>
 <p>This device (HONOR / Android 17) mandates biometric authentication for "unknown-source installation"; adb cannot confirm for you, therefore:</p>
@@ -869,10 +848,9 @@ anti-reversing capability verification in security exercises. Do not use it on a
 <li>Install <code>ZhouYiRegKeygen.apk</code> the same way.</li>
 </ol>
 <p><strong>Method B (via adb; the packages have already been pushed for you)</strong></p>
-<pre><code class="language-bash">adb shell pm install -r -t /data/local/tmp/zygt.apk     # test app
-adb shell pm install -r -t /data/local/tmp/zygk.apk     # key generator
-# The phone pops up "Continue → Continue installing → fingerprint"; one press completes it
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">adb</span><span style="color:var(--astro-code-token-string)"> shell</span><span style="color:var(--astro-code-token-string)"> pm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> -r</span><span style="color:var(--astro-code-token-string)"> -t</span><span style="color:var(--astro-code-token-string)"> /data/local/tmp/zygt.apk</span><span style="color:var(--astro-code-token-comment)">     # test app</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">adb</span><span style="color:var(--astro-code-token-string)"> shell</span><span style="color:var(--astro-code-token-string)"> pm</span><span style="color:var(--astro-code-token-string)"> install</span><span style="color:var(--astro-code-token-string)"> -r</span><span style="color:var(--astro-code-token-string)"> -t</span><span style="color:var(--astro-code-token-string)"> /data/local/tmp/zygk.apk</span><span style="color:var(--astro-code-token-comment)">     # key generator</span></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># The phone pops up "Continue → Continue installing → fingerprint"; one press completes it</span></span></code></pre>
 <p>You can also open the project in AIDE Pro and <code>Run</code> directly; AIDE's built-in install flow goes through the same one fingerprint confirmation.</p>
 <hr>
 <h2 id="3-run-the-full-flow-in-30-seconds">3. Run the full flow in 30 seconds</h2>
@@ -885,8 +863,7 @@ adb shell pm install -r -t /data/local/tmp/zygk.apk     # key generator
 </li>
 <li>For quick verification, use the <strong>universal permanent code</strong> directly (not device-bound):</li>
 </ol>
-<pre><code>ZYG1-cLe1Pzk-_8xINC0-_wVV4bJ-H4gGSHa-e4jghh9-~rAxhGn-AxMYutK-vHmYnlN-3enPCQv-882v
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG1-cLe1Pzk-_8xINC0-_wVV4bJ-H4gGSHa-e4jghh9-~rAxhGn-AxMYutK-vHmYnlN-3enPCQv-882v</span></span></code></pre>
 <p>Long-press the registration code to copy → back to the app → tap "Paste from clipboard" → "Verify registration code" → status becomes <strong>Authorized</strong>.</p>
 <ol start="3">
 <li>
@@ -944,18 +921,15 @@ EC = <code>CD3E 9873 9704 6B4D</code>, RSA = <code>3B67 F3C5 5AED 0A88</code>;</
 <li>Back in the client, paste to verify → status becomes "Authorized".</li>
 </ol>
 <p><strong>Sample code already signed for you (bound to this device's code C407-CD4E-CE1E, permanent, full permissions)</strong></p>
-<pre><code>ZYG2-eM79IdY-tdsHJEU-6EQ0P_7-~toWwr0-oOBk8t5-NJ9vVdA-RGNEfoo-lF~MNAj-jIVc6Rp-0U3~Sk1-V3gNyiJ-BbJkS8w-kmifW3B-Sb7a22p-g3tRUYW-mUxtyfW-Rcq
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG2-eM79IdY-tdsHJEU-6EQ0P_7-~toWwr0-oOBk8t5-NJ9vVdA-RGNEfoo-lF~MNAj-jIVc6Rp-0U3~Sk1-V3gNyiJ-BbJkS8w-kmifW3B-Sb7a22p-g3tRUYW-mUxtyfW-Rcq</span></span></code></pre>
 <p><strong>Universal code (not device-bound, permanent, works on any machine)</strong></p>
-<pre><code>ZYG2-eM79IdY-td7ZJEL-~EQUO_7-GYfWJB0-o48~E65-GntG9Wd-NqnXJ9Q-pZuFHdM-eunTP7X-Ga0leCM-HsPVCmD-6E9Rg50-BJuNnAs-VYqZ82Z-kaSHQrs-36q5ZCy-Cwy
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>ZYG2-eM79IdY-td7ZJEL-~EQUO_7-GYfWJB0-o48~E65-GntG9Wd-NqnXJ9Q-pZuFHdM-eunTP7X-Ga0leCM-HsPVCmD-6E9Rg50-BJuNnAs-VYqZ82Z-kaSHQrs-36q5ZCy-Cwy</span></span></code></pre>
 <p>Command-line version (server role, private key in files):</p>
-<pre><code class="language-bash">java -jar dist/ZhouYiSignCLI_ModeB.jar keysinfo                       # compare both ends' public-key fingerprints
-java -jar dist/ZhouYiSignCLI_ModeB.jar gen C407-CD4E-CE1E 0 7 6001    # device-bound + permanent
-java -jar dist/ZhouYiSignCLI_ModeB.jar gen FF-FF-FF-FF-FF-FF 365 7 6002 rsa   # universal code + RSA long code
-java -jar dist/ZhouYiSignCLI_ModeB.jar dec "ZYG2-..." C407-CD4E-CE1E  # verify with the client public key
-java -jar dist/ZhouYiSignCLI_ModeB.jar genkeys keys                   # rotate keys (old codes expire immediately)
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> keysinfo</span><span style="color:var(--astro-code-token-comment)">                       # compare both ends' public-key fingerprints</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> gen</span><span style="color:var(--astro-code-token-string)"> C407-CD4E-CE1E</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-constant)"> 7</span><span style="color:var(--astro-code-token-constant)"> 6001</span><span style="color:var(--astro-code-token-comment)">    # device-bound + permanent</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> gen</span><span style="color:var(--astro-code-token-string)"> FF-FF-FF-FF-FF-FF</span><span style="color:var(--astro-code-token-constant)"> 365</span><span style="color:var(--astro-code-token-constant)"> 7</span><span style="color:var(--astro-code-token-constant)"> 6002</span><span style="color:var(--astro-code-token-string)"> rsa</span><span style="color:var(--astro-code-token-comment)">   # universal code + RSA long code</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> dec</span><span style="color:var(--astro-code-token-string-expression)"> "ZYG2-..."</span><span style="color:var(--astro-code-token-string)"> C407-CD4E-CE1E</span><span style="color:var(--astro-code-token-comment)">  # verify with the client public key</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiSignCLI_ModeB.jar</span><span style="color:var(--astro-code-token-string)"> genkeys</span><span style="color:var(--astro-code-token-string)"> keys</span><span style="color:var(--astro-code-token-comment)">                   # rotate keys (old codes expire immediately)</span></span></code></pre>
 <blockquote>
 <p>Key point: <code>Zyg1</code> (Mode A) and <code>ZYG2</code> (Mode B) are <strong>not interchangeable</strong> — the Mode B client judges an old ZYG1 code a format error outright;
 and an attacker forging a new code from the Mode B client source gets stuck at <code>E_SIG</code> (signature verification failure).</p>
@@ -970,11 +944,10 @@ and an attacker forging a new code from the Mode B client source gets stuck at <
 and the device fingerprint and time are recorded in <code>zyg_trap</code>.</li>
 </ul>
 <p>Command-line version (Termux / computer, needs JDK 8+):</p>
-<pre><code class="language-bash">java -jar dist/ZhouYiKeygenCLI.jar gen FF-FF-FF-FF-FF-FF 0 7 1001   # universal + permanent
-java -jar dist/ZhouYiKeygenCLI.jar gen 9F3A-2C14-B7D0 30 7 2001     # device-bound + 30 days
-java -jar dist/ZhouYiKeygenCLI.jar dec "ZYG1-..." 9F3A-2C14-B7D0    # decryption verification
-java -jar dist/ZhouYiKeygenCLI.jar honey trace-01                   # honeypot code
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiKeygenCLI.jar</span><span style="color:var(--astro-code-token-string)"> gen</span><span style="color:var(--astro-code-token-string)"> FF-FF-FF-FF-FF-FF</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-constant)"> 7</span><span style="color:var(--astro-code-token-constant)"> 1001</span><span style="color:var(--astro-code-token-comment)">   # universal + permanent</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiKeygenCLI.jar</span><span style="color:var(--astro-code-token-string)"> gen</span><span style="color:var(--astro-code-token-string)"> 9F3A-2C14-B7D0</span><span style="color:var(--astro-code-token-constant)"> 30</span><span style="color:var(--astro-code-token-constant)"> 7</span><span style="color:var(--astro-code-token-constant)"> 2001</span><span style="color:var(--astro-code-token-comment)">     # device-bound + 30 days</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiKeygenCLI.jar</span><span style="color:var(--astro-code-token-string)"> dec</span><span style="color:var(--astro-code-token-string-expression)"> "ZYG1-..."</span><span style="color:var(--astro-code-token-string)"> 9F3A-2C14-B7D0</span><span style="color:var(--astro-code-token-comment)">    # decryption verification</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -jar</span><span style="color:var(--astro-code-token-string)"> dist/ZhouYiKeygenCLI.jar</span><span style="color:var(--astro-code-token-string)"> honey</span><span style="color:var(--astro-code-token-string)"> trace-01</span><span style="color:var(--astro-code-token-comment)">                   # honeypot code</span></span></code></pre>
 <hr>
 <h2 id="5-opening--recompiling-with-aide-pro">5. Opening / recompiling with AIDE Pro</h2>
 <ol>
@@ -987,10 +960,9 @@ java -jar dist/ZhouYiKeygenCLI.jar honey trace-01                   # honeypot c
 and <code>target=android-28</code> in <code>project.properties</code> to the highest platform number in AIDE's list; nothing else needs changing.</p>
 </blockquote>
 <p><strong>Packaging without AIDE also works</strong> (verified on this machine):</p>
-<pre><code class="language-bash">cd /storage/emulated/0/KB/09_工具与脚本
-bash build_apk.sh ZhouYiGuardApp  /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiGuardTest.apk
-bash build_apk.sh ZhouYiRegKeygen /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiRegKeygen.apk
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">cd</span><span style="color:var(--astro-code-token-string)"> /storage/emulated/0/KB/09_工具与脚本</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_apk.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiGuardApp</span><span style="color:var(--astro-code-token-string)">  /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiGuardTest.apk</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_apk.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiRegKeygen</span><span style="color:var(--astro-code-token-string)"> /storage/emulated/0/KB/08_加密测试套件/周易加密测试包/ZhouYiRegKeygen.apk</span></span></code></pre>
 <hr>
 <h2 id="6-common-phenomena-explained-all-by-design">6. Common phenomena explained (all by design)</h2>
 <blockquote>
@@ -1053,21 +1025,19 @@ and internal codes (solely for you to debug the key generator). The key generato
 </tbody>
 </table>
 <p><strong>Verify it yourself at a glance (optional, read-only, no install)</strong></p>
-<pre><code class="language-bash">cd /storage/emulated/0/KB/09_工具与脚本
-unzip -l dist/h/ZhouYiGuardTest_hard.apk     # you will see assets/payload.bin; classes.dex is only 7 KB
-mkdir -p /tmp/v &amp;&amp; unzip -o dist/h/ZhouYiGuardTest_hard.apk classes.dex -d /tmp/v
-/usr/opt/bt/dexdump /tmp/v/classes.dex | grep 'Class descriptor'    # only 7 shell classes left, no ZhouYi/GuaTable
-# To look at the payload too: decrypt first (shell key required)
-java -cp toolchain/kt Unpack /tmp/v/assets/payload.bin /tmp/v/payload.dex
-/usr/opt/bt/dexdump /tmp/v/payload.dex | grep 'Class descriptor'    # all o.a / o.b …, only Real keeps its name
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-function)">cd</span><span style="color:var(--astro-code-token-string)"> /storage/emulated/0/KB/09_工具与脚本</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">unzip</span><span style="color:var(--astro-code-token-string)"> -l</span><span style="color:var(--astro-code-token-string)"> dist/h/ZhouYiGuardTest_hard.apk</span><span style="color:var(--astro-code-token-comment)">     # you will see assets/payload.bin; classes.dex is only 7 KB</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">mkdir</span><span style="color:var(--astro-code-token-string)"> -p</span><span style="color:var(--astro-code-token-string)"> /tmp/v</span><span style="color:var(--astro-code-token-punctuation)"> &amp;&amp;</span><span style="color:var(--astro-code-token-function)"> unzip</span><span style="color:var(--astro-code-token-string)"> -o</span><span style="color:var(--astro-code-token-string)"> dist/h/ZhouYiGuardTest_hard.apk</span><span style="color:var(--astro-code-token-string)"> classes.dex</span><span style="color:var(--astro-code-token-string)"> -d</span><span style="color:var(--astro-code-token-string)"> /tmp/v</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">/usr/opt/bt/dexdump</span><span style="color:var(--astro-code-token-string)"> /tmp/v/classes.dex</span><span style="color:var(--astro-code-token-keyword)"> |</span><span style="color:var(--astro-code-token-function)"> grep</span><span style="color:var(--astro-code-token-string-expression)"> 'Class descriptor'</span><span style="color:var(--astro-code-token-comment)">    # only 7 shell classes left, no ZhouYi/GuaTable</span></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># To look at the payload too: decrypt first (shell key required)</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">java</span><span style="color:var(--astro-code-token-string)"> -cp</span><span style="color:var(--astro-code-token-string)"> toolchain/kt</span><span style="color:var(--astro-code-token-string)"> Unpack</span><span style="color:var(--astro-code-token-string)"> /tmp/v/assets/payload.bin</span><span style="color:var(--astro-code-token-string)"> /tmp/v/payload.dex</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">/usr/opt/bt/dexdump</span><span style="color:var(--astro-code-token-string)"> /tmp/v/payload.dex</span><span style="color:var(--astro-code-token-keyword)"> |</span><span style="color:var(--astro-code-token-function)"> grep</span><span style="color:var(--astro-code-token-string-expression)"> 'Class descriptor'</span><span style="color:var(--astro-code-token-comment)">    # all o.a / o.b …, only Real keeps its name</span></span></code></pre>
 <p>Measured: the hardened packages cold-start normally on HONOR / Android 17, with functionality identical to the unhardened builds (historical authorization also restores).</p>
 <p><strong>Rebuilding the hardened packages</strong></p>
-<pre><code class="language-bash"># Build the native module separately (OLLVM-style three passes + 3 ABIs) and run the real-device semantic self-test
-bash tools/ollvm/build_native.sh
-# Client hardened package (automatically includes lib/&lt;abi&gt;/libzygcore.so)
-bash build_hardened.sh ZhouYiGuardApp dist/h/ZhouYiGuardTest_hard.apk shell
-</code></pre>
+<pre class="astro-code css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:var(--astro-code-token-comment)"># Build the native module separately (OLLVM-style three passes + 3 ABIs) and run the real-device semantic self-test</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> tools/ollvm/build_native.sh</span></span>
+<span class="line"><span style="color:var(--astro-code-token-comment)"># Client hardened package (automatically includes lib/&lt;abi&gt;/libzygcore.so)</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">bash</span><span style="color:var(--astro-code-token-string)"> build_hardened.sh</span><span style="color:var(--astro-code-token-string)"> ZhouYiGuardApp</span><span style="color:var(--astro-code-token-string)"> dist/h/ZhouYiGuardTest_hard.apk</span><span style="color:var(--astro-code-token-string)"> shell</span></span></code></pre>
 <p><strong>What is in the hardened build now (layer by layer)</strong></p>
 <table>
 <thead>
@@ -1112,4 +1082,4 @@ What AIDE Pro compiles is the <strong>unhardened</strong> source (for your debug
 <li><strong>Reported expired</strong>: use a permanent code instead, or re-select a term in the key generator and regenerate (issuance time follows the key generator device's clock).</li>
 </ul>
 </div></article><nav class="prevnext"><a href="/posts/p-17-regservice-privacy-audit.html"><span class="lbl">← PREV</span>RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits</a><a href="/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html" style="text-align:right"><span class="lbl">NEXT →</span>Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins</a></nav></main><section class="shell-drawer" id="shellDrawer" aria-label="Terminal output"><div class="shell-drawer-h"><span>┤ OUTPUT ├─ bash</span><span class="sp"></span><button data-cmd="clear">clear</button><button id="shellClose">✕ esc</button></div><div class="shell-out" id="shellOut"></div></section><div class="cmdline"><span class="p">nothing@felixdsh2:~/blog$</span><input id="shellIn" autocomplete="off" spellcheck="false" placeholder="type 'help' — ls / cat n / open n / about / skills / contact" aria-label="Terminal command input"><span class="cmd-chips"><button data-cmd="help">help</button><button data-cmd="ls">ls</button><button data-cmd="whoami">whoami</button></span></div><footer class="statusbar"><span class="mode">READY</span><span class="file">~/posts/p-18-zhouyi-encryption.html</span><span id="statusProgress">0%</span><span class="sp"></span><span class="hide-m">30 posts</span><span class="hide-m">UTF-8 · LF</span><span id="statusClock">--:--:--</span><span class="hide-m">v2.0</span></footer></div><script>(function(){const shellData = [{"title":"Project Notes Round-Up: Two Android Mod Deliveries, a ZY-Chat Deployment, the Native .so Registry, a Static Hot-List Page, and How This Blog Is Built","url":"/posts/p-30-zy-projects-notes.html","date":"2026-12-31","cat":"Tech Notes","words":4196,"mins":21,"desc":"Merged project notes: delivery overview for Fengyun Scanner 4.6.0302 and CAD Viewer 6.2.3 (core patches, key findings, shared build pipeline), the ZY-Chat Cloudflare/GitHub deployment configuration, the Android native .so location registry, the zero-backend 28-platform hot-list aggregator, and the full build/design record of this hand-written static blog.","tags":["Android","Projects","Cloudflare","Static Site"]},{"title":"RegService Privacy Audit, Supplement: Which System Packages on a PTP-AN70 Can Be Disabled, and What Anti-Fraud Components Remain","url":"/posts/p-29-regservice-audit-supplement.html","date":"2026-12-31","cat":"Reverse Engineering","words":2308,"mins":12,"desc":"Two follow-up audits to the RegService over-collection report: a 410-package disable audit on a PTP-AN70 running Android 17 (28 low-risk candidates, 12 to evaluate carefully, 14 never-touch categories), and an inventory of the remaining anti-fraud / anti-spam switches and packages after a reboot, with 76 packages staying disabled.","tags":["Android","Privacy","Honor","ADB"]},{"title":"ZY Archive Engineering Deep-Dive: Bug Ledger, Text-Level Idempotence Design, MarkText Kernel/Feature Mapping, Clipping-Data Forensics (R1–R28), and the Offline Render Bundle","url":"/posts/p-28-zy-md-engineering.html","date":"2026-12-31","cat":"Tech Notes","words":24663,"mins":123,"desc":"Companion to the ZY Archive overview: the full defect ledger (B-001–B-049), the B-013 context-aware escaping design, marktext kernel and feature comparison tables, the forensic specification of ZY Clipper's on-disk format with importer rules R1–R28, portability checklist, syntax-matrix coverage, and the offline render-resource inventory with on-device re-verification.","tags":["Android","Markdown","Editor","MarkText","Forensics"]},{"title":"ZY Video Engineering Notes: Code Review by Module, Source Ad Audit, a Reverse-Proxy Design for videodl, and the Capability Audit Summary","url":"/posts/p-27-zy-video-engineering-notes.html","date":"2026-12-31","cat":"Tech Notes","words":10342,"mins":52,"desc":"Engineering deep-dive companion to the PikachuTV/ZY Video introduction: a five-module code review with criteria and fixes, a per-source ad health check (playlist layer vs burned-in picture layer), a signed-token reverse-proxy design for running videodl server-side, the current app introduction, and a summary of the videodl capability audit.","tags":["Android","Video","Code Review","HLS","Reverse Proxy"]},{"title":"The Nanfang Zhouyi App Family: One 15-Digit Registration Algorithm Across 12 Apps, and Unpacking the 360-Hardened Ones","url":"/posts/p-26-zhouyi-apps-unpacking.html","date":"2026-12-31","cat":"Licensing Algorithms","words":4842,"mins":24,"desc":"Twelve Nanfang Zhouyi fortune-telling apps share one registration algorithm (vaF hash + uppercase MD5 + vdD digit transform, differing only by a 4-digit suffix); the Baidu-hardened seven were unpacked in AndVM, the 360-hardened five resisted there but fell to Frida memory scanning in AOSP 10 — reports for Zonghe Paipan, Xuankong Fengshui, and the Year-of-the-Horse fortune app — plus the v2.42 keygen fixes and the 2026-2040 expiry-year cap.","tags":["Android","Unpacking","Frida","Licensing"]},{"title":"Xiangqi Zhinang and P-Chess: Server-Side Activation vs. ECDSA P-256 Self-Signed Licensing, Plus a Xiangqi Recognition Model","url":"/posts/p-25-xiangqi-zhinang-pchess.html","date":"2026-12-31","cat":"Reverse Engineering","words":3502,"mins":18,"desc":"Xiangqi Zhinang (com.su.chessbot) has no local registration-code algorithm at all, so activation is forced client-side and its three cloud-engine tiers are rerouted to the built-in local Pikafish; P-Chess 2.2.8 uses ECDSA P-256 license codes, defeated by replacing the embedded public key and self-signing; plus the Chinese-chess recognition model notes (board alignment + 10x9x16 multi-region classification).","tags":["Android","Xiangqi","ECDSA","Unpacking"]},{"title":"Three Android Patch Analyses: Slow Read Time Rollback, CAD Drawing Viewer VIP Dispatch, and Fengyun Scanner's Client-Only Paywall","url":"/posts/p-24-slow-read-cad-scanner.html","date":"2026-12-31","cat":"Patch Mods","words":5763,"mins":29,"desc":"Slow Read (Flutter/Dart AOT) unlocked by hooking gettimeofday and rolling time back, with a one-tap rebuild/install toolkit; CAD Quick View's three-layer VIP structure, dual id systems and local XOR getCode; and Fengyun Scanner's four gates plus the measured finding that its server never checks membership at all.","tags":["Android","Reverse Engineering","Flutter","Patch"]},{"title":"Six AIDE Keygen Projects: FastStone Capture, QB Robot Point Cards, WinZip 77, WinZip Mac 12, Notification Filter Box, and Keygen2023","url":"/posts/p-23-aide-keygen-projects.html","date":"2026-12-31","cat":"Licensing Algorithms","words":5995,"mins":30,"desc":"Six Android keygen projects built as AIDE Pro projects with no Gradle: a native-UI FastStone Capture port (Blowfish + IDEA), the QB smart robot iterated-MD5 point/recharge card system, WinZip 77 Crockford Base32 serials, WinZip Mac 12 RSA-120 registration codes, the Notification Filter Box order-number/MMKV tool, and the minimal Keygen2023 project.","tags":["Android","AIDE","Keygen","Licensing"]},{"title":"B-Total Video Converter Registration Algorithm: A Plaintext-Seed MD5 Scheme, Its Sibling Product, and a UI Upper-Casing Bug","url":"/posts/p-22-b-total-video-converter.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3370,"mins":17,"desc":"Byte-level analysis of videoconverter.exe (Bigasoft Total Video Converter): the 39-character registration code built from an interleaved plaintext seed and standard MD5, Unicorn equivalence proofs against the real binary, a 2/10 strength rating, the isomorphic Video Downloader Pro variant, and a real-world failure caused by the dialog upper-casing the code before checking it.","tags":["Bigasoft","MD5","PE32","Unicorn"]},{"title":"Offline Authorization Flow Anatomy: One Store Key, Two RSA Block Sizes, and Why Minimal Patches Win","url":"/posts/p-21-vba-code-assistant-pro.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1300,"mins":7,"desc":"Function-by-function reconstruction (IDA, byte-verified at runtime) of a host application's native offline authorization: the encrypted config store, the shared VIP_AUTH_INFO key, RSA-1024 online vs RSA-2048 offline blocks, machine-ID binding, and the failure modes of over-patching.","tags":["Windows","PE","IDA","RSA","Offline Licensing"]},{"title":"Screen Recorder Expert V2023: Watermark Logic, Two RSA Paths, and the 445-Digit Registration Code Anatomy","url":"/posts/p-20-screen-recorder-expert.html","date":"2026-12-31","cat":"Licensing Algorithms","words":1500,"mins":8,"desc":"Static analysis of the V2023 screen recorder: the watermark switch field, embedded RSA-512/RSA-1024 public keys with MIRACL, the online upgrade-notice verification chain, and the structure of the 445-digit offline registration code verified against two samples.","tags":["Windows","PE","RSA","MIRACL","Ghidra"]},{"title":"Revo Registry Cleaner 2.2.5: Serial Checksum, license.dat Format, and the Offline Activation Path","url":"/posts/p-19-revo-registry-cleaner.html","date":"2026-12-31","cat":"Licensing Algorithms","words":3434,"mins":17,"desc":"Static IL reverse engineering of Revo Registry Cleaner 2.2.5 (Portable): the SNSumC serial checksum, the AES-encrypted six-field license.dat, the hex day-count subscription gate, the online activation request, byte-level corrections to earlier conclusions, and the four-platform keygen notes.","tags":["Revo Registry Cleaner",".NET","AES","Serial Algorithm"]},{"title":"Building TVBox on Android Itself: TVBoxOS and MobileBox in Termux, AGP 8 Adaptations, and Subscription Parsing Fixes","url":"/posts/p-11-tvbox-build.html","date":"2026-12-31","cat":"Tech Notes","words":2731,"mins":14,"desc":"Cloning TVBoxOS and MobileBox 1:1 from upstream and building two installable release-signed APKs on an aarch64 Android / Termux machine (JDK 21.0.1 + Gradle 8.14), plus later fixes for a live-channel OOM crash, multi-warehouse subscription parsing, and multi-warehouse identity persistence.","tags":["Android","TVBox","Termux","Gradle"]},{"title":"The N' Replacement Test Suite: DLL Hijacking a 32-Bit PE, the A-Segment Four-Position Check, and a CRC16 xorout Bug","url":"/posts/p-12-dll-hijack-test-suite.html","date":"2026-12-31","cat":"Reverse Engineering","words":2678,"mins":14,"desc":"A DLL-hijack test suite that swaps the RSA modulus N1024 for a factorable N' at runtime: build and deployment notes for VERSION.dll/MPR.dll, why keygen ② failed, why the DLL did not hijack, and the real root cause — a CRC16 with an extra xorout=0x2010 borrowed from a different chain.","tags":["Windows","PE","DLL Hijacking","CRC16"]},{"title":"ZY Clipper: Clipping Web Articles into Nine Formats on Android, with Zero Third-Party Dependencies","url":"/posts/p-13-zy-clipper.html","date":"2026-12-31","cat":"Tech Notes","words":8383,"mins":42,"desc":"An independent Android web clipper that extracts article bodies, defeats hotlink protection in stages, and exports Markdown, HTML, long images, PDF, ZIP, DOCX, EPUB, TXT and JSON — plus its full verification record.","tags":["Android","Web Clipping","Markdown","EPUB","DOCX","Offline"]},{"title":"ZY Archive: A MarkText-Style Markdown Editor for Android with Clipping Archive Support","url":"/posts/p-14-zy-archive.html","date":"2026-12-31","cat":"Tech Notes","words":2869,"mins":14,"desc":"Replicating MarkText as an Android Markdown editor — block-model editing, 75 applicable preferences, 15 themes, and one-tap import of ZY Clipper data — plus its milestone verification record.","tags":["Android","Markdown","Editor","MarkText","Archive"]},{"title":"ZY Music — A Standalone Kuwo Player Built with AIDE Pro","url":"/posts/p-15-zy-music.html","date":"2026-12-31","cat":"Tech Notes","words":2322,"mins":12,"desc":"A standalone Android music and audiobook player using Kuwo's search, encrypted playback-URL, lyric, album, chart, and audiobook APIs, with dual playback engines, downloads, and a full changelog through v5.302.","tags":["Android","Kuwo","Music Player","AIDE","ijkplayer"]},{"title":"Reconstructing the Algorithms of 18 XuanAo ZhouYi Apps","url":"/posts/p-16-xuanao-zhouyi-algorithms.html","date":"2026-12-31","cat":"Reverse Engineering","words":1116,"mins":6,"desc":"18 pure-Java divination apps share one astronomical/calendar core: how it was decoupled from ProGuard-obfuscated code, verified against the original with 2,268 cross-checks, and where the known differences lie.","tags":["Android","Reverse Engineering","jadx","Astronomy","Calendar Algorithms"]},{"title":"RegService 17.0.0.100 Privacy Over-Collection: A Smali-Level Audit, with System-Package Disable and Anti-Fraud Residue Audits","url":"/posts/p-17-regservice-privacy-audit.html","date":"2026-12-30","cat":"Reverse Engineering","words":6400,"mins":32,"desc":"Offline smali-level audit of Honor RegService (com.hihonor.regservice): IMEI/IMSI, app-usage and installed-app collection, hardcoded AES keys and upload endpoints, plus PTP-AN70 system-package disable and anti-fraud residue checklists.","tags":["Android","reverse engineering","privacy","smali","RegService","ADB"]},{"title":"The Zhouyi Hexagram Encryption System: Implementation and User Guide","url":"/posts/p-18-zhouyi-encryption.html","date":"2026-12-31","cat":"Tech Notes","words":7300,"mins":36,"desc":"A licensing scheme with a Zhouyi (I Ching) obfuscation layer over AES-256-GCM/HKDF-SHA256: key sharding, 50-byte registration codes, Mode B asymmetric signing, R8/string-encryption/DEX shelling and OLLVM-style native hardening, plus build and usage instructions.","tags":["Android","cryptography","licensing","AES-GCM","HKDF","Zhouyi","obfuscation"]},{"title":"Win11 + WSL2 + Ubuntu 24.04: Tinkering with DeepSeek Harness Plugins","url":"/posts/p-10-Win11-WSL2-Ubuntu24.04_DeepSeekHarness插件折腾记.html","date":"2026-09-27","cat":"Dev Environment","words":1411,"mins":7,"desc":"Win11 for everyday use, WSL2 + Ubuntu 24.04 for services, and VS2022 Community + VSCode + Python all set up. Notes from tinkering with a DeepSeek Harness plugin…","tags":["Win11","WSL2","Ubuntu24.04"]},{"title":"Bandizip 7.46 Installer + License Verification Algorithm — Full Anatomy, Re-verification, and Keygen Implementation Report","url":"/posts/p-08-Bandizip_授权验证算法解剖报告.html","date":"2026-09-24","cat":"Licensing Algorithms","words":6047,"mins":30,"desc":"Framework fingerprints: ADVINSTSFX0x1D0E1A3, GeneralOptions0x1D0DB73, Software\\Caphyon\\Advanced Installer\\, \\extractlz…","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Safengine Shielden 2.4 — Anatomy of the Verification Server Address","url":"/posts/p-03-Safengine_验证服务器解剖报告.html","date":"2026-09-24","cat":"Reverse Engineering","words":4690,"mins":23,"desc":"Analysis environment: aarch64 / Android, no wine / mono / mysql / php / docker. Shielden.exe is an x86 Windows PE — on this machine…","tags":["Reverse Engineering","Server"]},{"title":"PikachuTV — A Mobile Video Aggregator Player (Modified from videodl)","url":"/posts/p-09-ZY影视.html","date":"2026-09-24","cat":"Tech Notes","words":14575,"mins":73,"desc":"Follows the standard approach of Chinese video apps: the Apple CMS (maccms) collection API at api.php/provide/vod. collect/Vod.java currently ships 9 tested sources (add or remove as needed):","tags":["Android"]},{"title":"Ovital Interactive Map VIP/SVIP \"Perfect Edition\" — Complete Patch Documentation","url":"/posts/p-04-奥维VIP_去更新_完整补丁文档.html","date":"2026-09-24","cat":"Patch Mods","words":3135,"mins":16,"desc":"Why 6 and not GetMaxVipLevel: GetMaxVipLevel (JNIODef, native, disassembly = mov w0,0xa; ret) returns 10, the exclusive upper bound. qc.vI…","tags":["Patch Mods","Android"]},{"title":"Notification Filter Box 3.6.0 — Activation Algorithm Analysis Log","url":"/posts/p-05-激活算法解析日志.html","date":"2026-09-24","cat":"Licensing Algorithms","words":3255,"mins":16,"desc":"Notification Filter Box 3.6.0 — a complete log of the activation algorithm analysis","tags":["Licensing","Reverse Engineering","Android"]},{"title":"Hongguo Short Drama — Removing Forced Updates: Complete Anatomy (Final Edition)","url":"/posts/p-06-红果短剧_去更新_完整解剖文档.html","date":"2026-09-24","cat":"Patch Mods","words":7582,"mins":38,"desc":"This modified package has three independent \"update/upgrade\" channels running in parallel; the first two rounds each knocked out only one, so the popup kept coming back. This round cleans out all 4 injection hooks + the ByteDance official upgrade path in one go, verified on a real device.","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"XP Hero 25.3.0 Built-in MOD — Monster XP and Battle Pass Purchases: Anatomy Report","url":"/posts/p-07-解剖报告_26.0.0.html","date":"2026-09-24","cat":"Reverse Engineering","words":2613,"mins":13,"desc":"Target package: io.supercent.weaponrpg 25.3.075 Metadata: v31 / 19473 types / 134481 methods Analysis date: 2026-09-14 Build: 3.9-exp100-…","tags":["Patch Mods","Reverse Engineering","Android"]},{"title":"WinZip Mac Edition 12 (12.0.7282) — License Mechanism Analysis and a License Server","url":"/posts/p-02-README.html","date":"2026-09-22","cat":"Tech Notes","words":2798,"mins":14,"desc":"Sample: /storage/emulated/0/windows/winzipmacedition12.dmg 36,204,209 bytes Goal: reverse-engineer the licensing/registration mechanism and implement a way to issue valid registration codes …","tags":["Licensing","macOS"]},{"title":"CodeRunner 4.5 — License Mechanism Anatomy: Locating the Algorithm and Verifying an Implementation","url":"/posts/p-01-CodeRunner4.5_授权算法解剖与验证报告.html","date":"2026-09-19","cat":"Licensing Algorithms","words":4532,"mins":23,"desc":"| Core magic number | q = k·0x11D7B6F5 >>> 40 ≡ k / 3673 (k = n>>>3, n = v1+1) r = n - q·0x72C…","tags":["Licensing","Reverse Engineering","Android"]}];
-window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=6" defer></script></body></html>
+window.__POSTS = shellData;})();</script><script src="/assets/crt.js?v=7" defer></script></body></html>

@@ -199,3 +199,46 @@ body[data-theme=lime]{--bg:#0a0b08;--panel:#12140e;--panel2:#191c12;--fill:#2a2e
 
 svg{max-width:100%;height:auto}
 .banner-svg{width:min(640px,100%)}
+
+/* --- syntax highlighting (Shiki css-variables, mapped to CRT themes) --- */
+body{
+  --astro-code-foreground:var(--fg); --astro-code-background:transparent;
+  --astro-code-token-keyword:var(--acc); --astro-code-token-string:#7ee8fa;
+  --astro-code-token-comment:var(--faint); --astro-code-token-function:#eaffef;
+  --astro-code-token-constant:var(--amber); --astro-code-token-parameter:#b8f7c9;
+  --astro-code-token-string-expression:#7ee8fa; --astro-code-token-punctuation:var(--dim);
+  --astro-code-token-link:var(--acc);
+}
+body[data-theme=lime]{--astro-code-token-string:#a8e063;--astro-code-token-function:#ffffff;--astro-code-token-constant:#ffb000;--astro-code-token-parameter:#e3e6d5}
+body[data-theme=amber]{--astro-code-token-string:#ffe08a;--astro-code-token-function:#fff6dd;--astro-code-token-constant:#ff7847;--astro-code-token-parameter:#ffd98a}
+body[data-theme=mono]{--astro-code-token-string:#d4d4d4;--astro-code-token-function:#ffffff;--astro-code-token-constant:#a3a3a3;--astro-code-token-parameter:#e5e5e5}
+.prose pre.astro-code{position:relative;background:var(--panel)!important;border-left:3px solid var(--acc-dim);padding:22px 12px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:pre;word-break:normal;scrollbar-width:thin;scrollbar-color:var(--acc-dim) var(--panel)}
+.prose pre.astro-code::before{content:attr(data-language);position:absolute;top:0;right:0;padding:2px 8px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-acc);background:var(--acc-dim)}
+.prose pre.astro-code code{color:var(--fg)}
+@media(max-width:720px){
+  .prose pre,.prose pre.astro-code{white-space:pre;word-break:normal;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:12px}
+}
+
+/* --- intro boot overlay (once per session, click to skip) --- */
+html.no-intro .intro{display:none!important}
+.intro{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:intro-out .45s ease 1.9s forwards}
+.intro.done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
+@keyframes intro-out{to{opacity:0;visibility:hidden;pointer-events:none}}
+.intro-box{width:min(440px,88vw);border:1px solid var(--line-bright);background:var(--bg);padding:26px 24px 20px;box-shadow:0 0 32px color-mix(in srgb,var(--acc) 18%,transparent);animation:intro-in .35s ease both}
+@keyframes intro-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.intro-logo{font-size:30px;font-weight:800;letter-spacing:.18em;color:var(--acc);text-shadow:0 0 12px color-mix(in srgb,var(--acc) 55%,transparent)}
+.intro-cursor{display:inline-block;width:.55em;height:.9em;background:var(--acc);vertical-align:-.08em;margin-left:.18em;animation:blink 1s steps(1) infinite}
+.intro-lines{margin-top:16px;color:var(--dim);font-size:12.5px;line-height:1.9}
+.intro-lines>div{opacity:0;animation:intro-line .2s ease forwards}
+.intro-lines>div:nth-child(1){animation-delay:.25s}
+.intro-lines>div:nth-child(2){animation-delay:.65s}
+.intro-lines>div:nth-child(3){animation-delay:1.05s}
+@keyframes intro-line{to{opacity:1}}
+.intro-lines .ok{color:var(--acc)}
+.intro-bar{margin-top:16px;height:10px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.intro-bar span{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--acc) 0 10px,transparent 10px 13px);animation:intro-fill 1.55s steps(24) .15s forwards}
+@keyframes intro-fill{to{width:100%}}
+.intro-skip{margin-top:12px;color:var(--faint);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+@media(prefers-reduced-motion:reduce){.intro{display:none!important}}
+.prose pre.astro-code[data-language=plaintext],.prose pre.astro-code[data-language=text]{padding-top:10px}
+.prose pre.astro-code[data-language=plaintext]::before,.prose pre.astro-code[data-language=text]::before{display:none}

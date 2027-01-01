@@ -122,3 +122,18 @@
   });
 })();
 
+// intro overlay: auto-dismiss, click/key to skip, once per session
+(function(){
+  var intro=document.getElementById('intro');
+  if(!intro)return;
+  function done(){
+    if(intro.classList.contains('done'))return;
+    intro.classList.add('done');
+    try{sessionStorage.setItem('nothing-intro-seen','1');}catch(e){}
+    setTimeout(function(){intro.remove();},500);
+  }
+  if(document.documentElement.classList.contains('no-intro')){intro.remove();return;}
+  intro.addEventListener('click',done);
+  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')done();});
+  setTimeout(done,2100);
+})();
