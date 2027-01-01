@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-const { title = 'Nothing — Reverse Engineering Notes', desc = 'Notes on reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering.', active = 'home', statusFile = '~/blog', progress = false } = Astro.props;
+const { title = 'Nothing — Reverse Engineering Notes', desc = 'Notes on reverse engineering, licensing algorithm analysis, patch mods, and all kinds of tinkering.', active = 'home', statusFile = '~/blog', progress = false, intro = false } = Astro.props;
 const nav = [['HOME','/','home'],['POSTS','/#posts','posts'],['ARCHIVE','/archive.html','archive'],['TAGS','/tags.html','tags'],['ABOUT','/about.html','about'],['CONTACT','/contact.html','contact']];
 const posts = (await getCollection('posts')).sort((a,b)=>a.data.order-b.data.order);
 const fmt = (d:Date)=>d.toISOString().slice(0,10);
@@ -21,6 +21,8 @@ const shellData = posts.map(p=>({title:p.data.title,url:`/posts/${p.data.slug}.h
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23020604'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='20' font-weight='bold' fill='%2333ff66' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 </head>
 <body>
+{intro && (
+<>
 <script is:inline>try{localStorage.removeItem('crt-theme');if(sessionStorage.getItem('nothing-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');}catch(e){}</script>
 <div class="intro" id="intro" role="button" aria-label="Enter blog" tabindex="0">
   <div class="intro-glow" aria-hidden="true"></div>
@@ -40,6 +42,8 @@ const shellData = posts.map(p=>({title:p.data.title,url:`/posts/${p.data.slug}.h
 </div>
 <noscript><style>.intro{display:none!important}</style></noscript>
 <script is:inline>(function(){var i=document.getElementById('intro');if(!i)return;if(document.documentElement.classList.contains('no-intro')){i.remove();return;}function go(){if(i.classList.contains('casting'))return;i.classList.add('casting');try{sessionStorage.setItem('nothing-intro-seen','1');}catch(e){}setTimeout(function(){i.classList.add('done');},720);setTimeout(function(){i.remove();},1280);}i.addEventListener('click',go);i.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')go();});try{i.focus({preventScroll:true});}catch(e){}})();</script>
+</>
+)}
 <div class="term-window">
   <header class="titlebar">
     <span class="win-dots">● ● ●</span>
