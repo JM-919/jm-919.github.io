@@ -122,18 +122,41 @@
   });
 })();
 
-// intro overlay: auto-dismiss, click/key to skip, once per session
+// intro overlay: waits for click/key (inline handler in Base.astro enters);
+// here only mouse/touch phosphor effects. No auto-enter.
 (function(){
   var intro=document.getElementById('intro');
-  if(!intro)return;
-  function done(){
-    if(intro.classList.contains('done'))return;
-    intro.classList.add('done');
-    try{sessionStorage.setItem('nothing-intro-seen','1');}catch(e){}
-    setTimeout(function(){intro.remove();},500);
+  if(!intro||document.documentElement.classList.contains('no-intro'))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var last=0,particles=0;
+  function spawn(x,y){
+    if(particles>36)return;
+    particles++;
+    var el=document.createElement('span');
+    el.className='intro-particle';
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.style.setProperty('--dx',((Math.random()-.5)*46)+'px');
+    el.style.setProperty('--dy',((Math.random()-.5)*46-12)+'px');
+    intro.appendChild(el);
+    setTimeout(function(){el.remove();particles--;},880);
   }
-  if(document.documentElement.classList.contains('no-intro')){intro.remove();return;}
-  intro.addEventListener('click',done);
-  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')done();});
-  setTimeout(done,2100);
+  intro.addEventListener('pointermove',function(e){
+    var r=intro.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    intro.style.setProperty('--mx',x+'px');
+    intro.style.setProperty('--my',y+'px');
+    var nx=x/r.width-.5,ny=y/r.height-.5;
+    intro.style.setProperty('--px',(nx*10)+'px');
+    intro.style.setProperty('--py',(ny*8)+'px');
+    intro.style.setProperty('--gx',(nx*5).toFixed(2));
+    var now=performance.now();
+    if(now-last>55){last=now;spawn(x,y);}
+  },{passive:true});
+  intro.addEventListener('pointerdown',function(e){
+    var r=intro.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    var el=document.createElement('span');
+    el.className='intro-ripple';el.style.left=x+'px';el.style.top=y+'px';
+    intro.appendChild(el);
+    for(var i=0;i<7;i++)spawn(x,y);
+    setTimeout(function(){el.remove();},680);
+  },{passive:true});
 })();
