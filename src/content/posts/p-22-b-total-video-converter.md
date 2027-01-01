@@ -133,7 +133,7 @@ Conclusion: **this registration algorithm has no cryptographic strength whatsoev
 `注册码校验器.py` (same directory) — it only decides; it does not produce registrable codes. By default it outputs, per slot, **hit/miss + the mismatching indices**, without printing the expected characters (because "expected block + self-chosen prefix" is equivalent to a finished code); `--audit` requires an explicit second confirmation before outputting intermediate values.
 
 ```bash
-python3 注册码校验器.py "<code to verify>" --user "风浪越大鱼越贵" --oracle   # includes comparison against the real binary
+python3 注册码校验器.py "&lt;code to verify&gt;" --user "风浪越大鱼越贵" --oracle   # includes comparison against the real binary
 python3 注册码校验器.py --selftest
 ```
 
@@ -303,8 +303,8 @@ ctx table: old `0x9B6944` (main writes `mov [disp],imm` directly) ↔ new `0xE06
 
 ```bash
 python3 注册码校验器2.py --selftest                              # 2×8 items, including cross-product exclusion
-python3 注册码校验器2.py -t videodownloader "<code>" --oracle --user "风浪越大鱼越贵"
-python3 注册码校验器2.py -t videoconverter  "<code>" --oracle
+python3 注册码校验器2.py -t videodownloader "&lt;code&gt;" --oracle --user "风浪越大鱼越贵"
+python3 注册码校验器2.py -t videoconverter  "&lt;code&gt;" --oracle
 ```
 
 Depends on `~/tmp/re/emu_check2.py` (parameterized emulated-execution profiles, including both product profiles).

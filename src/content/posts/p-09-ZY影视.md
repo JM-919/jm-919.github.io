@@ -179,7 +179,7 @@ video computed style = width:<span class="n">100</span>% height:auto flex:<span 
 <p>Using the real currently-playing URL as the good source, with a dead URL stuffed in as source 0:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>Source<span class="n">0</span> = https:<span class="c">//invalid.host.invalid/broken.m3u8   ← bad</span>
 Source<span class="n">1</span> = https:<span class="c">//vod1.maowushi.com/.../index.m3u8    ← good (currently playing)</span>
-
+<br>
 [<span class="n">2</span>.5s] {<span class="s">"src"</span>:<span class="n">1</span>, <span class="s">"site"</span>:<span class="s">"Good source B"</span>, <span class="s">"vw"</span>:<span class="n">1920</span>, <span class="s">"playing"</span>:true}   ✓</code></pre></figure>
 <p><strong>Within 2.5 seconds it automatically switched from the bad source to the good one; the picture appeared and playback continued, with no action needed throughout.</strong></p>
 <h2>19. Can the Built-in Text Ads Be Removed? — Conclusion: No, but They Can Be Cropped Out</h2>

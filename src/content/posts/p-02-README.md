@@ -87,7 +87,7 @@ WzEngine/WzReg/RegActLib/WzReg.c</code></pre></figure>
 <h2>3. Registration Code Algorithm (Bit by Bit)</h2>
 <h3>3.1 Format</h3>
 <figure class="code"><figcaption>text</figcaption><pre><code><span class="n">35</span> chars = <span class="n">6</span> groups x <span class="n">5</span> chars, groups separated by <span class="s">'-'</span>
-
+<br>
     G1-G2-G3-G4-G5 | G6
     +-- <span class="n">25</span> chars --+   + <span class="n">5</span> chars</code></pre></figure>
 <p>Alphabet (dedicated to registration codes, 32 characters, <strong>no B I O S</strong> — matching the B-&gt;8 / I-&gt;1 / O-&gt;0 / S-&gt;5 normalization):</p>
@@ -170,14 +170,14 @@ The entire resp body string is treated as the registration code (containing <spa
 <p>The file structure and verification chain of <code>licverify_init</code> <code> WzEngine </code>0xf6155@:</p>
 <figure class="code"><figcaption>text</figcaption><pre><code>File = <span class="s">"WZRF"</span> + base64(blob)
 blob = [u32 A][A bytes of signed message][u32 B=<span class="n">128</span>][<span class="n">128</span>-byte signature][u32 CRC32]
-
+<br>
 Verification:
   <span class="n">1</span>. crc32(blob, len-<span class="n">4</span>) == the trailing u32
   <span class="n">2</span>. SHA1(blob+<span class="n">4</span>, A)
   <span class="n">3</span>. The signature is byte-reversed first, then RSA_public_decrypt(<span class="n">128</span>, sig, buf, MU_PK, RSA_PKCS1_PADDING)
      must return <span class="n">20</span> bytes equal to the SHA1 above
   <span class="n">4</span>. RSA_size(MU_PK) == <span class="n">128</span>, and the u32 at A's position in the blob == <span class="n">128</span>
-
+<br>
 Key source: FindPublicKey(<span class="s">"MU_PK"</span>) -&gt; the embedded WZ_LIC/MU_PK (<span class="n">1024</span> bits), does not vary with the file</code></pre></figure>
 <p>Conclusion: MUL (<code>MU_PRO</code> / <code>MU_STD</code>) is a PKCS#1 v1.5 RSA-1024 signature with the public key hard-coded in the binary;<br>the 120-bit factorization approach is useless here — <strong>this path cannot be done</strong>, and no empty promises are made.</p>
 <h2>5.7 Licensing Types at a Glance</h2>
@@ -205,7 +205,7 @@ Registered name: Zhang San
 Key            : SU_PRO (<span class="n">120</span> bits)
 Reg. code      : Z9D56-24X2W-C1FGH-F7LAE-U5L07-<span class="n">00001</span>
 Self-test      : passed
-
+<br>
 $ python3 winzip_keygen.py --verify <span class="s">"Zhang San"</span> <span class="s">"Z9D56-24X2W-C1FGH-F7LAE-U5L07-00001"</span>
 result : valid (PRO)</code></pre></figure>
 <h3>7.2 Start the license server</h3>

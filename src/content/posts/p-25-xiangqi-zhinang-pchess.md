@@ -257,9 +257,9 @@ python3 build_final.py
 
 > Black pieces （将士相马车炮卒， general/advisor/elephant/horse/chariot/cannon/soldier, abbreviated `kabnrcp`), red pieces （帅将相马车炮卒， abbreviated `KABNRCP`) + other, abbreviated `x` + empty square, abbreviated `.`
 
-[![colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_pose/examples/run_on_colab.ipynb) pose-detection
+[Open in Colab](https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_pose/examples/run_on_colab.ipynb) pose-detection
 
-[![colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_reg/examples/run_on_colab.ipynb) cchess_reg
+[Open in Colab](https://colab.research.google.com/github/TheOne1006/chinese-chess-recognition/blob/main/cchess_reg/examples/run_on_colab.ipynb) cchess_reg
 
 > [pose_data.zip download]https://drive.google.com/file/d/1z5iIw3M_cpYW9Wyu33RPszoz0HWsQdiM/view?usp=drive_link
 

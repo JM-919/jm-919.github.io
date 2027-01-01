@@ -129,12 +129,12 @@ d=open(<span class="s">'nasm.deb'</span>,<span class="s">'rb'</span>).read(); p=
             q+=<span class="n">512</span>+((sz+<span class="n">511</span>)<span class="c">//512)*512</span>
     p+=<span class="n">60</span>+s+(s%<span class="n">2</span>)
 PY
-
+<br>
 ./ndisasm -b64 -o <span class="n">0xD4940</span> - &lt; &lt;(<span class="k">python3</span> -c <span class="s">"
 import struct;d=open('Bandizip.x64.exe','rb').read()
 o=0x23F00  # &lt;- from tools/dis.py r2o(0xD4940)
 import sys;sys.stdout.buffer.write(d[o:o+0x1b6])"</span>)
-
+<br>
 <span class="c"># Full re-verification</span>
 <span class="k">python3</span> verify_algorithm.py Bandizip.x64.exe     <span class="c"># 41/41 PASS, exit 0</span>
 <span class="k">python3</span> keygen_reference.py                      <span class="c"># 10/10 PASS + sample output</span></code></pre></figure>

@@ -8,6 +8,7 @@
     var s=document.getElementById('statusClock'); if(s)s.textContent=t;
   }
   tick(); setInterval(tick,1000);
+  document.querySelectorAll('figure.code figcaption').forEach(function(c){if(/^(text|plaintext)$/i.test(c.textContent.trim()))c.style.display='none';});
   // post filter + search (home)
   var rows=[].slice.call(document.querySelectorAll('.trow[data-cat]'));
   var fbtns=[].slice.call(document.querySelectorAll('.filters button'));

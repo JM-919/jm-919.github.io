@@ -50,7 +50,7 @@ CodeRunner.app/Contents/Resources/*.nib, *.icns, ...       ← UI and resources<
   └─ -[LicenseWindowController applyLicenseKey:]   @<span class="n">0x10014F500</span>
         ├─ NSTextField setStringValue:            (refills the text field)
         └─ jmp -[LicenseWindowController unlock:] @<span class="n">0x10014B200</span>    ← pure forwarding
-
+<br>
 -[LicenseWindowController unlock:]  @<span class="n">0x10014B200</span>
   <span class="n">1</span>. keyTextField.stringValue → stringByTrimmingCharactersInSet:(whitespace)
   <span class="n">2</span>. NSRegularExpression  ^([A-Z2-<span class="n">7</span>]{<span class="n">5</span>}-){<span class="n">3</span>}[A-Z2-<span class="n">7</span>]{<span class="n">5</span>}$   (cstring @<span class="n">0x10052AC20</span>)
@@ -60,7 +60,7 @@ CodeRunner.app/Contents/Resources/*.nib, *.icns, ...       ← UI and resources<
   <span class="n">6</span>. local pass → sub_100311AD0()                                   ← remote registration / online check
        success → -[LicenseWindowController didRegisterSuccessfully]
        failure → “illegitimate or disabled” branch
-
+<br>
 sub_100310990  @<span class="n">0x100310990</span> (about <span class="n">425</span> instructions)
   · caches the NSUserDefaults key name (**<span class="s">"LicenseKey"</span> (singular)**, assembled at runtime via appendString:@<span class="s">"%c"</span>×<span class="n">10</span> + stringWithFormat:)
   · objectForKey:  →  cStringUsingEncoding:<span class="n">1</span>(ASCII)  →  \*\*sub_100310600(key)\*\*

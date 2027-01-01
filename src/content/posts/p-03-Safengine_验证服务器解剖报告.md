@@ -68,11 +68,11 @@ Library tree   auth.safengine.com_3306
              ├ safenginedb
              │    Tables: banhardware · banlog · fail · licenses · log
              └ mysql
-
+<br>
 licenses table columns (<span class="n">9</span> columns visible in the screenshot)
    UserID · Remarks · Email · LicenseType · LicenseHash ·
    HardwareHash · LicenseExpiration · UpdateExpiration · LicenseCount
-
+<br>
 Sample-row characteristics
    LicenseType        = SL (most) / SP            ← short codes; full value set in <span class="n">1.3</span> (once misread here as including SU)
    LicenseHash        = <span class="n">32</span>-digit hex (MD5 length); samples are masked
