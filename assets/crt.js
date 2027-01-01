@@ -1,18 +1,5 @@
 (function(){
-  var themes=['phosphor','lime','amber','mono'];
-  var aliases={green:'phosphor',teal:'phosphor',cyan:'phosphor'};
-  function applyTheme(t){
-    t=aliases[t]||t; if(themes.indexOf(t)<0)return false;
-    document.body.dataset.theme=t;
-    document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.classList.toggle('on',b.dataset.themeBtn===t);});
-    try{localStorage.setItem('crt-theme',t);}catch(e){}
-    return true;
-  }
-  var saved=null; try{saved=localStorage.getItem('crt-theme');}catch(e){}
-  applyTheme(saved||'phosphor');
-  document.querySelectorAll('[data-theme-btn]').forEach(function(b){
-    b.addEventListener('click',function(){applyTheme(b.dataset.themeBtn);});
-  });
+  try{localStorage.removeItem('crt-theme');}catch(e){}
   // clocks (title bar + status bar)
   function tick(){
     var d=new Date(),p=function(n){return String(n).padStart(2,'0')};
@@ -57,7 +44,7 @@
   function openDrawer(){drawer.classList.add('open');out.scrollTop=out.scrollHeight;}
   var BANNER='███╗   ██╗ ██████╗ ████████╗██╗  ██╗██╗███╗   ██╗ ██████╗\n████╗  ██║██╔═══██╗╚══██╔══╝██║  ██║██║████╗  ██║██╔════╝\n██╔██╗ ██║██║   ██║   ██║   ███████║██║██╔██╗ ██║██║  ███╗\n██║╚██╗██║██║   ██║   ██║   ██╔══██║██║██║╚██╗██║██║   ██║\n██║ ╚████║╚██████╔╝   ██║   ██║  ██║██║██║ ╚████║╚██████╔╝\n╚═╝  ╚═══╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝';
   var cmds={
-    help:function(){print('help          this list\nls            list posts (~/posts)\ncat &lt;n&gt;       show post summary\nopen &lt;n&gt;      open post n\nabout         who is nothing\nskills        toolchain\ncontact       links\nwhoami        identity\ntheme &lt;name&gt;  phosphor | lime | amber | mono\ndate          current time\nbanner        print banner\nclear         clear output');},
+    help:function(){print('help          this list\nls            list posts (~/posts)\ncat &lt;n&gt;       show post summary\nopen &lt;n&gt;      open post n\nabout         who is nothing\nskills        toolchain\ncontact       links\nwhoami        identity\ndate          current time\nbanner        print banner\nclear         clear output');},
     ls:function(){
       print('<span class="dim">total '+posts.length+' — ~/posts</span>');
       posts.forEach(function(p,i){
@@ -87,11 +74,7 @@
       print('['+n+'] <a href="'+p.url+'">'+esc(p.title)+'</a>\n<span class="dim">'+p.date+' · '+esc(p.cat)+' · '+p.words.toLocaleString()+' words · '+p.mins+' min read</span>\n'+esc(p.desc)+'\ntags: '+p.tags.map(function(t){return '#'+esc(t)}).join(' ')+'\n→ type <b>open '+n+'</b> to read the full post');
       return;
     }
-    if(c==='theme'){
-      if(applyTheme((arg||'').toLowerCase()))print('theme → '+esc(arg.toLowerCase()));
-      else print('<span class="err">usage: theme phosphor|lime|amber|mono</span>');
-      return;
-    }
+    if(c==='theme'){print('theme → phosphor (#33ff66)');return;}
     if(cmds[c])cmds[c]();
     else print('<span class="err">bash: '+esc(c)+': command not found (try help)</span>');
     out.scrollTop=out.scrollHeight;
@@ -141,11 +124,7 @@
     ctx.setTransform(DPR,0,0,DPR,0,0);
   }
   resize();addEventListener('resize',resize);
-  function acc(){
-    var c=getComputedStyle(document.body).getPropertyValue('--acc').trim()||'#33ff66';
-    return c;
-  }
-  var COL=acc();
+  var COL='#33ff66';
   function rgba(hex,a){
     hex=hex.replace('#','');
     if(hex.length===3)hex=hex.split('').map(function(x){return x+x}).join('');

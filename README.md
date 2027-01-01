@@ -1,6 +1,6 @@
 # Nothing
 
-Reverse engineering notes. CRT terminal theme (phosphor default; lime / amber / mono switchable in the title bar or via the shell `theme` command). Built with [Astro](https://astro.build).
+Reverse engineering notes. CRT terminal theme (phosphor green). Built with [Astro](https://astro.build).
 
 ## Write a new post
 
