@@ -118,7 +118,8 @@ const bannerW=word.length*lw+(word.length-1)*gap, bannerH=7*cell;
   </div>
 
   <div class="body-foot">
-    <span>© 2026 Nothing</span><span>felixdsh2.eu.cc</span>
+    <span>© 2026–<span id="footYear">2027</span> Nothing</span><span>felixdsh2.eu.cc</span>
+    <script>document.getElementById('footYear').textContent = String(new Date().getFullYear());</script>
     <span class="sp"></span>
     <a href="/rss.xml">RSS ↗</a><span>UTF-8 · LF</span>
   </div>
